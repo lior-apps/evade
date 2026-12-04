@@ -1,14 +1,6 @@
 import type React from 'react';
 import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
 import { COLORS } from '../const/colors';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface GlassButtonProps {
   title: string;
@@ -17,13 +9,8 @@ interface GlassButtonProps {
   size?: 'normal' | 'large';
   style?: ViewStyle;
   disabled?: boolean;
+  accessibilityLabel?: string;
 }
-
-const VARIANT_COLORS = {
-  primary: COLORS.neonCyan,
-  secondary: COLORS.neonPurple,
-  danger: COLORS.neonMagenta,
-};
 
 export const GlassButton: React.FC<GlassButtonProps> = ({
   title,
@@ -32,75 +19,55 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   size = 'normal',
   style,
   disabled = false,
-}) => {
-  const scale = useSharedValue(1);
-  const glowIntensity = useSharedValue(0);
-  const borderColor = VARIANT_COLORS[variant];
-
-  const handlePressIn = () => {
-    scale.value = withSpring(0.98, { damping: 15, stiffness: 400 });
-    glowIntensity.value = withTiming(1, { duration: 100 });
-  };
-
-  const handlePressOut = () => {
-    scale.value = withSpring(1, { damping: 15, stiffness: 400 });
-    glowIntensity.value = withTiming(0, { duration: 200 });
-  };
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-    shadowOpacity: 0.3 + glowIntensity.value * 0.4,
-    shadowRadius: 8 + glowIntensity.value * 8,
-  }));
-
-  const isLarge = size === 'large';
-
-  return (
-    <AnimatedPressable
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      disabled={disabled}
+  accessibilityLabel,
+}) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={accessibilityLabel ?? title}
+    accessibilityState={{ disabled }}
+    onPress={onPress}
+    disabled={disabled}
+    style={({ pressed }) => [
+      styles.button,
+      size === 'large' && styles.large,
+      variant === 'primary' && styles.primary,
+      variant === 'danger' && styles.danger,
+      (pressed || disabled) && styles.dimmed,
+      style,
+    ]}
+  >
+    <Text
       style={[
-        styles.button,
-        isLarge && styles.buttonLarge,
-        { borderColor, shadowColor: borderColor },
-        disabled && styles.disabled,
-        animatedStyle,
-        style,
+        styles.text,
+        size === 'large' && styles.largeText,
+        variant === 'primary' && styles.primaryText,
+        variant === 'danger' && styles.dangerText,
       ]}
     >
-      <Text style={[styles.text, isLarge && styles.textLarge]}>{title}</Text>
-    </AnimatedPressable>
-  );
-};
+      {title}
+    </Text>
+  </Pressable>
+);
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 48,
-    minWidth: 200,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     alignItems: 'center',
-    shadowOffset: { width: 0, height: 0 },
+    justifyContent: 'center',
   },
-  buttonLarge: {
-    paddingVertical: 18,
-    paddingHorizontal: 64,
-  },
-  text: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: COLORS.textPrimary,
-    letterSpacing: 2,
+  large: { minHeight: 72 },
+  primary: { backgroundColor: COLORS.chromeGold },
+  danger: { borderWidth: 2, borderColor: COLORS.neonMagenta },
+  text: { fontSize: 13, fontWeight: '700', color: COLORS.textPrimary },
+  largeText: {
+    fontFamily: 'HazardDisplay',
+    fontSize: 32,
+    letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
-  textLarge: {
-    fontSize: 20,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
+  primaryText: { color: COLORS.backgroundDeep },
+  dangerText: { color: COLORS.neonMagenta },
+  dimmed: { opacity: 0.5 },
 });

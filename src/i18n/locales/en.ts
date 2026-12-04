@@ -14,8 +14,8 @@ export default {
 
   // Main Menu
   mainMenu: {
-    highScores: 'High Scores',
-    howToPlay: 'How to Play',
+    highScores: 'Scores',
+    howToPlay: 'How to',
     settings: 'Settings',
     shop: 'Shop',
   },

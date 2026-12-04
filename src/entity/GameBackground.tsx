@@ -13,7 +13,7 @@ export const GameBackground: React.FC<GameBackgroundProps> = ({ theme = 'dark' }
   return (
     <View style={[styles.container, { backgroundColor: themeData.colors.bg }]}>
       {/* Starry background */}
-      <StarField count={40} />
+      {theme !== 'dark' && <StarField count={40} />}
 
       {theme === 'ocean' && <View style={styles.oceanWave} />}
     </View>

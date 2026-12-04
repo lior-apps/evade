@@ -1,6 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Polygon, Rect } from 'react-native-svg';
+import { COLORS } from '../const/colors';
 import { ENEMY_THEMES, type EnemyTheme } from '../cosmetics/constants';
 import { GAME } from '../game/constants';
 import type { SpeedTier } from '../game/types';
@@ -12,9 +14,10 @@ interface EnemyProps {
   ttlPercent: number;
   isNew?: boolean;
   theme?: EnemyTheme;
+  outline?: boolean;
 }
 
-function getTTLColor(ttlPercent: number, baseColor: string): string {
+export function getTTLColor(ttlPercent: number, baseColor: string): string {
   const clampedTTL = Math.max(0, Math.min(1, ttlPercent));
 
   // Parse base color
@@ -38,6 +41,7 @@ export const Enemy: React.FC<EnemyProps> = ({
   ttlPercent,
   isNew = false,
   theme = 'classic',
+  outline = false,
 }) => {
   const themeData = ENEMY_THEMES[theme];
   const fadeIn = useSharedValue(isNew ? 0 : 1);
@@ -52,9 +56,50 @@ export const Enemy: React.FC<EnemyProps> = ({
   const fadeOut = ttlPercent < 0.025 ? ttlPercent / 0.025 : 1;
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: x - GAME.ENEMY_RADIUS }, { translateY: y - GAME.ENEMY_RADIUS }],
+    transform: [
+      { translateX: x - GAME.ENEMY_RADIUS },
+      { translateY: y - GAME.ENEMY_RADIUS },
+      { rotate: speedTier === 'medium' ? '45deg' : '0deg' },
+    ],
     opacity: fadeIn.value * fadeOut,
   }));
+
+  if (outline) {
+    const r = GAME.ENEMY_RADIUS;
+    return (
+      <Animated.View style={[styles.enemyBase, animatedStyle]}>
+        <Svg width={r * 2} height={r * 2}>
+          {speedTier === 'slow' ? (
+            <Circle
+              cx={r}
+              cy={r}
+              r={r - 1}
+              fill="none"
+              stroke={COLORS.neonMagenta}
+              strokeWidth={2}
+            />
+          ) : speedTier === 'medium' ? (
+            <Rect
+              x={1}
+              y={1}
+              width={r * 2 - 2}
+              height={r * 2 - 2}
+              fill="none"
+              stroke={COLORS.neonMagenta}
+              strokeWidth={2}
+            />
+          ) : (
+            <Polygon
+              points={`${r},2 ${r * 2 - 1},${r * 1.7} 1,${r * 1.7}`}
+              fill="none"
+              stroke={COLORS.neonMagenta}
+              strokeWidth={2}
+            />
+          )}
+        </Svg>
+      </Animated.View>
+    );
+  }
 
   // Different shapes based on speed tier
   if (speedTier === 'slow') {
@@ -90,8 +135,7 @@ const styles = StyleSheet.create({
     borderRadius: GAME.ENEMY_RADIUS,
   },
   square: {
-    borderRadius: 4,
-    transform: [{ rotate: '45deg' }],
+    borderRadius: 0,
   },
   triangle: {
     width: 0,

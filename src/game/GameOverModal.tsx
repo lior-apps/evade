@@ -1,114 +1,78 @@
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
-import { ChromeText, GlassButton, HexFrame } from '../ui';
+import { Enemy } from '../entity/Enemy';
+import { ChromeText, GlassButton } from '../ui';
+import type { GameOverData } from './GameEngine';
 
 interface GameOverModalProps {
   visible: boolean;
   score: number;
+  bestScore: number;
   isNewBest: boolean;
   shardsEarned: number;
+  fatalHazard: GameOverData | null;
   onRetry: () => void;
   onMenu: () => void;
 }
 
-const MODAL_WIDTH = 340;
-const MODAL_HEIGHT = 380;
-
 export const GameOverModal: React.FC<GameOverModalProps> = ({
   visible,
   score,
+  bestScore,
   isNewBest,
   shardsEarned,
+  fatalHazard,
   onRetry,
   onMenu,
 }) => {
   const { t } = useTranslation();
-
-  if (!visible) {
-    return null;
-  }
-
+  if (!visible) return null;
   return (
     <View style={styles.overlay}>
-      <HexFrame width={MODAL_WIDTH} height={MODAL_HEIGHT} color="magenta" glowPulse>
-        <View style={styles.content}>
-          <ChromeText size={32} color="magenta" glowPulse={false}>
-            {t('play.gameOver')}
-          </ChromeText>
-
-          {isNewBest && (
-            <View style={styles.newBestContainer}>
-              <ChromeText size={24} color="gold" glowPulse>
-                NEW BEST!
-              </ChromeText>
-            </View>
-          )}
-
-          <View style={styles.scoreContainer}>
-            <ChromeText size={48} color="gold" glowPulse={false}>
-              {score.toString()}
-            </ChromeText>
-          </View>
-
-          {shardsEarned > 0 && <Text style={styles.shardsText}>+{shardsEarned} 💎</Text>}
-
-          <View style={styles.buttonsContainer}>
-            <GlassButton
-              title={t('common.retry')}
-              onPress={onRetry}
-              variant="primary"
-              style={styles.button}
-            />
-            <GlassButton
-              title={t('common.menu')}
-              onPress={onMenu}
-              variant="secondary"
-              style={styles.button}
-            />
-          </View>
+      {fatalHazard?.collisionPosition && fatalHazard.enemySpeedTier && (
+        <Enemy
+          x={fatalHazard.collisionPosition.x}
+          y={fatalHazard.collisionPosition.y}
+          speedTier={fatalHazard.enemySpeedTier}
+          ttlPercent={1}
+          outline
+        />
+      )}
+      <SafeAreaView style={styles.content}>
+        <GlassButton
+          title="×"
+          size="large"
+          accessibilityLabel={t('common.menu')}
+          onPress={onMenu}
+          variant="secondary"
+          style={styles.menu}
+        />
+        <View style={styles.score}>
+          <ChromeText size={120}>{String(score)}</ChromeText>
+          <Text style={styles.best}>BEST {Math.max(bestScore, score)}</Text>
+          {isNewBest && <Text style={styles.newBest}>NEW BEST</Text>}
+          {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} 💎</Text>}
         </View>
-      </HexFrame>
+        <GlassButton title={t('common.retry')} onPress={onRetry} size="large" />
+      </SafeAreaView>
     </View>
   );
 };
-
 const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.pauseOverlay,
-    justifyContent: 'center',
-    alignItems: 'center',
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: COLORS.pauseOverlay },
+  content: { flex: 1, padding: 12, justifyContent: 'space-between' },
+  menu: {
+    width: 44,
+    minHeight: 44,
+    padding: 0,
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.backgroundDeep,
   },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 20,
-    paddingHorizontal: 8,
-    overflow: 'visible',
-  },
-  newBestContainer: {
-    marginTop: 4,
-    overflow: 'visible',
-  },
-  scoreContainer: {
-    marginVertical: 12,
-    overflow: 'visible',
-  },
-  shardsText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: COLORS.chromeGold,
-    marginBottom: 12,
-  },
-  buttonsContainer: {
-    width: '100%',
-    alignItems: 'center',
-    gap: 12,
-  },
-  button: {
-    minWidth: 260,
-  },
+  score: { alignItems: 'center', gap: 12 },
+  best: { color: COLORS.chromeGold, fontSize: 15, fontVariant: ['tabular-nums'] },
+  newBest: { color: COLORS.chromeGold, fontSize: 15, fontWeight: '700' },
+  shards: { color: COLORS.textMuted, fontSize: 15 },
 });

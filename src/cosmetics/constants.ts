@@ -95,7 +95,7 @@ export const ENEMY_THEMES: Record<
   classic: {
     name: 'Classic',
     price: 0,
-    colors: { base: '#ff4444', glow: 'rgba(255, 68, 68, 0.3)' },
+    colors: { base: '#EDEDE6', glow: 'transparent' },
   },
   neon: { name: 'Neon', price: 500, colors: { base: '#00ff88', glow: 'rgba(0, 255, 136, 0.5)' } },
   retro: { name: 'Retro', price: 600, colors: { base: '#ffcc00', glow: 'rgba(255, 204, 0, 0.3)' } },
@@ -116,7 +116,7 @@ export const BACKGROUND_THEMES: Record<
   BackgroundTheme,
   { name: string; price: number; colors: { bg: string; accent: string } }
 > = {
-  dark: { name: 'Dark', price: 0, colors: { bg: '#0a0a0f', accent: '#1a1a2e' } },
+  dark: { name: 'Dark', price: 0, colors: { bg: '#0A0A0B', accent: '#343431' } },
   void: { name: 'Void', price: 600, colors: { bg: '#000000', accent: '#0a0a0a' } },
   synthwave: { name: 'Synthwave', price: 800, colors: { bg: '#1a0a2e', accent: '#2a1a4e' } },
   ocean: { name: 'Ocean', price: 700, colors: { bg: '#0a1a2e', accent: '#1a2a4e' } },

@@ -105,9 +105,7 @@ export const ContinueModal: React.FC<ContinueModalProps> = ({
     <View style={styles.overlay}>
       <HexFrame width={340} height={380} color="cyan" glowPulse style={styles.frame}>
         <View style={styles.content}>
-          <ChromeText size={32} color="cyan" glowPulse={false}>
-            {t('continue.title', 'Continue?')}
-          </ChromeText>
+          <ChromeText size={32}>{t('continue.title', 'Continue?')}</ChromeText>
 
           <View style={styles.countdownContainer}>
             <Svg width={RING_SIZE} height={RING_SIZE} style={styles.ringSvg}>
@@ -134,9 +132,7 @@ export const ContinueModal: React.FC<ContinueModalProps> = ({
               />
             </Svg>
             <View style={styles.countdownTextContainer}>
-              <ChromeText size={48} color="cyan" glowPulse>
-                {String(countdown)}
-              </ChromeText>
+              <ChromeText size={48}>{String(countdown)}</ChromeText>
             </View>
           </View>
 

@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
+import { ENEMY_THEMES } from '../cosmetics/constants';
+import { getTTLColor } from '../entity/Enemy';
+import { useCosmeticStore } from '../state/cosmeticStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
 
 type RootStackParamList = {
@@ -21,6 +24,8 @@ interface InstructionsProps {
 
 export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, route }) => {
   const { t } = useTranslation();
+  const enemyColor =
+    ENEMY_THEMES[useCosmeticStore((state) => state.equipped.enemyTheme)].colors.base;
   const fromFirstPlay = route.params?.fromFirstPlay ?? false;
 
   const handleContinue = () => {
@@ -39,6 +44,7 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
           <View style={styles.header}>
             <GlassButton
               title="←"
+              accessibilityLabel={t('common.back')}
               onPress={() => navigation.goBack()}
               variant="secondary"
               style={styles.backButton}
@@ -47,9 +53,7 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
         )}
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.titleContainer}>
-            <ChromeText size={32} color="cyan" glowPulse={false}>
-              {t('instructions.title')}
-            </ChromeText>
+            <ChromeText size={32}>{t('instructions.title')}</ChromeText>
           </View>
 
           {/* Goal */}
@@ -71,12 +75,12 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
               {t('instructions.shapeShowsSpeed')}
             </Text>
             <View style={styles.colorRow}>
-              <View style={[styles.enemyShape, styles.circle]} />
+              <View style={[styles.enemyShape, styles.circle, { backgroundColor: enemyColor }]} />
               <Text style={styles.colorLabel}>{t('instructions.slow')}</Text>
-              <View style={[styles.enemyShape, styles.diamond]} />
+              <View style={[styles.enemyShape, styles.diamond, { backgroundColor: enemyColor }]} />
               <Text style={styles.colorLabel}>{t('instructions.medium')}</Text>
               <View style={styles.triangleSmall}>
-                <View style={styles.triangleIcon} />
+                <View style={[styles.triangleIcon, { borderBottomColor: enemyColor }]} />
               </View>
               <Text style={styles.colorLabel}>{t('instructions.fast')}</Text>
             </View>
@@ -85,11 +89,13 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
               {t('instructions.colorShowsLifetime')}
             </Text>
             <View style={styles.colorRow}>
-              <View style={[styles.colorSwatch, { backgroundColor: COLORS.neonMagenta }]} />
+              <View style={[styles.colorSwatch, { backgroundColor: getTTLColor(1, enemyColor) }]} />
               <Text style={styles.colorLabel}>{t('instructions.new')}</Text>
-              <View style={[styles.colorSwatch, { backgroundColor: '#ff8844' }]} />
+              <View
+                style={[styles.colorSwatch, { backgroundColor: getTTLColor(0.5, enemyColor) }]}
+              />
               <Text style={styles.colorLabel}>{t('instructions.half')}</Text>
-              <View style={[styles.colorSwatch, { backgroundColor: '#ffcc44' }]} />
+              <View style={[styles.colorSwatch, { backgroundColor: getTTLColor(0, enemyColor) }]} />
               <Text style={styles.colorLabel}>{t('instructions.fading')}</Text>
             </View>
           </View>
@@ -194,11 +200,11 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 24,
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
-    borderRadius: 12,
+    backgroundColor: '#151516',
+    borderRadius: 0,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(157, 78, 221, 0.3)',
+    borderColor: '#343431',
   },
   sectionTitle: {
     fontSize: 18,
@@ -225,29 +231,17 @@ const styles = StyleSheet.create({
   circle: {
     borderRadius: 14,
     backgroundColor: COLORS.neonMagenta,
-    shadowColor: COLORS.neonMagenta,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
   },
   diamond: {
     backgroundColor: COLORS.neonMagenta,
-    borderRadius: 4,
+    borderRadius: 0,
     transform: [{ rotate: '45deg' }, { scale: 0.85 }],
-    shadowColor: COLORS.neonMagenta,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
   },
   triangleSmall: {
     width: 28,
     height: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: COLORS.neonMagenta,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
   },
   triangleIcon: {
     width: 0,
@@ -269,11 +263,7 @@ const styles = StyleSheet.create({
   colorSwatch: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    shadowColor: COLORS.neonMagenta,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
+    borderRadius: 0,
   },
   colorLabel: {
     fontSize: 14,
@@ -290,14 +280,10 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     backgroundColor: '#44ff44',
-    borderRadius: 8,
+    borderRadius: 0,
     marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#44ff44',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
   },
   plusH: {
     position: 'absolute',
@@ -349,14 +335,10 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     backgroundColor: '#ff4444',
-    borderRadius: 8,
+    borderRadius: 0,
     marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#ff4444',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
   },
   expandIcon: {
     width: 20,

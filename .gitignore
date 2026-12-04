@@ -42,3 +42,9 @@ yarn-error.*
 
 # worktrees
 .worktrees/
+
+# Persistent local signing credentials
+.local/
+
+# Local build and private device evidence
+/build/

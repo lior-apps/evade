@@ -1,35 +1,27 @@
 export const COLORS = {
-  // Backgrounds
-  backgroundDeep: '#0a0a12',
-  backgroundPanel: '#1a1a2e',
-
-  // Neon Accents
-  neonCyan: '#00f5ff',
-  neonMagenta: '#ff2a6d',
-  neonPurple: '#9d4edd',
-  chromeGold: '#ffd700',
-  hotPink: '#ff00aa',
-
-  // Supporting
-  gridLines: '#4a1a6b',
-  textPrimary: '#ffffff',
-  textMuted: '#888888',
-
-  // Legacy mappings (for gradual migration)
-  background: '#0a0a12',
-  player: '#00f5ff',
-  playerGlow: 'rgba(0, 245, 255, 0.4)',
-  enemy: '#ff2a6d',
-  score: '#ffffff',
-  menuAccent: '#9d4edd',
-  menuAccentDark: '#6b21a8',
-  pauseOverlay: 'rgba(0, 0, 0, 0.6)',
-  text: '#ffffff',
+  backgroundDeep: '#0A0A0B',
+  backgroundPanel: '#151516',
+  textPrimary: '#EDEDE6',
+  textMuted: '#A8A8A1',
+  chromeGold: '#FFD400',
+  neonCyan: '#EDEDE6',
+  neonMagenta: '#FF3B30',
+  neonPurple: '#EDEDE6',
+  hotPink: '#FF3B30',
+  gridLines: '#343431',
+  background: '#0A0A0B',
+  player: '#EDEDE6',
+  playerGlow: 'transparent',
+  enemy: '#EDEDE6',
+  score: '#EDEDE6',
+  menuAccent: '#EDEDE6',
+  menuAccentDark: '#343431',
+  pauseOverlay: 'rgba(10, 10, 11, 0.6)',
+  text: '#EDEDE6',
 } as const;
 
-// Gradient definitions
 export const GRADIENTS = {
-  sunBands: ['#ff2a6d', '#ffd700', '#ff6b35'],
-  chrome: ['#ffd700', '#ffffff', '#ffd700'],
-  neonPurple: ['#9d4edd', '#6b21a8'],
+  sunBands: ['#EDEDE6', '#FFD400', '#EDEDE6'],
+  chrome: ['#EDEDE6', '#EDEDE6', '#EDEDE6'],
+  neonPurple: ['#EDEDE6', '#343431'],
 } as const;

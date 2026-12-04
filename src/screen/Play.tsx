@@ -34,6 +34,7 @@ import type {
   Debuff as DebuffType,
   Enemy as EnemyType,
 } from '../game/types';
+import { submitGameScore } from '../services/gameServices';
 import { useAdStore } from '../state/adStore';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useHighscoreStore } from '../state/highscoreStore';
@@ -67,6 +68,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   const { equipped } = useCosmeticStore();
   const { addShards } = useShardStore();
   const bestScore = getBestScore();
+  const [fatalHazard, setFatalHazard] = useState<GameOverData | null>(null);
   const [score, setScore] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
   const [isGameOver, setIsGameOver] = useState(false);
@@ -109,6 +111,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
     const finalScore = gameEngine.current?.getState().score ?? 0;
     if (finalScore > 0) {
       addScore(finalScore);
+      void submitGameScore(finalScore);
     }
 
     // Track game ended
@@ -140,6 +143,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
     engine.setEventCallback((event, data) => {
       if (event === 'gameOver') {
         const gameOverData = data as GameOverData;
+        setFatalHazard(gameOverData);
         incrementDeathCount();
 
         // Play audio and haptics immediately on collision
@@ -386,33 +390,33 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
       <GameBackground theme={equipped.backgroundTheme} />
 
       {/* Score and Active Effects */}
-      <SafeAreaView style={styles.scoreContainer}>
-        <ChromeText size={28} color="gold" glowPulse={false}>
-          {score.toString()}
-        </ChromeText>
-        {bestScore > 0 && hasStarted && !isGameOver && (
-          <Text style={[styles.bestScore, passedBest && styles.bestScorePassed]}>
-            {passedBest ? 'NEW BEST!' : `Best: ${bestScore}`}
-          </Text>
-        )}
-        <View style={styles.effectsContainer}>
-          {activeEffects.shield.active && (
-            <View style={styles.shieldBadge}>
-              <Text style={styles.shieldIcon}>{'\u25CB'}</Text>
-            </View>
+      {!showModal && (
+        <SafeAreaView style={styles.scoreContainer}>
+          <ChromeText size={28}>{score.toString()}</ChromeText>
+          {bestScore > 0 && hasStarted && !isGameOver && (
+            <Text style={[styles.bestScore, passedBest && styles.bestScorePassed]}>
+              {passedBest ? 'NEW BEST!' : `Best: ${bestScore}`}
+            </Text>
           )}
-          {activeEffects.multiplier.active && (
-            <View style={styles.multiplierBadge}>
-              <Text style={styles.multiplierIcon}>x{activeEffects.multiplier.value}</Text>
-            </View>
-          )}
-          {activeEffects.enlarge.active && (
-            <View style={styles.enlargeBadge}>
-              <Text style={styles.enlargeIcon}>{'↑'}</Text>
-            </View>
-          )}
-        </View>
-      </SafeAreaView>
+          <View style={styles.effectsContainer}>
+            {activeEffects.shield.active && (
+              <View style={styles.shieldBadge}>
+                <Text style={styles.shieldIcon}>{'\u25CB'}</Text>
+              </View>
+            )}
+            {activeEffects.multiplier.active && (
+              <View style={styles.multiplierBadge}>
+                <Text style={styles.multiplierIcon}>x{activeEffects.multiplier.value}</Text>
+              </View>
+            )}
+            {activeEffects.enlarge.active && (
+              <View style={styles.enlargeBadge}>
+                <Text style={styles.enlargeIcon}>{'↑'}</Text>
+              </View>
+            )}
+          </View>
+        </SafeAreaView>
+      )}
 
       {/* Boosters */}
       {boosters.map((booster) => {
@@ -492,9 +496,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
         {/* Start Overlay - only shown before game starts */}
         {!hasStarted && !isGameOver && (
           <View style={styles.startOverlay} pointerEvents="none">
-            <ChromeText size={28} color="cyan" glowPulse={true}>
-              {t('play.touchToStart')}
-            </ChromeText>
+            <ChromeText size={28}>{t('play.touchToStart')}</ChromeText>
           </View>
         )}
       </GestureHandlerRootView>
@@ -510,6 +512,8 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
       <GameOverModal
         visible={isGameOver && !showContinueModal}
         score={score}
+        bestScore={bestScore}
+        fatalHazard={fatalHazard}
         isNewBest={passedBest}
         shardsEarned={shardsEarned}
         onRetry={handleRetry}
@@ -551,16 +555,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   shieldBadge: {
-    backgroundColor: 'rgba(0, 245, 255, 0.2)',
+    backgroundColor: '#151516',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 16,
+    borderRadius: 0,
     borderWidth: 1,
     borderColor: COLORS.neonCyan,
-    shadowColor: COLORS.neonCyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
     elevation: 4,
   } as ViewStyle,
   shieldIcon: {
@@ -569,16 +569,12 @@ const styles = StyleSheet.create({
     color: COLORS.neonCyan,
   } as TextStyle,
   multiplierBadge: {
-    backgroundColor: 'rgba(255, 215, 0, 0.2)',
+    backgroundColor: '#151516',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 16,
+    borderRadius: 0,
     borderWidth: 1,
     borderColor: COLORS.chromeGold,
-    shadowColor: COLORS.chromeGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
     elevation: 4,
   } as ViewStyle,
   multiplierIcon: {
@@ -587,26 +583,22 @@ const styles = StyleSheet.create({
     color: COLORS.chromeGold,
   } as TextStyle,
   enlargeBadge: {
-    backgroundColor: 'rgba(255, 68, 68, 0.2)',
+    backgroundColor: '#151516',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 16,
+    borderRadius: 0,
     borderWidth: 1,
-    borderColor: '#ff4444',
-    shadowColor: '#ff4444',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
+    borderColor: COLORS.textPrimary,
     elevation: 4,
   } as ViewStyle,
   enlargeIcon: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#ff4444',
+    color: COLORS.textPrimary,
   } as TextStyle,
   startOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(10, 10, 18, 0.7)',
+    backgroundColor: 'rgba(10, 10, 11, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 100,

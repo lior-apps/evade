@@ -1,5 +1,6 @@
 import { Accelerometer, type AccelerometerMeasurement } from 'expo-sensors';
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 import {
   cancelAnimation,
   type SharedValue,
@@ -42,7 +43,7 @@ export function useParallax(options: UseParallaxOptions = {}): ParallaxValues {
   const stableCountRef = useRef(0);
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || Platform.OS === 'web') {
       x.value = withSpring(0, SPRING_CONFIG);
       y.value = withSpring(0, SPRING_CONFIG);
       return;

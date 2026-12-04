@@ -4,15 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trackSettingChanged } from '../analytics';
+import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
-import { IAP_PRICES } from '../iap/constants';
 import { iapManager } from '../iap/iapManager';
-import { useAdStore } from '../state/adStore';
-import { useCosmeticStore } from '../state/cosmeticStore';
+import { gameServicesAvailable, signInToGames } from '../services/gameServices';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
-import { useShardStore } from '../state/shardStore';
 import { ChromeText, GlassButton, NeonToggle, SynthwaveBackground } from '../ui';
 
 type RootStackParamList = {
@@ -30,34 +28,36 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
   const {
     handedness,
     musicEnabled,
+    soundtrack,
     sfxEnabled,
     hapticsEnabled,
     setHandedness,
     setMusicEnabled,
+    setSoundtrack,
     setSfxEnabled,
     setHapticsEnabled,
     reset: resetSettings,
   } = useSettingsStore();
-  const { adsRemoved, setAdsRemoved } = usePurchaseStore();
-  const { setAdsRemoved: setAdStoreAdsRemoved } = useAdStore();
-  const { reset: resetCosmetics } = useCosmeticStore();
+  const { adsRemoved } = usePurchaseStore();
   const { clearScores } = useHighscoreStore();
-  const { reset: resetShards } = useShardStore();
 
   const handlePurchaseRemoveAds = async () => {
     const success = await iapManager.purchaseRemoveAds();
-    if (success) {
-      setAdsRemoved(true);
-      setAdStoreAdsRemoved(true);
-    }
+    if (!success)
+      Alert.alert(
+        t('common.error', 'Error'),
+        t('settings.purchaseUnavailable', 'Purchase unavailable or not completed.'),
+      );
   };
 
   const handleRestorePurchases = async () => {
     const hasRemoveAds = await iapManager.restorePurchases();
-    if (hasRemoveAds) {
-      setAdsRemoved(true);
-      setAdStoreAdsRemoved(true);
-    }
+    Alert.alert(
+      t('settings.restorePurchases', 'Restore Purchases'),
+      hasRemoveAds
+        ? t('settings.adsRemoved', 'Ads Removed')
+        : t('settings.noPurchases', 'No verified purchase could be restored.'),
+    );
   };
 
   const handleMusicChange = (value: boolean) => {
@@ -97,19 +97,24 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
   };
 
   const handleResetAll = () => {
-    Alert.alert(t('settings.resetConfirmTitle'), t('settings.resetConfirmMessage'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('settings.resetAll'),
-        style: 'destructive',
-        onPress: () => {
-          resetSettings();
-          resetCosmetics();
-          clearScores();
-          resetShards();
+    Alert.alert(
+      t('settings.resetConfirmTitle'),
+      t(
+        'settings.resetGameplayMessage',
+        'Reset scores and settings? Shards and owned cosmetics will be kept.',
+      ),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('settings.resetAll'),
+          style: 'destructive',
+          onPress: () => {
+            resetSettings();
+            clearScores();
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   return (
@@ -119,13 +124,12 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
         <View style={styles.header}>
           <GlassButton
             title="←"
+            accessibilityLabel={t('common.back')}
             onPress={() => navigation.goBack()}
             variant="secondary"
             style={styles.backButton}
           />
-          <ChromeText size={24} color="gold" glowPulse={false}>
-            {t('settings.title')}
-          </ChromeText>
+          <ChromeText size={24}>{t('settings.title')}</ChromeText>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -137,15 +141,53 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           </View>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>{t('settings.backgroundMusic')}</Text>
-            <NeonToggle value={musicEnabled} onValueChange={handleMusicChange} />
+            <NeonToggle
+              accessibilityLabel={t('settings.backgroundMusic')}
+              value={musicEnabled}
+              onValueChange={handleMusicChange}
+            />
+          </View>
+          <Text style={[styles.settingLabel, { marginTop: 16 }]}>
+            {t('settings.soundtrack', 'Soundtrack')}
+          </Text>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('settings.soundtrack', 'Soundtrack')}
+            style={styles.segmentedControl}
+          >
+            {SOUNDTRACKS.map((track) => (
+              <Pressable
+                key={track.id}
+                accessibilityRole="radio"
+                aria-checked={soundtrack === track.id}
+                accessibilityLabel={track.name}
+                accessibilityState={{ checked: soundtrack === track.id }}
+                onPress={() => setSoundtrack(track.id)}
+                style={[styles.segment, soundtrack === track.id && styles.segmentActive]}
+              >
+                <Text
+                  style={[styles.segmentText, soundtrack === track.id && styles.segmentTextActive]}
+                >
+                  {track.name}
+                </Text>
+              </Pressable>
+            ))}
           </View>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>{t('settings.soundEffects')}</Text>
-            <NeonToggle value={sfxEnabled} onValueChange={handleSfxChange} />
+            <NeonToggle
+              accessibilityLabel={t('settings.soundEffects')}
+              value={sfxEnabled}
+              onValueChange={handleSfxChange}
+            />
           </View>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>{t('settings.vibration')}</Text>
-            <NeonToggle value={hapticsEnabled} onValueChange={handleHapticsChange} />
+            <NeonToggle
+              accessibilityLabel={t('settings.vibration')}
+              value={hapticsEnabled}
+              onValueChange={handleHapticsChange}
+            />
           </View>
 
           {/* Controls Section */}
@@ -176,6 +218,30 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           </View>
           <Text style={styles.helpText}>{t('settings.handednessHelp')}</Text>
 
+          {gameServicesAvailable() && (
+            <View style={styles.purchaseButtonContainer}>
+              <GlassButton
+                title={t('settings.gameSignIn', 'Sign in to game services')}
+                onPress={() => {
+                  void signInToGames()
+                    .then((name) => {
+                      Alert.alert(
+                        t('settings.gameSignIn', 'Game services'),
+                        name ?? t('settings.gameSignInFailed', 'Sign-in unavailable.'),
+                      );
+                    })
+                    .catch(() =>
+                      Alert.alert(
+                        t('common.error', 'Error'),
+                        t('settings.gameSignInFailed', 'Sign-in unavailable.'),
+                      ),
+                    );
+                }}
+                variant="secondary"
+              />
+            </View>
+          )}
+
           {/* Purchases Section */}
           <View style={[styles.sectionHeader, styles.sectionMargin]}>
             <Text style={styles.sectionTitle}>{t('settings.purchases', 'Purchases')}</Text>
@@ -185,7 +251,8 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           {!adsRemoved && (
             <View style={styles.purchaseButtonContainer}>
               <GlassButton
-                title={`${t('settings.removeAds', 'Remove Ads')} - ${IAP_PRICES.REMOVE_ADS}`}
+                title={t('settings.removeAds', 'Remove Ads')}
+                disabled={!iapManager.isAvailable()}
                 onPress={handlePurchaseRemoveAds}
                 variant="primary"
               />
@@ -202,6 +269,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           <View style={styles.purchaseButtonContainer}>
             <GlassButton
               title={t('settings.restorePurchases', 'Restore Purchases')}
+              disabled={!iapManager.isAvailable()}
               onPress={handleRestorePurchases}
               variant="secondary"
             />
@@ -261,7 +329,7 @@ const styles = StyleSheet.create({
   },
   sectionLine: {
     height: 1,
-    backgroundColor: 'rgba(157, 78, 221, 0.3)',
+    backgroundColor: '#343431',
   },
   sectionMargin: {
     marginTop: 32,
@@ -272,7 +340,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(157, 78, 221, 0.2)',
+    borderBottomColor: '#343431',
   },
   settingLabel: {
     fontSize: 16,
@@ -288,16 +356,17 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
-    borderRadius: 8,
+    backgroundColor: '#151516',
+    borderRadius: 0,
     padding: 4,
     marginTop: 12,
   },
   segment: {
     flex: 1,
+    minHeight: 44,
     paddingVertical: 12,
     alignItems: 'center',
-    borderRadius: 6,
+    borderRadius: 0,
   },
   segmentActive: {
     backgroundColor: COLORS.neonCyan,
@@ -308,7 +377,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   segmentTextActive: {
-    color: COLORS.textPrimary,
+    color: COLORS.backgroundDeep,
   },
   helpText: {
     fontSize: 12,

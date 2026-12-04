@@ -1,10 +1,15 @@
 import { Audio } from 'expo-av';
+import { DEFAULT_SOUNDTRACK, getSoundtrack, type SoundtrackId } from './soundtracks';
 
 class AudioManager {
   private backgroundMusic: Audio.Sound | null = null;
   private gameOverSound: Audio.Sound | null = null;
   private explosionSound: Audio.Sound | null = null;
-  private musicEnabled = true;
+  private musicEnabled = false;
+  private appActive = true;
+  private soundtrack: SoundtrackId = DEFAULT_SOUNDTRACK;
+  private loadedSoundtrack: SoundtrackId | null = null;
+  private musicTask: Promise<void> = Promise.resolve();
   private sfxEnabled = true;
   private isLoaded = false;
   private loadingPromise: Promise<void> | null = null;
@@ -28,13 +33,6 @@ class AudioManager {
         staysActiveInBackground: false,
       });
 
-      // Load background music
-      const { sound: music } = await Audio.Sound.createAsync(
-        require('../../assets/audio/background.mp3'),
-        { isLooping: true, volume: 0.5 },
-      );
-      this.backgroundMusic = music;
-
       // Load game over sound
       const { sound: gameOver } = await Audio.Sound.createAsync(
         require('../../assets/audio/gameover.mp3'),
@@ -56,26 +54,62 @@ class AudioManager {
     }
   }
 
-  async playMusic(): Promise<void> {
-    if (!this.musicEnabled || !this.backgroundMusic) return;
-    try {
-      const status = await this.backgroundMusic.getStatusAsync();
-      // Don't restart if already playing
-      if (status.isLoaded && status.isPlaying) return;
-
-      await this.backgroundMusic.setPositionAsync(0);
-      await this.backgroundMusic.playAsync();
-    } catch (error) {
-      console.warn('Music play failed:', error);
-    }
+  private queueMusic(action: () => Promise<void>): Promise<void> {
+    this.musicTask = this.musicTask.then(action).catch((error: unknown) => {
+      console.warn('Music update failed:', error);
+    });
+    return this.musicTask;
   }
 
-  async stopMusic(): Promise<void> {
-    if (!this.backgroundMusic) return;
-    try {
-      await this.backgroundMusic.stopAsync();
-    } catch (error) {
-      console.warn('Music stop failed:', error);
+  setMusic(soundtrack: SoundtrackId, enabled: boolean): Promise<void> {
+    this.soundtrack = getSoundtrack(soundtrack).id;
+    this.musicEnabled = enabled;
+    return this.playMusic();
+  }
+
+  setAppActive(active: boolean): Promise<void> {
+    this.appActive = active;
+    return this.playMusic();
+  }
+
+  playMusic(): Promise<void> {
+    return this.queueMusic(() => this.syncMusic());
+  }
+
+  private async syncMusic(): Promise<void> {
+    await this.load();
+    if (this.backgroundMusic && this.loadedSoundtrack !== this.soundtrack) {
+      await this.backgroundMusic.unloadAsync();
+      this.backgroundMusic = null;
+      this.loadedSoundtrack = null;
+    }
+    if (!this.musicEnabled || !this.appActive) {
+      await this.backgroundMusic?.pauseAsync();
+      return;
+    }
+    if (!this.backgroundMusic) {
+      const track = getSoundtrack(this.soundtrack);
+      const { sound } = await Audio.Sound.createAsync(track.source, {
+        isLooping: true,
+        volume: 0.5,
+        shouldPlay: false,
+      });
+      if (track.id !== this.soundtrack || !this.musicEnabled || !this.appActive) {
+        await sound.unloadAsync();
+        return;
+      }
+      this.backgroundMusic = sound;
+      this.loadedSoundtrack = track.id;
+    }
+    const status = await this.backgroundMusic.getStatusAsync();
+    if (
+      this.musicEnabled &&
+      this.appActive &&
+      this.loadedSoundtrack === this.soundtrack &&
+      status.isLoaded &&
+      !status.isPlaying
+    ) {
+      await this.backgroundMusic.playAsync();
     }
   }
 
@@ -99,35 +133,23 @@ class AudioManager {
     }
   }
 
-  async setMusicEnabled(enabled: boolean): Promise<void> {
-    this.musicEnabled = enabled;
-    if (!enabled) {
-      await this.stopMusic();
-    }
-  }
-
   setSfxEnabled(enabled: boolean): void {
     this.sfxEnabled = enabled;
   }
 
-  async unload(): Promise<void> {
-    try {
-      if (this.backgroundMusic) {
-        await this.backgroundMusic.unloadAsync();
-        this.backgroundMusic = null;
+  unload(): Promise<void> {
+    this.musicEnabled = false;
+    return this.queueMusic(async () => {
+      for (const sound of [this.backgroundMusic, this.gameOverSound, this.explosionSound]) {
+        await sound?.unloadAsync();
       }
-      if (this.gameOverSound) {
-        await this.gameOverSound.unloadAsync();
-        this.gameOverSound = null;
-      }
-      if (this.explosionSound) {
-        await this.explosionSound.unloadAsync();
-        this.explosionSound = null;
-      }
+      this.backgroundMusic = null;
+      this.loadedSoundtrack = null;
+      this.gameOverSound = null;
+      this.explosionSound = null;
       this.isLoaded = false;
-    } catch (error) {
-      console.warn('Audio unload failed:', error);
-    }
+      this.loadingPromise = null;
+    });
   }
 }
 

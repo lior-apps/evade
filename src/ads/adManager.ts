@@ -2,18 +2,9 @@ import { type AdPlacement, trackAdCompleted, trackAdFailed, trackAdShown } from 
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
 
-// Conditionally import real, web, or mock ads based on platform
-const getAdsModule = () => {
-  if (isWeb) {
-    return require('./webAds');
-  }
-  if (isExpoGo) {
-    return require('../mocks/googleMobileAds');
-  }
-  return require('react-native-google-mobile-ads');
-};
-
-const { InterstitialAd, RewardedAd, AdEventType, RewardedAdEventType } = getAdsModule();
+const Ads =
+  require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
+const { InterstitialAd, RewardedAd, AdEventType, RewardedAdEventType } = Ads;
 
 interface AdInstance {
   addAdEventListener: (event: string, callback: (arg?: unknown) => void) => () => void;
@@ -22,6 +13,8 @@ interface AdInstance {
 }
 
 class AdManager {
+  private adsRemoved = false;
+  private active = false;
   private interstitial: AdInstance | null = null;
   private rewarded: AdInstance | null = null;
   private isInterstitialLoaded = false;
@@ -30,6 +23,17 @@ class AdManager {
   private rewardedUnsubscribers: (() => void)[] = [];
 
   async initialize(): Promise<void> {
+    if (
+      this.adsRemoved ||
+      isWeb ||
+      isExpoGo ||
+      (!AD_UNIT_IDS.interstitial && !AD_UNIT_IDS.rewarded)
+    )
+      return;
+    this.active = true;
+    const consent = await Ads.AdsConsent.gatherConsent();
+    if (!consent.canRequestAds || !this.active || this.adsRemoved) return;
+    await Ads.default().initialize();
     this.loadInterstitial();
     this.loadRewarded();
   }
@@ -50,10 +54,11 @@ class AdManager {
 
   private loadInterstitial(): void {
     this.cleanupInterstitial();
+    if (!this.active || this.adsRemoved || !AD_UNIT_IDS.interstitial) return;
 
     const interstitial: AdInstance = InterstitialAd.createForAdRequest(AD_UNIT_IDS.interstitial, {
       requestNonPersonalizedAdsOnly: true,
-    });
+    }) as unknown as AdInstance;
     this.interstitial = interstitial;
 
     this.interstitialUnsubscribers.push(
@@ -81,10 +86,11 @@ class AdManager {
 
   private loadRewarded(): void {
     this.cleanupRewarded();
+    if (!this.active || this.adsRemoved || !AD_UNIT_IDS.rewarded) return;
 
     const rewarded: AdInstance = RewardedAd.createForAdRequest(AD_UNIT_IDS.rewarded, {
       requestNonPersonalizedAdsOnly: true,
-    });
+    }) as unknown as AdInstance;
     this.rewarded = rewarded;
 
     this.rewardedUnsubscribers.push(
@@ -111,7 +117,7 @@ class AdManager {
   }
 
   async showInterstitial(placement: AdPlacement = 'game_over'): Promise<boolean> {
-    if (!this.isInterstitialLoaded || !this.interstitial) {
+    if (this.adsRemoved || !this.active || !this.isInterstitialLoaded || !this.interstitial) {
       return false;
     }
 
@@ -133,52 +139,68 @@ class AdManager {
     onRewarded: () => void,
     placement: AdPlacement = 'continue',
   ): Promise<boolean> {
-    if (!this.isRewardedLoaded || !this.rewarded) {
+    if (this.adsRemoved || !this.active || !this.isRewardedLoaded || !this.rewarded) {
       return false;
     }
 
     trackAdShown({ ad_type: 'rewarded', placement });
 
+    const rewarded = this.rewarded;
+    this.isRewardedLoaded = false;
     return new Promise((resolve) => {
-      let rewardGranted = false;
-
-      const unsubscribe = this.rewarded!.addAdEventListener(
-        RewardedAdEventType.EARNED_REWARD,
-        () => {
-          rewardGranted = true;
-          onRewarded();
+      let rewardEarned = false;
+      let finished = false;
+      const cleanup: (() => void)[] = [];
+      const finish = (success: boolean) => {
+        if (finished) return;
+        finished = true;
+        cleanup.forEach((unsubscribe) => {
           unsubscribe();
-        },
-      );
-
-      this.rewarded!.show()
-        .then(() => {
-          trackAdCompleted({ ad_type: 'rewarded', placement, reward_granted: rewardGranted });
-          resolve(true);
-        })
-        .catch((error: unknown) => {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-          trackAdFailed({ ad_type: 'rewarded', placement, error: errorMessage });
-          console.warn('Failed to show rewarded:', error);
-          unsubscribe();
-          resolve(false);
         });
+        if (success) onRewarded();
+        trackAdCompleted({ ad_type: 'rewarded', placement, reward_granted: success });
+        resolve(success);
+      };
+      cleanup.push(
+        rewarded.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
+          rewardEarned = true;
+        }),
+      );
+      cleanup.push(rewarded.addAdEventListener(AdEventType.CLOSED, () => finish(rewardEarned)));
+      cleanup.push(rewarded.addAdEventListener(AdEventType.ERROR, () => finish(false)));
+      rewarded.show().catch((error: unknown) => {
+        trackAdFailed({
+          ad_type: 'rewarded',
+          placement,
+          error: error instanceof Error ? error.message : 'Ad failed',
+        });
+        console.warn('Failed to show rewarded:', error);
+        finish(false);
+      });
     });
   }
 
   isInterstitialReady(): boolean {
-    return this.isInterstitialLoaded;
+    return this.active && !this.adsRemoved && this.isInterstitialLoaded;
   }
 
   isRewardedReady(): boolean {
-    return this.isRewardedLoaded;
+    return this.active && !this.adsRemoved && this.isRewardedLoaded;
+  }
+
+  setAdsRemoved(removed: boolean): void {
+    this.adsRemoved = removed;
+    if (removed) this.destroy();
   }
 
   destroy(): void {
+    this.active = false;
     this.cleanupInterstitial();
     this.cleanupRewarded();
     this.interstitial = null;
     this.rewarded = null;
+    this.isRewardedLoaded = false;
+    this.isInterstitialLoaded = false;
   }
 }
 

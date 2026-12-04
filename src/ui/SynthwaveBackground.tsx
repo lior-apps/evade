@@ -1,10 +1,17 @@
 import type React from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  type SharedValue,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { COLORS } from '../const/colors';
-import { GeometricHalos } from './GeometricHalos';
-import { HorizonSun } from './HorizonSun';
-import { StarField } from './StarField';
+import { Enemy } from '../entity/Enemy';
 
 interface SynthwaveBackgroundProps {
   showStars?: boolean;
@@ -14,42 +21,44 @@ interface SynthwaveBackgroundProps {
   halosVariant?: 'menu' | 'centered';
   parallaxX?: SharedValue<number>;
   parallaxY?: SharedValue<number>;
+  showHazards?: boolean;
 }
 
 export const SynthwaveBackground: React.FC<SynthwaveBackgroundProps> = ({
-  showStars = true,
-  showSun = true,
-  showHalos = true,
-  sunPosition = 0.4,
-  halosVariant = 'menu',
-  parallaxX,
-  parallaxY,
+  showHazards = false,
 }) => {
+  const drift = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (showHazards && !reducedMotion)
+      drift.value = withRepeat(withTiming(24, { duration: 6500 }), -1, true);
+    return () => cancelAnimation(drift);
+  }, [showHazards, drift, reducedMotion]);
+  const motion = useAnimatedStyle(() => ({ transform: [{ translateY: drift.value }] }));
   return (
-    <View style={styles.container} pointerEvents="none">
-      {/* Layer 1: Base background */}
-      <View style={styles.baseBackground} />
-
-      {/* Layer 2: Stars (slowest parallax - furthest layer) */}
-      {showStars && <StarField count={50} parallaxX={parallaxX} parallaxY={parallaxY} />}
-
-      {/* Layer 3: Horizon Sun (faster parallax - closer layer) */}
-      {showSun && (
-        <HorizonSun position={sunPosition} size={200} parallaxX={parallaxX} parallaxY={parallaxY} />
+    <View style={styles.background} pointerEvents="none" accessible={false} aria-hidden>
+      {showHazards && (
+        <Animated.View style={[StyleSheet.absoluteFill, motion]}>
+          <View
+            style={{ position: 'absolute', left: '78%', top: '24%', transform: [{ scale: 2.5 }] }}
+          >
+            <Enemy x={0} y={0} speedTier="fast" ttlPercent={1} />
+          </View>
+          <View
+            style={{ position: 'absolute', left: '24%', top: '42%', transform: [{ scale: 2 }] }}
+          >
+            <Enemy x={0} y={0} speedTier="medium" ttlPercent={1} />
+          </View>
+          <View
+            style={{ position: 'absolute', left: '68%', top: '60%', transform: [{ scale: 3 }] }}
+          >
+            <Enemy x={0} y={0} speedTier="slow" ttlPercent={1} />
+          </View>
+        </Animated.View>
       )}
-
-      {/* Layer 4: Geometric Halos */}
-      {showHalos && <GeometricHalos variant={halosVariant} />}
     </View>
   );
 };
-
 const styles = StyleSheet.create({
-  container: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  baseBackground: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.backgroundDeep,
-  },
+  background: { ...StyleSheet.absoluteFillObject, backgroundColor: COLORS.backgroundDeep },
 });

@@ -1,0 +1,24 @@
+{
+  "status": "draft_pending_store_setup",
+  "name": "Evade: Shape Dodging",
+  "subtitle": null,
+  "shortDescription": "Hold, drag, and dodge shapes in fast arcade runs.",
+  "description": "Keep moving. Evade is a quick arcade game about dodging shapes as the challenge grows. Hold and drag your player, collect boosters, and try to beat your best score. Earn shards by playing and use them to customize your look.\n\nPlay on your own without creating an account. A one-time in-app purchase removes automatic ads. Purchases and native game services depend on the platform.",
+  "keywords": "arcade,dodge,shapes,reflex,survival,casual",
+  "category": "Games",
+  "secondaryCategory": "Arcade",
+  "originalAppleAppId": "689937942",
+  "configuredBundleId": "com.liorpolak.evade",
+  "privacyPolicyUrl": null,
+  "supportUrl": null,
+  "supportEmail": null,
+  "releaseNotes": "Updated for modern devices, with refined gameplay and restored platform support.",
+  "purchase": {
+    "type": "non_consumable",
+    "name": "Remove Ads",
+    "description": "Remove automatic ads from Evade.",
+    "priceSource": "store_localized_price",
+    "productsMustBeVerifiedAgainstStore": true
+  },
+  "reviewNotes": "Drag and hold to move. Lifting your finger ends the run. Game services and purchases require configured store sandbox accounts. Do not submit until the attached release status is complete."
+}
