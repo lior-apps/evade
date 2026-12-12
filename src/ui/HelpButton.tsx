@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '../const/colors';
+import { themed, useColors } from '../const/colors';
 import { GlassButton } from './GlassButton';
 
 export function HelpButton({
@@ -14,6 +14,9 @@ export function HelpButton({
   text: string;
   testID: string;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
+
   const [visible, setVisible] = useState(false);
   return (
     <>
@@ -25,7 +28,7 @@ export function HelpButton({
         testID={testID}
         onPress={() => setVisible(true)}
       >
-        <Ionicons name="help-circle-outline" size={26} color={COLORS.chromeGold} />
+        <Ionicons name="help-circle-outline" size={26} color={colors.accent} />
       </Pressable>
       <Modal
         visible={visible}
@@ -53,7 +56,7 @@ export function HelpButton({
     </>
   );
 }
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   button: {
     width: 44,
     height: 44,
@@ -63,7 +66,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: '#000a',
+    backgroundColor: colors.scrim,
     justifyContent: Platform.OS === 'android' ? 'flex-end' : 'center',
     alignItems: 'center',
     padding: 24,
@@ -72,10 +75,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     maxHeight: '100%',
-    backgroundColor: COLORS.backgroundDeep,
+    backgroundColor: colors.backgroundDeep,
     padding: 24,
     gap: 20,
   },
-  title: { color: COLORS.text, fontSize: 22, fontWeight: '600' },
-  text: { color: COLORS.text, fontSize: 16, lineHeight: 24 },
-});
+  title: { color: colors.textPrimary, fontSize: 22, fontWeight: '600' },
+  text: { color: colors.textPrimary, fontSize: 16, lineHeight: 24 },
+}));

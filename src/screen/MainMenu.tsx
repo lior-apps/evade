@@ -1,10 +1,10 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { audioManager } from '../audio/audioManager';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { ChromeText, GlassButton, ShardBalance, SynthwaveBackground } from '../ui';
 
@@ -22,6 +22,8 @@ interface MainMenuProps {
 }
 
 export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
+  const styles = useStyles();
+
   const { t } = useTranslation();
   const { width, height, fontScale } = useWindowDimensions();
   const wide = width >= 700 && width > height;
@@ -99,8 +101,8 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.backgroundDeep },
+const useStyles = themed((colors) => ({
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
   menu: {
     flex: 1,
     justifyContent: 'space-between',
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
   art: { flex: 1, alignSelf: 'stretch', overflow: 'hidden' },
   bottom: { gap: 16, flexShrink: 1, width: '100%', maxWidth: 560 },
   wideBottom: { width: '50%' },
-  best: { color: COLORS.chromeGold, fontSize: 15, fontVariant: ['tabular-nums'], marginBottom: 20 },
+  best: { color: colors.accent, fontSize: 15, fontVariant: ['tabular-nums'], marginBottom: 20 },
   secondaryRow: {
     flexWrap: 'wrap',
     flexDirection: 'row',
@@ -129,4 +131,4 @@ const styles = StyleSheet.create({
   },
   pair: { flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 16 },
   secondaryButton: { paddingHorizontal: 8, flex: 1 },
-});
+}));

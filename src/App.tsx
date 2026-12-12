@@ -2,14 +2,18 @@ import './i18n';
 import {
   createNavigationContainerRef,
   DarkTheme,
+  DefaultTheme,
   NavigationContainer,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
+import * as NavigationBar from 'expo-navigation-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Appearance, AppState, Platform, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initializeAccounts } from './account/account';
 import { adManager } from './ads/adManager';
@@ -26,7 +30,7 @@ import {
 } from './analytics';
 import { audioManager } from './audio/audioManager';
 import { initializeFlags, isUITest } from './config/flags';
-import { COLORS } from './const/colors';
+import { palettes, resolveScheme, SchemeContext, useColors } from './const/colors';
 import { iapManager } from './iap/iapManager';
 import { HighScoresScreen } from './screen/HighScores';
 import { InstructionsScreen } from './screen/Instructions';
@@ -57,7 +61,9 @@ type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-function AppNavigator() {
+void SplashScreen.preventAutoHideAsync().catch(console.warn);
+
+function useSettingsHydrated() {
   const [settingsHydrated, setSettingsHydrated] = useState(() =>
     useSettingsStore.persist.hasHydrated(),
   );
@@ -72,22 +78,18 @@ function AppNavigator() {
     });
   }, []);
 
-  if (!settingsHydrated) return null;
-
-  const initialRouteName =
-    isUITest() || useSettingsStore.getState().hasSeenTutorial ? 'MainMenu' : 'Tutorial';
-
-  return <NavigationStack initialRouteName={initialRouteName} />;
+  return settingsHydrated;
 }
 
 function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 'Tutorial' }) {
+  const colors = useColors();
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
         orientation: Platform.OS === 'ios' ? 'all' : 'default',
-        contentStyle: { backgroundColor: COLORS.background },
+        contentStyle: { backgroundColor: colors.backgroundDeep },
       }}
     >
       <Stack.Screen
@@ -132,15 +134,6 @@ function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 
   );
 }
 
-const DARK_NAV_THEME = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme?.colors,
-    background: COLORS.backgroundDeep,
-    card: COLORS.backgroundDeep,
-  },
-};
-
 const LINKING = {
   prefixes: ['evade://'],
   config: {
@@ -149,7 +142,7 @@ const LINKING = {
   },
 };
 
-export default function App() {
+function useAccounts() {
   useEffect(() => {
     let disposed = false;
     let stop = () => {};
@@ -164,6 +157,8 @@ export default function App() {
       stop();
     };
   }, []);
+}
+function useNavigationTracking() {
   const navigationRef = useRef(createNavigationContainerRef<RootStackParamList>()).current;
   const lastScreen = useRef<string | undefined>(undefined);
   const onNavigationChange = () => {
@@ -173,6 +168,28 @@ export default function App() {
       lastScreen.current = name;
     }
   };
+  return { navigationRef, onNavigationChange };
+}
+function useAppearance(fontsReady: boolean) {
+  const hydrated = useSettingsHydrated();
+  const mode = useSettingsStore((state) => state.appearance);
+  const scheme = resolveScheme(mode, useColorScheme());
+  const colors = palettes[scheme];
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const ready = hydrated && fontsReady;
+  useLayoutEffect(() => {
+    if (!ready) return;
+    if (Platform.OS === 'web') document.documentElement.style.colorScheme = scheme;
+    else Appearance.setColorScheme(mode === 'system' ? null : mode);
+    if (Platform.OS === 'android') NavigationBar.setStyle(scheme);
+    void SystemUI.setBackgroundColorAsync(colors.backgroundDeep).catch(console.warn);
+  }, [ready, mode, scheme, colors]);
+
+  return { ready, scheme, colors, base };
+}
+export default function App() {
+  useAccounts();
+  const { navigationRef, onNavigationChange } = useNavigationTracking();
   const [fontsLoaded, fontError] = useFonts({
     HazardDisplay: require('../assets/fonts/BarlowCondensed-Bold.ttf'),
   });
@@ -189,24 +206,43 @@ export default function App() {
 
   useAudioSync();
 
-  if (!fontsLoaded && !fontError) return null;
+  const { ready, scheme, colors, base } = useAppearance(fontsLoaded || !!fontError);
+  if (!ready) return null;
+  const initialRouteName =
+    isUITest() || useSettingsStore.getState().hasSeenTutorial ? 'MainMenu' : 'Tutorial';
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.backgroundDeep }}>
-      <NavigationContainer
-        theme={DARK_NAV_THEME}
-        linking={LINKING}
-        ref={navigationRef}
-        onReady={onNavigationChange}
-        onStateChange={onNavigationChange}
-      >
-        <StatusBar style="light" />
-        <AppNavigator />
-        <Paywall />
-        <ShakeFeedbackModal />
-        <TrackingExplanationModal />
-      </NavigationContainer>
-    </GestureHandlerRootView>
+    <SchemeContext.Provider value={scheme}>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.backgroundDeep }}>
+        <NavigationContainer
+          theme={{
+            ...base,
+            colors: {
+              ...base.colors,
+              background: colors.backgroundDeep,
+              card: colors.backgroundPanel,
+              text: colors.textPrimary,
+              border: colors.gridLines,
+              primary: colors.accent,
+              notification: colors.danger,
+            },
+          }}
+          linking={LINKING}
+          ref={navigationRef}
+          onReady={() => {
+            onNavigationChange();
+            SplashScreen.hide();
+          }}
+          onStateChange={onNavigationChange}
+        >
+          <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+          <NavigationStack initialRouteName={initialRouteName} />
+          <Paywall />
+          <ShakeFeedbackModal />
+          <TrackingExplanationModal />
+        </NavigationContainer>
+      </GestureHandlerRootView>
+    </SchemeContext.Provider>
   );
 }
 

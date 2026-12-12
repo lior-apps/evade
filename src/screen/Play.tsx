@@ -24,7 +24,7 @@ import {
 } from '../analytics';
 import { audioManager } from '../audio/audioManager';
 import { getRemoteFlags, isUITest } from '../config/flags';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { PLAYER_COLORS } from '../cosmetics/constants';
 import { Booster } from '../entity/Booster';
 import { Debuff } from '../entity/Debuff';
@@ -122,89 +122,70 @@ export const PlayScreen: React.FC<PlayScreenProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
+const layout = StyleSheet.create({
   gameArea: {
     flex: 1,
-  },
-  scoreContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 10,
-    overflow: 'visible',
-  },
-  bestScore: {
-    fontSize: 14,
-    color: COLORS.textMuted,
-    marginTop: 2,
-  },
-  bestScorePassed: {
-    color: COLORS.chromeGold,
-    fontWeight: 'bold',
   },
   effectsContainer: {
     flexDirection: 'row',
     gap: 8,
     marginTop: 4,
   },
+});
+const useStyles = themed((colors) => ({
+  ...layout,
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
+  scoreContainer: {
+    backgroundColor: colors.backgroundDeep,
+    alignSelf: 'center',
+    position: 'absolute',
+    top: 0,
+    alignItems: 'center',
+    zIndex: 10,
+    overflow: 'visible',
+  },
+  bestScore: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
+  bestScorePassed: { color: colors.accent, fontWeight: 'bold' },
   shieldBadge: {
-    backgroundColor: '#151516',
+    backgroundColor: colors.backgroundPanel,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 0,
     borderWidth: 1,
-    borderColor: COLORS.neonCyan,
+    borderColor: colors.textPrimary,
     elevation: 4,
   },
-  shieldIcon: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: COLORS.neonCyan,
-  },
+  shieldIcon: { fontSize: 14, fontWeight: 'bold', color: colors.textPrimary },
   multiplierBadge: {
-    backgroundColor: '#151516',
+    backgroundColor: colors.backgroundPanel,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 0,
     borderWidth: 1,
-    borderColor: COLORS.chromeGold,
+    borderColor: colors.accent,
     elevation: 4,
   },
-  multiplierIcon: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: COLORS.chromeGold,
-  },
+  multiplierIcon: { fontSize: 14, fontWeight: 'bold', color: colors.accent },
   enlargeBadge: {
-    backgroundColor: '#151516',
+    backgroundColor: colors.backgroundPanel,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 0,
     borderWidth: 1,
-    borderColor: COLORS.textPrimary,
+    borderColor: colors.textPrimary,
     elevation: 4,
   },
-  enlargeIcon: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: COLORS.textPrimary,
-  },
+  enlargeIcon: { fontSize: 14, fontWeight: 'bold', color: colors.textPrimary },
   startOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(10, 10, 11, 0.7)',
+    backgroundColor: colors.pauseOverlay,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 100,
     elevation: 100,
     overflow: 'visible',
   },
-});
+}));
 
 type LiveGame = {
   runState: RunState;
@@ -695,6 +676,8 @@ function PlayArena({
   start: () => void;
   finish: () => void;
 }) {
+  const styles = useStyles();
+
   const showModal = runState.isGameOver || runState.showContinueModal;
   return (
     <Animated.View style={styles.gameArea} pointerEvents={showModal ? 'none' : 'auto'}>
@@ -710,7 +693,7 @@ function PlayArena({
       <GameBackground theme={runState.equipped.backgroundTheme} />
 
       {/* Score and Active Effects */}
-      {!showModal && (
+      {runState.hasStarted && !showModal && (
         <PlayScoreContainer runState={runState} gamePresentationState={gamePresentationState} />
       )}
 
@@ -754,6 +737,8 @@ function PlayScoreContainer({
   runState: RunState;
   gamePresentationState: GamePresentationState;
 }) {
+  const styles = useStyles();
+
   return (
     <View style={styles.scoreContainer}>
       <ChromeText size={28}>{runState.score.toString()}</ChromeText>
@@ -827,6 +812,8 @@ function PlayContainer({
   | 'handleRetry'
   | 'handleBackToMenu'
 >) {
+  const styles = useStyles();
+
   return (
     <View testID="play.screen" style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
@@ -856,7 +843,9 @@ function PlayContainer({
           {/* Start Overlay - only shown before game starts */}
           {!hasStarted && !isGameOver && (
             <View style={styles.startOverlay} pointerEvents="none">
-              <ChromeText size={28}>{t('play.touchToStart')}</ChromeText>
+              <ChromeText size={28} style={{ marginTop: 128 }}>
+                {t('play.touchToStart')}
+              </ChromeText>
             </View>
           )}
         </GestureHandlerRootView>

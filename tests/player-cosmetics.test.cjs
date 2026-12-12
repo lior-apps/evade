@@ -20,6 +20,7 @@ function render(props) {
       },
     },
     'react-native-svg': { default: 'Svg', Polygon: 'Polygon' },
+    '../const/colors': { useColors: () => ({ outline: '#0A0A0B' }) },
     '../game/constants': { GAME: { PLAYER_RADIUS: 36 } },
     '../cosmetics/constants': { PLAYER_COLORS: { green: { hex: '#00ffaa' } } },
   };

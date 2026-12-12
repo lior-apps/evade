@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
-import { COLORS } from '../const/colors';
+import { useColors } from '../const/colors';
 import { iapManager } from '../iap/iapManager';
 import { GlassButton } from './GlassButton';
 
 export function PriceRecovery() {
+  const colors = useColors();
+
   const [attempt, retry] = useState(0);
   const [finished, setFinished] = useState(-1);
   useEffect(() => {
@@ -21,12 +23,12 @@ export function PriceRecovery() {
   }, [attempt]);
   return finished === attempt ? (
     <>
-      <Text maxFontSizeMultiplier={2} style={{ color: COLORS.text }} testID="store.error">
+      <Text maxFontSizeMultiplier={2} style={{ color: colors.textPrimary }} testID="store.error">
         Could not load prices. Check your connection and try again.
       </Text>
       <GlassButton title="Retry" testID="store.retry" onPress={() => retry(attempt + 1)} />
     </>
   ) : (
-    <Text style={{ color: COLORS.textMuted }}>Loading prices…</Text>
+    <Text style={{ color: colors.textMuted }}>Loading prices…</Text>
   );
 }

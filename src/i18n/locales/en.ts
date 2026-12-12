@@ -35,6 +35,10 @@ export default {
 
   // Settings Screen
   settings: {
+    appearance: 'Appearance',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
     title: 'Settings',
     audio: 'Audio',
     backgroundMusic: 'Background Music',

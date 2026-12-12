@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { trackPaywallView } from '../analytics';
 import { getRemoteFlags } from '../config/flags';
 import { saleBadge } from '../config/sale';
-import { COLORS } from '../const/colors';
+import { themed, useColors } from '../const/colors';
 import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { GlassButton } from './GlassButton';
@@ -30,6 +30,9 @@ export const usePaywall = create<{
   close: () => set({ source: null }),
 }));
 export function Paywall() {
+  const styles = useStyles();
+  const colors = useColors();
+
   useStoreProducts();
   const { source, close } = usePaywall();
   const owned = usePurchaseStore((s) => s.adsRemoved);
@@ -60,10 +63,10 @@ export function Paywall() {
                     <Ionicons
                       name="checkmark"
                       size={20}
-                      color={COLORS.text}
+                      color={colors.textPrimary}
                       style={{ width: 24 }}
                     />
-                    <Text maxFontSizeMultiplier={2} style={{ color: COLORS.text, flex: 1 }}>
+                    <Text maxFontSizeMultiplier={2} style={{ color: colors.textPrimary, flex: 1 }}>
                       {variant === 'b' ? 'No recurring charges' : 'One-time purchase'}
                     </Text>
                     <HelpButton
@@ -91,18 +94,7 @@ export function Paywall() {
                   .finally(() => setBusy(false));
               }}
             />
-            <GlassButton
-              testID="paywall.privacy"
-              title="Privacy"
-              variant="secondary"
-              onPress={() => void Linking.openURL('https://liorp.dev/privacy/#evade')}
-            />
-            <GlassButton
-              testID="paywall.terms"
-              title="Terms"
-              variant="secondary"
-              onPress={() => void Linking.openURL('https://liorp.dev/terms/')}
-            />
+            <PolicyLinks />
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -110,6 +102,8 @@ export function Paywall() {
   );
 }
 function PaywallHeader({ close }: { close: () => void }) {
+  const styles = useStyles();
+
   return (
     <View style={styles.header}>
       <Text
@@ -127,12 +121,12 @@ function PaywallHeader({ close }: { close: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   overlay: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: colors.scrim,
     padding: 16,
   },
   sheet: {
@@ -141,15 +135,15 @@ const styles = StyleSheet.create({
     maxHeight: '100%',
     gap: 16,
     padding: 16,
-    backgroundColor: COLORS.backgroundDeep,
+    backgroundColor: colors.backgroundDeep,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
-  card: { backgroundColor: COLORS.backgroundPanel, borderRadius: 12, padding: 12, gap: 16 },
+  card: { backgroundColor: colors.backgroundPanel, borderRadius: 12, padding: 12, gap: 16 },
   scroll: { flexGrow: 0 },
   content: { gap: 16 },
-  title: { flexShrink: 1, color: COLORS.chromeGold, fontSize: 20, fontWeight: '600' },
-  badge: { color: COLORS.chromeGold, fontSize: 14, lineHeight: 20 },
-});
+  title: { flexShrink: 1, color: colors.accent, fontSize: 20, fontWeight: '600' },
+  badge: { color: colors.accent, fontSize: 14, lineHeight: 20 },
+}));
 
 function RemoveAdsButton({
   price,
@@ -179,5 +173,24 @@ function RemoveAdsButton({
           .finally(() => setBusy(false));
       }}
     />
+  );
+}
+
+function PolicyLinks() {
+  return (
+    <>
+      <GlassButton
+        testID="paywall.privacy"
+        title="Privacy"
+        variant="secondary"
+        onPress={() => void Linking.openURL('https://liorp.dev/privacy/#evade')}
+      />
+      <GlassButton
+        testID="paywall.terms"
+        title="Terms"
+        variant="secondary"
+        onPress={() => void Linking.openURL('https://liorp.dev/terms/')}
+      />
+    </>
   );
 }

@@ -3,7 +3,7 @@ import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { gameServicesAvailable, showLeaderboard } from '../services/gameServices';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
@@ -30,12 +30,6 @@ const formatDate = (isoString: string): string => {
   });
 };
 
-const getRankStyle = (rank: number) => ({
-  backgroundColor: 'transparent',
-  borderColor: COLORS.gridLines,
-  rankColor: rank === 1 ? COLORS.chromeGold : COLORS.textPrimary,
-});
-
 function useHighScoresScreen({ navigation }: HighScoresProps) {
   const { t } = useTranslation();
   const { scores, clearScores } = useHighscoreStore();
@@ -49,6 +43,8 @@ function useHighScoresScreen({ navigation }: HighScoresProps) {
 }
 
 export const HighScoresScreen: React.FC<HighScoresProps> = (props) => {
+  const styles = useStyles();
+
   const context = useHighScoresScreen(props);
   const { t, navigation, scores, handleClearScores } = context;
 
@@ -111,11 +107,7 @@ export const HighScoresScreen: React.FC<HighScoresProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.backgroundDeep,
-  },
+const layout = StyleSheet.create({
   safeArea: {
     flex: 1,
     width: '100%',
@@ -150,42 +142,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: COLORS.textPrimary,
-    marginBottom: 16,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: COLORS.textMuted,
-  },
-  tableHeader: {
-    flexDirection: 'row',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neonPurple,
-    marginBottom: 16,
-  },
-  headerText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.neonPurple,
-
-    letterSpacing: 1,
-  },
   scoreList: {
     flex: 1,
   },
-  scoreRow: {
-    flexDirection: 'row',
-    paddingVertical: 14,
-    paddingHorizontal: 8,
-    borderBottomWidth: 1,
-    borderRadius: 0,
-    marginBottom: 4,
-  },
-  firstPlaceRow: {},
   rankColumn: {
     minWidth: 44,
     flexShrink: 0,
@@ -199,25 +158,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     textAlign: 'right',
   },
-  rankText: {
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  firstPlaceRank: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  scoreText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: COLORS.chromeGold,
-  },
   firstPlaceScore: {
     fontSize: 22,
-  },
-  dateText: {
-    fontSize: 14,
-    color: COLORS.textMuted,
   },
   footer: {
     paddingHorizontal: 24,
@@ -225,34 +167,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
+const useStyles = themed((colors) => ({
+  ...layout,
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
+  emptyText: { fontSize: 20, fontWeight: 'bold', color: colors.textPrimary, marginBottom: 16 },
+  emptySubtext: { fontSize: 14, color: colors.textMuted },
+  tableHeader: {
+    flexDirection: 'row',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.textPrimary,
+    marginBottom: 16,
+  },
+  headerText: { fontSize: 12, fontWeight: '600', color: colors.textPrimary, letterSpacing: 1 },
+  scoreRow: {
+    borderBottomColor: colors.gridLines,
+    flexDirection: 'row',
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    borderBottomWidth: 1,
+    borderRadius: 0,
+    marginBottom: 4,
+  },
+  rankText: { color: colors.textPrimary, fontSize: 16, fontWeight: '600' },
+  firstPlaceRank: { color: colors.accent, fontSize: 18, fontWeight: 'bold' },
+  scoreText: { fontSize: 18, fontWeight: 'bold', color: colors.accent },
+  dateText: { fontSize: 14, color: colors.textMuted },
+}));
 
 function HighScoresScoreList({ scores }: Pick<ReturnType<typeof useHighScoresScreen>, 'scores'>) {
+  const styles = useStyles();
+
   return (
     <ScrollView style={styles.scoreList} showsVerticalScrollIndicator={false}>
       {scores.map((entry, index) => {
         const rank = index + 1;
-        const rankStyle = getRankStyle(rank);
 
         return (
-          <View
-            key={`${entry.date}-${entry.score}`}
-            style={[
-              styles.scoreRow,
-              {
-                backgroundColor: rankStyle.backgroundColor,
-                borderBottomColor: rankStyle.borderColor,
-              },
-              rank === 1 && styles.firstPlaceRow,
-            ]}
-          >
+          <View key={`${entry.date}-${entry.score}`} style={styles.scoreRow}>
             <Text
               maxFontSizeMultiplier={2}
-              style={[
-                styles.rankText,
-                styles.rankColumn,
-                { color: rankStyle.rankColor },
-                rank === 1 && styles.firstPlaceRank,
-              ]}
+              style={[styles.rankText, styles.rankColumn, rank === 1 && styles.firstPlaceRank]}
             >
               {rank}
             </Text>
@@ -278,6 +233,8 @@ function HighScoresContent({
   scores,
   t,
 }: Pick<ReturnType<typeof useHighScoresScreen>, 'scores' | 't'>) {
+  const styles = useStyles();
+
   return (
     <View style={styles.content}>
       {scores.length === 0 ? (

@@ -9,7 +9,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 
 interface Star {
   id: number;
@@ -21,6 +21,8 @@ interface Star {
 }
 
 const StarParticle: React.FC<{ star: Star }> = ({ star }) => {
+  const styles = useStyles();
+
   const opacity = useSharedValue(star.opacity * 0.3);
 
   useEffect(() => {
@@ -62,6 +64,8 @@ interface StarFieldProps {
 }
 
 export const StarField: React.FC<StarFieldProps> = ({ count = 50, parallaxX, parallaxY }) => {
+  const styles = useStyles();
+
   const { width, height } = useWindowDimensions();
 
   const stars = useMemo(() => {
@@ -92,12 +96,12 @@ export const StarField: React.FC<StarFieldProps> = ({ count = 50, parallaxX, par
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   container: {
     ...StyleSheet.absoluteFillObject,
   },
   star: {
     position: 'absolute',
-    backgroundColor: COLORS.textPrimary,
+    backgroundColor: colors.textPrimary,
   },
-});
+}));

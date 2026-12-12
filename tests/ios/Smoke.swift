@@ -2,6 +2,77 @@ import XCTest
 import StoreKitTest
 
 final class Smoke: XCTestCase {
+  func testAppearance() throws {
+    continueAfterFailure = false
+    let session = try SKTestSession(configurationFileNamed: "Evade")
+    session.resetToDefaultState()
+    defer { session.resetToDefaultState() }
+    session.clearTransactions()
+    let app = XCUIApplication(bundleIdentifier: "com.liorpolak.evade")
+    app.launchArguments = ["-uitest", "YES", "-rc.rating_prompt_after_tasks", "0"]
+    app.launch()
+
+    func button(_ id: String) -> XCUIElement {
+      let element = app.buttons[id]
+      XCTAssertTrue(element.waitForExistence(timeout: 15), id)
+      return element
+    }
+    func select(_ mode: String) {
+      let choice = button("settings.appearance.\(mode)")
+      choice.tap()
+      XCTAssertTrue(choice.isSelected)
+    }
+
+    for mode in ["light", "dark"] {
+      func capture(_ screen: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "\(mode)-\(screen)"
+        shot.lifetime = .keepAlways
+        add(shot)
+      }
+      button("menu.settings").tap()
+      select("system")
+      select(mode)
+      app.terminate()
+      app.launch()
+      button("menu.settings").tap()
+      XCTAssertTrue(button("settings.appearance.\(mode)").isSelected)
+      capture("settings")
+      button("settings.paywall").tap()
+      XCTAssertTrue(button("paywall.purchase").isHittable)
+      capture("paywall")
+      button("paywall.close").tap()
+      let tutorial = button("settings.tutorial")
+      if !tutorial.isHittable { app.swipeUp() }
+      tutorial.tap()
+      let skip = button("tutorial.skip")
+      capture("tutorial")
+      skip.tap()
+      button("settings.back").tap()
+      let play = button("menu.play")
+      capture("menu")
+      play.tap()
+      let field = app.otherElements["play.screen"].firstMatch
+      XCTAssertTrue(field.waitForExistence(timeout: 10))
+      capture("play")
+      let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+      start.press(forDuration: 0.2, thenDragTo: start.withOffset(CGVector(dx: 20, dy: 0)))
+      let menu = button("results.menu")
+      capture("results")
+      menu.tap()
+      for screen in ["scores", "instructions", "shop"] {
+        button("menu.\(screen)").tap()
+        let back = button("Back")
+        capture(screen)
+        back.tap()
+      }
+      button("diamonds.open").tap()
+      let close = button("Close diamonds")
+      capture("diamonds")
+      close.tap()
+    }
+  }
+
   func testRunAndPaywallVariantB() throws {
     continueAfterFailure = false
     let session = try SKTestSession(configurationFileNamed: "Evade")

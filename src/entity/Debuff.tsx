@@ -7,6 +7,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { pickup } from '../const/colors';
 import { GAME } from '../game/constants';
 import type { DebuffType } from '../game/types';
 
@@ -18,7 +19,7 @@ interface DebuffProps {
   isNew?: boolean;
 }
 
-const DEBUFF_COLOR = '#ff4444';
+const DEBUFF_COLOR = pickup.debuff;
 
 export const Debuff: React.FC<DebuffProps> = ({ x, y, type, ttlPercent, isNew = false }) => {
   const fadeIn = useSharedValue(isNew ? 0 : 1);
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: arrowSize,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: '#000',
+    borderBottomColor: pickup.ink,
   },
   arrowUp: {
     top: 0,

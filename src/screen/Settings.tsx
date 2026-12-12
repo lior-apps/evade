@@ -1,11 +1,11 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountControls } from '../account/AccountControls';
 import { adManager } from '../ads/adManager';
 import { getSoundtrack, SOUNDTRACKS } from '../audio/soundtracks';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { iapManager } from '../iap/iapManager';
 import { gameServicesAvailable, signInToGames } from '../services/gameServices';
 import { useHighscoreStore } from '../state/highscoreStore';
@@ -39,6 +39,8 @@ const review = Platform.select({
 });
 
 export function SettingsScreen({ navigation }: SettingsProps) {
+  const styles = useStyles();
+
   const { t } = useTranslation();
 
   const owned = usePurchaseStore((state) => state.adsRemoved);
@@ -76,6 +78,7 @@ export function SettingsScreen({ navigation }: SettingsProps) {
             )}
           </Row>
         </Group>
+        <AppearanceOptions />
         <Preferences navigation={navigation} />
         <Privacy />
         <Support />
@@ -97,8 +100,49 @@ export function SettingsScreen({ navigation }: SettingsProps) {
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.backgroundDeep },
+function AppearanceOptions() {
+  const { t } = useTranslation();
+  const styles = useStyles();
+  const { appearance, setAppearance } = useSettingsStore();
+  return (
+    <Group title={t('settings.appearance')}>
+      <View style={styles.options}>
+        {(['system', 'light', 'dark'] as const).map((mode) => {
+          const selected = appearance === mode;
+          return (
+            <Pressable
+              key={mode}
+              testID={`settings.appearance.${mode}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => setAppearance(mode)}
+              style={[styles.option, selected && styles.selected]}
+            >
+              <Text style={[styles.choice, selected && styles.selectedText]}>
+                {t(`settings.${mode}`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Group>
+  );
+}
+const useStyles = themed((colors) => ({
+  options: { flexDirection: 'row', flexWrap: 'wrap', padding: 6, gap: 6 },
+  option: {
+    flexGrow: 1,
+    flexBasis: 78,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 9,
+    paddingVertical: 8,
+  },
+  selected: { backgroundColor: colors.textPrimary },
+  choice: { color: colors.textPrimary, fontSize: 16, textAlign: 'center' },
+  selectedText: { color: colors.backgroundDeep, fontWeight: '700' },
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
   header: {
     flexDirection: 'row',
     gap: 12,
@@ -109,7 +153,7 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    color: COLORS.text,
+    color: colors.textPrimary,
     fontSize: 19,
     fontWeight: '600',
     textAlign: 'center',
@@ -122,7 +166,7 @@ const styles = StyleSheet.create({
     gap: 24,
     paddingBottom: 48,
   },
-});
+}));
 function createResetGameplay(
   t: ReturnType<typeof useTranslation>['t'],
   settingsStore: ReturnType<typeof useSettingsStore.getState>,
@@ -176,7 +220,7 @@ function Preferences({ navigation }: SettingsProps) {
   const showDebugRow = __DEV__;
   return (
     <Group title="Preferences">
-      <AudioRows />{' '}
+      <AudioRows />
       <Row
         icon="hand"
         title={t('settings.handedness')}

@@ -7,6 +7,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { pickup } from '../const/colors';
 import { GAME } from '../game/constants';
 import type { BoosterType } from '../game/types';
 
@@ -18,7 +19,7 @@ interface BoosterProps {
   isNew?: boolean;
 }
 
-const BOOSTER_COLOR = '#44ff44';
+const BOOSTER_COLOR = pickup.booster;
 
 export const Booster: React.FC<BoosterProps> = ({ x, y, type, ttlPercent, isNew = false }) => {
   const fadeIn = useSharedValue(isNew ? 0 : 1);
@@ -124,14 +125,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 20,
     height: 6,
-    backgroundColor: '#000',
+    backgroundColor: pickup.ink,
     borderRadius: 2,
   },
   plusVertical: {
     position: 'absolute',
     width: 6,
     height: 20,
-    backgroundColor: '#000',
+    backgroundColor: pickup.ink,
     borderRadius: 2,
   },
   // Shield icon
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   shieldOuter: {
     width: 20,
     height: 24,
-    backgroundColor: '#000',
+    backgroundColor: pickup.ink,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     borderBottomLeftRadius: 4,
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
   multiplierText: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#000',
+    color: pickup.ink,
     textAlign: 'center',
     letterSpacing: -1,
   },

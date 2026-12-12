@@ -75,6 +75,8 @@ test('paid ownership, failed lookup or disposal prevents ad requests', async () 
 function createStartupImports(state) {
   return {
     react: {
+      useState: () => [false],
+      useLayoutEffect() {},
       useEffect: (effect) => state.effects.push(effect),
       useRef: (current) => ({ current }),
     },
@@ -82,7 +84,9 @@ function createStartupImports(state) {
       createNavigationContainerRef: () => ({}),
       DarkTheme: { colors: {} },
     },
-    './const/colors': { COLORS: { backgroundDeep: '#0A0A0B' } },
+    './const/colors': { palettes: { dark: {} }, resolveScheme: () => 'dark' },
+    'expo-splash-screen': { preventAutoHideAsync: async () => {} },
+    'react-native': { useColorScheme: () => 'dark' },
     './state/settingsStore': {
       useSettingsStore: Object.assign(() => ({}), {
         getState: () => ({ trackingExplained: state.trackingExplained }),
