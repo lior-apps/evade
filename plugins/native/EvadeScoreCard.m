@@ -16,7 +16,7 @@ RCT_EXPORT_MODULE(EvadeShareIcon)
 
 - (UIView *)view {
   UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"square.and.arrow.up"]];
-  icon.tintColor = UIColor.whiteColor;
+  icon.tintColor = UIColor.labelColor;
   icon.contentMode = UIViewContentModeScaleAspectFit;
   return icon;
 }

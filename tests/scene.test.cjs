@@ -44,3 +44,26 @@ test('scene adoption preserves Firebase startup, creates a scene window and is r
   const plist = callbacks.plist({ modResults: {} }).modResults;
   assert.equal(plist.UIApplicationSceneManifest.UIApplicationSupportsMultipleScenes, false);
 });
+
+test('repeated Expo prebuild keeps the dev identity exclusive to Debug', () => {
+  const apply = vm.runInNewContext(
+    `${readFileSync('plugins/withDevVariant.js', 'utf8')}\napplyDevBuildSettings`,
+    { module: {}, require: () => ({}) },
+  );
+  const configs = {};
+  for (const name of ['Debug', 'Release']) {
+    configs[name] = { name, buildSettings: { PRODUCT_BUNDLE_IDENTIFIER: '"com.liorpolak.evade"' } };
+  }
+  apply(configs);
+  apply(configs);
+  assert.deepEqual(configs.Debug.buildSettings, {
+    PRODUCT_BUNDLE_IDENTIFIER: 'com.liorpolak.evade.dev',
+    ASSETCATALOG_COMPILER_APPICON_NAME: 'AppIcon-Dev',
+    APP_DISPLAY_NAME: '"Evade (Dev)"',
+  });
+  assert.deepEqual(configs.Release.buildSettings, {
+    PRODUCT_BUNDLE_IDENTIFIER: 'com.liorpolak.evade',
+    ASSETCATALOG_COMPILER_APPICON_NAME: 'AppIcon',
+    APP_DISPLAY_NAME: 'Evade',
+  });
+});

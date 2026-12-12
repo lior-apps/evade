@@ -15,6 +15,7 @@ module.exports = {
   plugins: [
     './plugins/withIosSceneLifecycle',
     './plugins/withAndroidLaunchFlags',
+    './plugins/withDevVariant',
     ...base.plugins.map(configurePlugin),
     [
       '@tubinex/expo-game-services',

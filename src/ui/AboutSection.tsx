@@ -1,12 +1,14 @@
-import { Alert, Clipboard, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Clipboard, Image, Linking, Pressable, Text, View } from 'react-native';
 import { BUILD_INFO, formatVersionLine } from '../config/buildInfo';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { Group, Row } from './SettingsRow';
 
 const LICENSES_TEXT =
   'Barlow Condensed Bold — SIL Open Font License 1.1.\n\nSoundtracks (Level 1, 2, 3) — Juhani Junkala, CC0 Public Domain.\n\nBuilt with React Native, Expo, Zustand, and i18next (MIT).';
 
 export function AboutSection() {
+  const styles = useStyles();
+
   const versionLine = formatVersionLine();
   return (
     <Group title="About" testID="settings.about">
@@ -50,11 +52,11 @@ export function AboutSection() {
     </Group>
   );
 }
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   identityRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, padding: 12 },
-  icon: { width: 30, height: 30, borderWidth: 1, borderColor: COLORS.gridLines },
+  icon: { width: 30, height: 30, borderWidth: 1, borderColor: colors.gridLines },
   identityText: { flex: 1, gap: 4 },
-  appName: { fontSize: 22, color: COLORS.chromeGold, fontFamily: 'HazardDisplay' },
-  versionText: { fontSize: 13, color: COLORS.textPrimary },
-  metaText: { fontSize: 12, color: COLORS.textMuted },
-});
+  appName: { fontSize: 22, color: colors.accent, fontFamily: 'HazardDisplay' },
+  versionText: { fontSize: 13, color: colors.textPrimary },
+  metaText: { fontSize: 12, color: colors.textMuted },
+}));

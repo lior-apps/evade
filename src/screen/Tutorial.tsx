@@ -19,7 +19,7 @@ import {
   trackTutorialStarted,
   trackTutorialStepViewed,
 } from '../analytics';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { Booster } from '../entity/Booster';
 import { Debuff } from '../entity/Debuff';
 import { Enemy } from '../entity/Enemy';
@@ -79,11 +79,13 @@ function useTutorialScreen({ navigation, route }: TutorialProps) {
   }, [stepIndex, finish]);
   const step = STEPS[stepIndex];
   const isLastStep = stepIndex === STEPS.length - 1;
-  const renderVisual = createTutorialVisual(step, playerX, playerY, equipped, t);
+  const renderVisual = useTutorialVisual(step, playerX, playerY, equipped, t);
   return { t, stepIndex, step, finish, renderVisual, isLastStep, handleNext };
 }
 
 export const TutorialScreen: React.FC<TutorialProps> = (props) => {
+  const styles = useStyles();
+
   const context = useTutorialScreen(props);
   const { t, stepIndex, step, finish, renderVisual, isLastStep, handleNext } = context;
 
@@ -103,11 +105,15 @@ export const TutorialScreen: React.FC<TutorialProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.backgroundDeep,
+const layout = StyleSheet.create({
+  dragTrack: {
+    position: 'absolute',
+    left: 64,
+    right: 64,
+    top: STAGE_HEIGHT / 2 - 1,
+    height: 2,
   },
+
   safeArea: {
     flex: 1,
     width: '100%',
@@ -126,13 +132,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  stepCounter: {
-    color: COLORS.textMuted,
-    fontSize: 14,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-    letterSpacing: 1,
-  },
   skipButton: {
     minWidth: 64,
     paddingHorizontal: 12,
@@ -141,38 +140,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  progressSegment: {
-    flex: 1,
-    height: 4,
-    backgroundColor: COLORS.gridLines,
-    borderRadius: 0,
-  },
-  progressSegmentActive: {
-    backgroundColor: COLORS.chromeGold,
-  },
   body: {
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 24,
-  },
-  stage: {
-    width: STAGE_WIDTH,
-    height: STAGE_HEIGHT,
-    backgroundColor: COLORS.backgroundPanel,
-    borderWidth: 1,
-    borderColor: COLORS.gridLines,
-    borderRadius: 0,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  dragTrack: {
-    position: 'absolute',
-    left: 64,
-    right: 64,
-    top: STAGE_HEIGHT / 2 - 1,
-    height: 2,
-    backgroundColor: COLORS.gridLines,
   },
   itemsSplit: {
     flex: 1,
@@ -188,22 +160,6 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     alignItems: 'center',
   },
-  itemsDivider: {
-    width: 1,
-    backgroundColor: COLORS.gridLines,
-  },
-  collectLabel: {
-    color: '#44ff44',
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-  },
-  avoidLabel: {
-    color: COLORS.neonMagenta,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-  },
   entityRow: {
     width: 200,
     height: 100,
@@ -214,6 +170,36 @@ const styles = StyleSheet.create({
     height: 100,
     position: 'relative',
   },
+  title: {
+    textAlign: 'center',
+  },
+});
+const useStyles = themed((colors) => ({
+  ...layout,
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
+  stepCounter: {
+    color: colors.textMuted,
+    fontSize: 14,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    letterSpacing: 1,
+  },
+  progressSegment: { flex: 1, height: 4, backgroundColor: colors.gridLines, borderRadius: 0 },
+  progressSegmentActive: { backgroundColor: colors.accent },
+  stage: {
+    width: STAGE_WIDTH,
+    height: STAGE_HEIGHT,
+    backgroundColor: colors.backgroundPanel,
+    borderWidth: 1,
+    borderColor: colors.gridLines,
+    borderRadius: 0,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  dragTrack: { ...layout.dragTrack, backgroundColor: colors.gridLines },
+  itemsDivider: { width: 1, backgroundColor: colors.gridLines },
+  collectLabel: { color: colors.success, fontSize: 12, fontWeight: '700', letterSpacing: 1.5 },
+  avoidLabel: { color: colors.danger, fontSize: 12, fontWeight: '700', letterSpacing: 1.5 },
   diamondsStage: {
     height: 'auto',
     minHeight: STAGE_HEIGHT,
@@ -221,45 +207,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 16,
-    borderColor: COLORS.chromeGold,
+    borderColor: colors.accent,
   },
   diamondGlyph: {
     width: 36,
     height: 36,
-    backgroundColor: COLORS.chromeGold,
+    backgroundColor: colors.accent,
     transform: [{ rotate: '45deg' }],
   },
   diamondBadge: {
     borderWidth: 1,
-    borderColor: COLORS.chromeGold,
+    borderColor: colors.accent,
     paddingHorizontal: 14,
     paddingVertical: 6,
   },
-  diamondBadgeText: {
-    color: COLORS.chromeGold,
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  title: {
-    textAlign: 'center',
-  },
+  diamondBadgeText: { color: colors.accent, fontSize: 14, fontWeight: '700', textAlign: 'center' },
   description: {
-    color: COLORS.textPrimary,
+    color: colors.textPrimary,
     fontSize: 16,
     lineHeight: 24,
     textAlign: 'center',
     maxWidth: 320,
   },
-});
+}));
 
-function createTutorialVisual(
+function useTutorialVisual(
   step: string | undefined,
   playerX: ReturnType<typeof useSharedValue<number>>,
   playerY: ReturnType<typeof useSharedValue<number>>,
   equipped: ReturnType<typeof useCosmeticStore.getState>['equipped'],
   t: ReturnType<typeof useTranslation>['t'],
 ) {
+  const styles = useStyles();
+
   return () => {
     switch (step) {
       case 'move':
@@ -400,6 +380,8 @@ function TutorialSafeAreaSection({
   ReturnType<typeof useTutorialScreen>,
   't' | 'stepIndex' | 'step' | 'finish' | 'renderVisual' | 'isLastStep' | 'handleNext'
 >) {
+  const styles = useStyles();
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.content}>

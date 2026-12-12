@@ -2,7 +2,7 @@ import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import type { EnemyTheme } from '../cosmetics/constants';
 import { Enemy } from '../entity/Enemy';
 import { ChromeText, GlassButton } from '../ui';
@@ -36,6 +36,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onRetry,
   onMenu,
 }) => {
+  const styles = useStyles();
+
   const { t } = useTranslation();
   if (!visible) return null;
   return (
@@ -95,8 +97,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
     </View>
   );
 };
-const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: COLORS.pauseOverlay },
+const useStyles = themed((colors) => ({
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.pauseOverlay },
   content: {
     flexGrow: 1,
     padding: 12,
@@ -114,10 +116,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingVertical: 0,
     alignSelf: 'flex-start',
-    backgroundColor: COLORS.backgroundDeep,
+    backgroundColor: colors.backgroundDeep,
   },
   score: { alignItems: 'center', gap: 12 },
-  best: { color: COLORS.chromeGold, fontSize: 15, fontVariant: ['tabular-nums'] },
-  newBest: { color: COLORS.chromeGold, fontSize: 15, fontWeight: '700' },
-  shards: { color: COLORS.textMuted, fontSize: 15 },
-});
+  best: { color: colors.accent, fontSize: 15, fontVariant: ['tabular-nums'] },
+  newBest: { color: colors.accent, fontSize: 15, fontWeight: '700' },
+  shards: { color: colors.textMuted, fontSize: 15 },
+}));

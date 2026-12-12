@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Polygon } from 'react-native-svg';
-import { COLORS } from '../const/colors';
+import { useColors } from '../const/colors';
 import { ENEMY_THEMES, type EnemyTheme } from '../cosmetics/constants';
 import { GAME } from '../game/constants';
 import type { EnemyShape, SpeedTier } from '../game/types';
@@ -59,6 +59,7 @@ export const Enemy: React.FC<EnemyProps> = ({
   theme = 'classic',
   outline = false,
 }) => {
+  const colors = useColors();
   const themeData = ENEMY_THEMES[theme];
   const fadeIn = useSharedValue(isNew ? 0 : 1);
 
@@ -70,8 +71,8 @@ export const Enemy: React.FC<EnemyProps> = ({
 
   const palette = themeData.colors.palette;
   const shapeOffset = ['circle', 'hexagon', 'square', 'diamond', 'triangle', 'star'].indexOf(shape);
-  const baseColor = palette[(shapeOffset + colorVariant) % palette.length] ?? COLORS.neonMagenta;
-  const color = outline ? COLORS.neonMagenta : getTTLColor(ttlPercent, baseColor);
+  const baseColor = palette[(shapeOffset + colorVariant) % palette.length] ?? colors.danger;
+  const color = outline ? colors.danger : getTTLColor(ttlPercent, baseColor);
   const fadeOut = ttlPercent < 0.025 ? ttlPercent / 0.025 : 1;
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -89,8 +90,8 @@ export const Enemy: React.FC<EnemyProps> = ({
   }).join(' ');
   const shapeProps = {
     fill: outline ? 'none' : color,
-    stroke: color,
-    strokeWidth: outline ? 2 : 0,
+    stroke: outline ? color : colors.outline,
+    strokeWidth: outline ? 2 : 1.5,
   };
 
   return (

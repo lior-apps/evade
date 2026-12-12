@@ -1,12 +1,14 @@
 import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
 import { getRemoteFlags } from '../config/flags';
-import { COLORS } from '../const/colors';
+import { useColors } from '../const/colors';
 import { HelpButton } from '../ui/HelpButton';
 import { Row } from '../ui/SettingsRow';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { deleteAccount, retrySync, signIn, signOutAccount, useAccount } from './account';
 
 export function AccountControls() {
+  const colors = useColors();
+
   const account = useAccount();
   if (
     isWeb ||
@@ -24,11 +26,7 @@ export function AccountControls() {
       onPress={confirmDelete}
     />
   );
-  const error = account.error && (
-    <Text style={{ color: '#FF4D4D', fontSize: 14, padding: 16 }} testID="settings.account.error">
-      {account.error}
-    </Text>
-  );
+  const error = account.error && <AccountError message={account.error} />;
   if (Platform.OS === 'ios') {
     return (
       <>
@@ -65,8 +63,8 @@ export function AccountControls() {
             gap: 12,
           }}
         >
-          <ActivityIndicator style={{ width: 30 }} size="small" color={COLORS.chromeGold} />
-          <Text style={{ color: COLORS.textMuted, flex: 1 }}>
+          <ActivityIndicator style={{ width: 30 }} size="small" color={colors.accent} />
+          <Text style={{ color: colors.textMuted, flex: 1 }}>
             {account.status === 'Deleting' ? 'Deleting account...' : 'Signing in...'}
           </Text>
         </View>
@@ -108,3 +106,15 @@ const confirmDelete = () =>
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete account', style: 'destructive', onPress: () => void deleteAccount() },
   ]);
+
+function AccountError({ message }: { message: string }) {
+  const colors = useColors();
+  return (
+    <Text
+      style={{ color: colors.danger, fontSize: 14, padding: 16 }}
+      testID="settings.account.error"
+    >
+      {message}
+    </Text>
+  );
+}

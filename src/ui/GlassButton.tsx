@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { COLORS } from '../const/colors';
+import { Pressable, Text, type ViewStyle } from 'react-native';
+import { themed } from '../const/colors';
 
 interface GlassButtonProps {
   testID?: string;
@@ -26,6 +26,8 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   disabled = false,
   accessibilityLabel,
 }) => {
+  const styles = useStyles();
+
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   return (
@@ -68,8 +70,8 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  highlight: { outlineWidth: 2, outlineColor: COLORS.neonCyan, outlineStyle: 'solid' },
+const useStyles = themed((colors) => ({
+  highlight: { outlineWidth: 2, outlineColor: colors.textPrimary, outlineStyle: 'solid' },
   withIcon: { flexDirection: 'row', gap: 12 },
   button: {
     minHeight: 44,
@@ -79,15 +81,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   large: { minHeight: 72 },
-  primary: { backgroundColor: COLORS.chromeGold },
-  danger: { borderWidth: 2, borderColor: COLORS.neonMagenta },
-  text: { fontSize: 13, fontWeight: '700', color: COLORS.textPrimary },
+  primary: { backgroundColor: colors.action },
+  danger: { borderWidth: 2, borderColor: colors.danger },
+  text: { fontSize: 13, fontWeight: '700', color: colors.textPrimary },
   largeText: {
     fontFamily: 'HazardDisplay',
     fontSize: 32,
     letterSpacing: 0.5,
   },
-  primaryText: { color: COLORS.backgroundDeep },
-  dangerText: { color: COLORS.neonMagenta },
-  dimmed: { opacity: 0.5 },
-});
+  primaryText: { color: colors.onAction },
+  dangerText: { color: colors.danger },
+  dimmed: { opacity: 0.9 },
+}));

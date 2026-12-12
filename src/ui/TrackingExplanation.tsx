@@ -1,8 +1,8 @@
-import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { adManager } from '../ads/adManager';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { useSettingsStore } from '../state/settingsStore';
 import { GlassButton } from './GlassButton';
 
@@ -17,6 +17,8 @@ export const useTrackingExplanation = create<{
 }));
 
 export function TrackingExplanationModal() {
+  const styles = useStyles();
+
   const { visible, close } = useTrackingExplanation();
   const setTrackingExplained = useSettingsStore((s) => s.setTrackingExplained);
 
@@ -63,12 +65,12 @@ export function TrackingExplanationModal() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   overlay: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.85)',
+    backgroundColor: colors.scrim,
     padding: 24,
   },
   sheet: {
@@ -77,10 +79,10 @@ const styles = StyleSheet.create({
     maxHeight: '100%',
     gap: 16,
     padding: 24,
-    backgroundColor: COLORS.backgroundDeep,
+    backgroundColor: colors.backgroundDeep,
     borderWidth: 1,
-    borderColor: COLORS.gridLines,
+    borderColor: colors.gridLines,
   },
-  title: { color: COLORS.chromeGold, fontSize: 28, fontFamily: 'HazardDisplay' },
-  body: { color: COLORS.textPrimary, fontSize: 16, lineHeight: 22 },
-});
+  title: { color: colors.accent, fontSize: 28, fontFamily: 'HazardDisplay' },
+  body: { color: colors.textPrimary, fontSize: 16, lineHeight: 22 },
+}));

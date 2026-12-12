@@ -2,9 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_SOUNDTRACK, type SoundtrackId } from '../audio/soundtracks';
+import type { AppearanceMode } from '../const/colors';
 import type { Handedness } from '../game/types';
 
 interface SettingsState {
+  appearance: AppearanceMode;
+  setAppearance: (appearance: AppearanceMode) => void;
   handedness: Handedness;
   musicEnabled: boolean;
   soundtrack: SoundtrackId;
@@ -28,6 +31,7 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
+      appearance: 'dark',
       handedness: 'right',
       musicEnabled: true,
       soundtrack: DEFAULT_SOUNDTRACK,
@@ -37,6 +41,7 @@ export const useSettingsStore = create<SettingsState>()(
       shakeFeedbackEnabled: true,
       trackingExplained: false,
       trackingDeferred: false,
+      setAppearance: (appearance) => set({ appearance }),
       setHandedness: (handedness) => set({ handedness }),
       setMusicEnabled: (musicEnabled) => set({ musicEnabled }),
       setSoundtrack: (soundtrack) => set({ soundtrack }),
@@ -48,6 +53,7 @@ export const useSettingsStore = create<SettingsState>()(
         set({ trackingExplained, trackingDeferred: false }),
       reset: () =>
         set({
+          appearance: 'dark',
           handedness: 'right',
           musicEnabled: true,
           soundtrack: DEFAULT_SOUNDTRACK,

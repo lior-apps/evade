@@ -19,7 +19,7 @@ import {
   trackItemPurchased,
   trackShopCategoryViewed,
 } from '../analytics';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { type CosmeticCategory, type CosmeticItem, getCosmeticItems } from '../cosmetics/constants';
 import { Player } from '../entity/Player';
 import { GAME } from '../game/constants';
@@ -66,7 +66,7 @@ function useShopScreen({ navigation }: ShopScreenProps) {
     return equipped[item.category] === item.id;
   };
   const { width, fontScale } = useWindowDimensions();
-  const renderItem = createShopItemRenderer(
+  const renderItem = useShopItemRenderer(
     isOwned,
     isItemEquipped,
     handleEquip,
@@ -78,6 +78,8 @@ function useShopScreen({ navigation }: ShopScreenProps) {
 }
 
 export const ShopScreen: React.FC<ShopScreenProps> = (props) => {
+  const styles = useStyles();
+
   const context = useShopScreen(props);
   const { t, navigation, selectedCategory, setSelectedCategory, items, renderItem } = context;
 
@@ -113,11 +115,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.backgroundDeep,
-  },
+const layout = StyleSheet.create({
   safeArea: {
     flex: 1,
     width: '100%',
@@ -137,19 +135,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  shardIcon: {
-    width: 8,
-    height: 8,
-    marginLeft: 4,
-    backgroundColor: COLORS.chromeGold,
-    transform: [{ rotate: '45deg' }],
-  },
-  tabsWrapper: {
-    backgroundColor: '#151516',
-    marginHorizontal: 16,
-    borderRadius: 0,
-    paddingVertical: 8,
-  },
   tabsContainer: {
     flexGrow: 0,
   },
@@ -164,17 +149,6 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     backgroundColor: 'transparent',
   },
-  tabActive: {
-    backgroundColor: COLORS.neonCyan,
-  },
-  tabText: {
-    color: COLORS.textMuted,
-    fontSize: 14,
-  },
-  tabTextActive: {
-    color: COLORS.backgroundDeep,
-    fontWeight: 'bold',
-  },
   itemsContainer: {
     flex: 1,
     marginTop: 16,
@@ -185,27 +159,8 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 16,
   },
-  itemCard: {
-    minHeight: 180,
-    gap: 16,
-    backgroundColor: '#151516',
-    borderRadius: 0,
-    padding: 12,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  itemCardEquipped: {
-    borderWidth: 2,
-    borderColor: COLORS.neonCyan,
-  },
-  itemCardOwned: {
-    borderWidth: 1,
-    borderColor: '#343431',
-  },
   itemCardLocked: {
-    opacity: 0.8,
+    opacity: 0.95,
   },
   previewContainer: {
     width: 50,
@@ -218,38 +173,53 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
   },
-  itemName: {
-    color: COLORS.textPrimary,
-    fontSize: 12,
-    textAlign: 'center',
-  },
   equippedBadge: {
     paddingVertical: 2,
-  },
-  equippedText: {
-    color: COLORS.neonCyan,
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  ownedText: {
-    color: COLORS.neonPurple,
-    fontSize: 10,
-  },
-  freeText: {
-    color: COLORS.textMuted,
-    fontSize: 10,
   },
   priceContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  priceText: {
-    color: COLORS.chromeGold,
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
 });
+const useStyles = themed((colors) => ({
+  ...layout,
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
+  shardIcon: {
+    width: 8,
+    height: 8,
+    marginLeft: 4,
+    backgroundColor: colors.accent,
+    transform: [{ rotate: '45deg' }],
+  },
+  tabsWrapper: {
+    backgroundColor: colors.backgroundPanel,
+    marginHorizontal: 16,
+    borderRadius: 0,
+    paddingVertical: 8,
+  },
+  tabActive: { backgroundColor: colors.textPrimary },
+  tabText: { color: colors.textMuted, fontSize: 14 },
+  tabTextActive: { color: colors.backgroundDeep, fontWeight: 'bold' },
+  itemCard: {
+    minHeight: 180,
+    gap: 16,
+    backgroundColor: colors.backgroundPanel,
+    borderRadius: 0,
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  itemCardEquipped: { borderWidth: 2, borderColor: colors.textPrimary },
+  itemCardOwned: { borderWidth: 1, borderColor: colors.gridLines },
+  itemName: { color: colors.textPrimary, fontSize: 12, textAlign: 'center' },
+  equippedText: { color: colors.textPrimary, fontSize: 10, fontWeight: 'bold' },
+  ownedText: { color: colors.textPrimary, fontSize: 10 },
+  freeText: { color: colors.textMuted, fontSize: 10 },
+  priceText: { color: colors.accent, fontSize: 12, fontWeight: 'bold' },
+}));
 
 function createCosmeticPurchase(
   balance: number,
@@ -307,7 +277,7 @@ function createCosmeticPurchase(
   };
 }
 
-function createShopItemRenderer(
+function useShopItemRenderer(
   isOwned: (category: CosmeticCategory, id: string) => boolean,
   isItemEquipped: (item: CosmeticItem) => boolean,
   handleEquip: (item: CosmeticItem) => void,
@@ -315,6 +285,8 @@ function createShopItemRenderer(
   t: ReturnType<typeof useTranslation>['t'],
   availableWidth: number,
 ) {
+  const styles = useStyles();
+
   const cardWidth = shopCardWidth(availableWidth);
   return (item: CosmeticItem) => {
     const owned = isOwned(item.category, item.id);
@@ -379,6 +351,8 @@ function ShopTabsWrapper({
   selectedCategory,
   setSelectedCategory,
 }: Pick<ReturnType<typeof useShopScreen>, 'selectedCategory' | 'setSelectedCategory'>) {
+  const styles = useStyles();
+
   return (
     <View style={styles.tabsWrapper}>
       <ScrollView

@@ -1,17 +1,8 @@
-import {
-  Alert,
-  Clipboard,
-  Linking,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-} from 'react-native';
+import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { BUILD_INFO, formatVersionLine } from '../config/buildInfo';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { useSettingsStore } from '../state/settingsStore';
 import { GlassButton } from './GlassButton';
 
@@ -37,6 +28,8 @@ export function openFeedbackSheet(): void {
 }
 
 export function ShakeFeedbackModal() {
+  const styles = useStyles();
+
   const { visible, close } = useFeedbackSheet();
   const setShakeFeedbackEnabled = useSettingsStore((s) => s.setShakeFeedbackEnabled);
 
@@ -92,12 +85,12 @@ export function ShakeFeedbackModal() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   overlay: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: colors.scrim,
     padding: 24,
   },
   sheet: {
@@ -106,10 +99,10 @@ const styles = StyleSheet.create({
     maxHeight: '100%',
     flexGrow: 0,
     padding: 24,
-    backgroundColor: COLORS.backgroundDeep,
+    backgroundColor: colors.backgroundDeep,
     borderWidth: 1,
-    borderColor: COLORS.gridLines,
+    borderColor: colors.gridLines,
   },
-  title: { color: COLORS.chromeGold, fontSize: 28, fontFamily: 'HazardDisplay' },
-  body: { color: COLORS.textPrimary, fontSize: 16, lineHeight: 22 },
-});
+  title: { color: colors.accent, fontSize: 28, fontFamily: 'HazardDisplay' },
+  body: { color: colors.textPrimary, fontSize: 16, lineHeight: 22 },
+}));

@@ -35,8 +35,13 @@ export const resetAnalytics = () => dispatch('reset');
 export const trackScreen = (name: string, props: AnalyticsProps = {}) =>
   dispatch('screen', name, props);
 
+/** Debug (.dev) vs Release; both report to the same Firebase app. */
+export const BUILD_VARIANT = __DEV__ ? 'dev' : 'release';
+
 export async function initAnalytics(): Promise<void> {
   try {
+    // Before the first event so Debug and Release can be filtered in the shared Firebase project.
+    await setUserProperties({ build_variant: BUILD_VARIANT });
     await identify(await getOrCreateUserId());
   } catch (error) {
     console.warn('[Analytics] Identity unavailable', error);
