@@ -18,6 +18,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initializeAccounts } from './account/account';
 import { adManager } from './ads/adManager';
 import {
+  BUILD_VARIANT,
   initAnalytics,
   setUserProperties,
   trackAppBackgrounded,
@@ -397,6 +398,7 @@ function syncProperties() {
   const settings = useSettingsStore.getState();
   const best = useHighscoreStore.getState().getBestScore();
   void setUserProperties({
+    build_variant: BUILD_VARIANT,
     app_version: Constants.expoConfig?.version ?? '1.0.0',
     platform: Platform.OS,
     handedness: settings.handedness,

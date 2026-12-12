@@ -31,9 +31,10 @@ Identity uses the existing persisted, app-generated anonymous ID.
 - App Store Connect App Analytics is automatic. There is no separate Apple SDK;
   Firebase supplies native iOS event collection.
 
-App startup and store updates sync `app_version`, `platform`, `handedness`,
-`soundtrack`, `has_removed_ads`, and `high_score_bucket` (`0`, `1_99`, `100_999`,
-`1000_plus`). Hydration updates properties without reporting user setting changes.
+App startup and store updates sync `build_variant` (`dev` | `release`, from `__DEV__`
+before the first event), `app_version`, `platform`, `handedness`, `soundtrack`,
+`has_removed_ads`, and `high_score_bucket` (`0`, `1_99`, `100_999`, `1000_plus`).
+Hydration updates properties without reporting user setting changes.
 Firebase stores user property values as strings.
 
 ## Event catalogue
