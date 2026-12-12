@@ -56,6 +56,42 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1059851270990:android:dea096072e79e4bb2fbc1f",
+        "android_client_info": {
+          "package_name": "com.liorpolak.evade.dev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1059851270990-o8cfuk4bn0a4be0urhketu65shjesu5q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBElBpOvn6pHdBjvxxcVOPLk17i8MaDin4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1059851270990-o8cfuk4bn0a4be0urhketu65shjesu5q.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1059851270990-2he4vl8lamt6mfblohcn5dh2h7p1nc05.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.taleme.story.dev"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
