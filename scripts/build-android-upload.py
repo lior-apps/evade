@@ -116,6 +116,10 @@ def main():
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(bundle, destination / 'evade-release.aab')
         shutil.copy2(apk, destination / 'evade-release.apk')
+        notes = subprocess.check_output(
+            ['python3', project.parent / 'app-machine/changelog.py', 'play', project, app['version']], text=True
+        )
+        (destination / 'release-notes.txt').write_text(notes)
         proof = {'apk': str(destination / 'evade-release.apk'),
                  'apkSHA256': hashlib.sha256(apk.read_bytes()).hexdigest(),
                  'artifact': str(destination / 'evade-release.aab'), 'sha256': hashlib.sha256(bundle.read_bytes()).hexdigest(),
