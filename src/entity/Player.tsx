@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Polygon } from 'react-native-svg';
+import { useColors } from '../const/colors';
 import {
   PLAYER_COLORS,
   type PlayerColorId,
@@ -90,7 +91,7 @@ function usePlayer({
       transform: [{ scale: glowPulse.value }],
     };
   });
-  const renderShape = createPlayerShape(playerColor, shape);
+  const renderShape = createPlayerShape(playerColor, shape, useColors().outline);
   return {
     animatedStyle,
     hasShield,
@@ -182,53 +183,37 @@ const styles = StyleSheet.create({
   square: {
     borderRadius: 6,
   },
-  triangleContainer: {
-    width: GAME.PLAYER_RADIUS * 2,
-    height: GAME.PLAYER_RADIUS * 2,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  triangle: {
-    width: 0,
-    height: 0,
-    backgroundColor: 'transparent',
-    borderStyle: 'solid',
-    borderLeftWidth: GAME.PLAYER_RADIUS,
-    borderRightWidth: GAME.PLAYER_RADIUS,
-    borderBottomWidth: GAME.PLAYER_RADIUS * 1.7,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
 });
 
-function createPlayerShape(playerColor: string, shape: PlayerShape) {
+const shapePoints = {
+  triangle: '50,7 100,93 0,93',
+  hexagon: '50,0 93,25 93,75 50,100 7,75 7,25',
+  star: '50,0 64,31 98,35 73,58 79,91 50,75 21,91 27,58 2,35 36,31',
+};
+
+function createPlayerShape(playerColor: string, shape: PlayerShape, outline?: string) {
   return () => {
     const baseStyle = {
       width: GAME.PLAYER_RADIUS * 2,
       height: GAME.PLAYER_RADIUS * 2,
       backgroundColor: playerColor,
+      borderWidth: outline ? 2 : 0,
+      borderColor: outline,
     };
 
     switch (shape) {
       case 'square':
         return <View style={[baseStyle, styles.square]} />;
       case 'triangle':
-        return (
-          <View style={styles.triangleContainer}>
-            <View style={[styles.triangle, { borderBottomColor: playerColor }]} />
-          </View>
-        );
       case 'hexagon':
       case 'star':
         return (
           <Svg width={baseStyle.width} height={baseStyle.height} viewBox="0 0 100 100">
             <Polygon
               fill={playerColor}
-              points={
-                shape === 'hexagon'
-                  ? '50,0 93,25 93,75 50,100 7,75 7,25'
-                  : '50,0 64,31 98,35 73,58 79,91 50,75 21,91 27,58 2,35 36,31'
-              }
+              stroke={outline}
+              strokeWidth={3}
+              points={shapePoints[shape]}
             />
           </Svg>
         );

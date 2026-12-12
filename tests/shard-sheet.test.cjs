@@ -36,7 +36,7 @@ function sheet(platform, adReady = true) {
         },
       },
     },
-    '../const/colors': { COLORS: {} },
+    '../const/colors': { themed: (make) => () => make({}), useColors: () => ({}) },
     '../iap/constants': { SHARD_PACKS: [] },
     '../iap/iapManager': { useStoreProducts() {}, iapManager: { canPurchaseShards: () => false } },
     '../state/shardStore': {
@@ -119,7 +119,7 @@ test('store errors and the eight-second timeout both surface Retry', async () =>
       },
     },
     'react-native': { Text: 'Text' },
-    '../const/colors': { COLORS: {} },
+    '../const/colors': { themed: (make) => () => make({}), useColors: () => ({}) },
     './GlassButton': { GlassButton: 'GlassButton' },
     '../iap/iapManager': {
       iapManager: {

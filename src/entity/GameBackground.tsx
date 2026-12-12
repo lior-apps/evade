@@ -1,5 +1,6 @@
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useColors } from '../const/colors';
 import { BACKGROUND_THEMES, type BackgroundTheme } from '../cosmetics/constants';
 import { StarField } from '../ui/StarField';
 
@@ -8,10 +9,16 @@ interface GameBackgroundProps {
 }
 
 export const GameBackground: React.FC<GameBackgroundProps> = ({ theme = 'dark' }) => {
+  const colors = useColors();
   const themeData = BACKGROUND_THEMES[theme];
 
   return (
-    <View style={[styles.container, { backgroundColor: themeData.colors.bg }]}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme === 'dark' ? colors.backgroundDeep : themeData.colors.bg },
+      ]}
+    >
       {/* Starry background */}
       {theme !== 'dark' && <StarField count={40} />}
 

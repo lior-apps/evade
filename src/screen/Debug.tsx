@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as analytics from '../analytics';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { useCommerceStore } from '../state/commerceStore';
 import { type FeatureFlags, useFeatureFlags } from '../state/featureFlagStore';
 import { useSettingsStore } from '../state/settingsStore';
@@ -58,7 +58,7 @@ function useDebugScreen({ navigation }: DebugProps) {
     const balance = useCommerceStore.getState().balance;
     Alert.alert(t('debug.addDiamonds'), t('debug.addDiamondsDone', { balance }));
   };
-  const renderStepper = createDebugStepper(flags, t);
+  const renderStepper = useDebugStepper(flags, t);
   return {
     t,
     navigation,
@@ -72,6 +72,8 @@ function useDebugScreen({ navigation }: DebugProps) {
 }
 
 export const DebugScreen: React.FC<DebugProps> = (props) => {
+  const styles = useStyles();
+
   const view = useDebugScreen(props);
 
   return (
@@ -164,11 +166,7 @@ export const DebugScreen: React.FC<DebugProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.backgroundDeep,
-  },
+const layout = StyleSheet.create({
   safeArea: {
     flex: 1,
     width: '100%',
@@ -204,70 +202,16 @@ const styles = StyleSheet.create({
   sectionMargin: {
     marginTop: 32,
   },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.chromeGold,
-
-    letterSpacing: 1,
-    marginBottom: 8,
-  },
-  sectionLine: {
-    height: 1,
-    backgroundColor: COLORS.gridLines,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    minHeight: 56,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.gridLines,
-  },
-  label: {
-    fontSize: 16,
-    color: COLORS.textPrimary,
-    flex: 1,
-    paddingRight: 12,
-  },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  stepButton: {
-    minWidth: 44,
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: COLORS.gridLines,
-    backgroundColor: COLORS.backgroundPanel,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 0,
-  },
   stepButtonDimmed: {
-    opacity: 0.4,
-  },
-  stepButtonText: {
-    color: COLORS.textPrimary,
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  stepperValue: {
-    minWidth: 56,
-    textAlign: 'center',
-    color: COLORS.chromeGold,
-    fontSize: 15,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
+    opacity: 0.95,
   },
   actionButton: {
     marginTop: 16,
-  },
-  borderedButton: {
-    borderWidth: 1,
-    borderColor: COLORS.gridLines,
   },
   analyticsHeaderRow: {
     flexDirection: 'row',
@@ -278,49 +222,73 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 10,
   },
-  mutedText: {
-    color: COLORS.textMuted,
-    fontSize: 14,
-    paddingVertical: 8,
-  },
-  eventList: {
-    maxHeight: 280,
-    borderWidth: 1,
-    borderColor: COLORS.gridLines,
-    backgroundColor: COLORS.backgroundPanel,
-  },
-  eventRow: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.gridLines,
-  },
   eventTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
   },
-  eventName: {
-    color: COLORS.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
+});
+const useStyles = themed((colors) => ({
+  ...layout,
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.accent,
+    letterSpacing: 1,
+    marginBottom: 8,
   },
-  eventTime: {
-    color: COLORS.textMuted,
-    fontSize: 11,
+  sectionLine: { height: 1, backgroundColor: colors.gridLines },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    minHeight: 56,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.gridLines,
+  },
+  label: { fontSize: 16, color: colors.textPrimary, flex: 1, paddingRight: 12 },
+  stepButton: {
+    minWidth: 44,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: colors.gridLines,
+    backgroundColor: colors.backgroundPanel,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 0,
+  },
+  stepButtonText: { color: colors.textPrimary, fontSize: 20, fontWeight: '700' },
+  stepperValue: {
+    minWidth: 56,
+    textAlign: 'center',
+    color: colors.accent,
+    fontSize: 15,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
-  eventParams: {
-    color: COLORS.textMuted,
-    fontSize: 11,
-    marginTop: 4,
+  borderedButton: { borderWidth: 1, borderColor: colors.gridLines },
+  mutedText: { color: colors.textMuted, fontSize: 14, paddingVertical: 8 },
+  eventList: {
+    maxHeight: 280,
+    borderWidth: 1,
+    borderColor: colors.gridLines,
+    backgroundColor: colors.backgroundPanel,
   },
-});
+  eventRow: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.gridLines },
+  eventName: { color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
+  eventTime: { color: colors.textMuted, fontSize: 11, fontVariant: ['tabular-nums'] },
+  eventParams: { color: colors.textMuted, fontSize: 11, marginTop: 4 },
+}));
 
-function createDebugStepper(
+function useDebugStepper(
   flags: ReturnType<typeof useFeatureFlags.getState>,
   t: ReturnType<typeof useTranslation>['t'],
 ) {
+  const styles = useStyles();
+
   return (key: 'enemySpeedMultiplier' | 'startAtSeconds', formattedValue: string) => {
     const spec = NUMERIC_FLAG_SPECS[key];
     const current = flags[key];
@@ -366,6 +334,8 @@ function createDebugStepper(
 }
 
 function DebugFlags({ view }: { view: ReturnType<typeof useDebugScreen> }) {
+  const styles = useStyles();
+
   return (
     <>
       {/* Feature Flags */}

@@ -3,7 +3,7 @@ import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '../const/colors';
+import { pickup, themed, useColors } from '../const/colors';
 import { ENEMY_THEMES } from '../cosmetics/constants';
 import { getTTLColor } from '../entity/Enemy';
 import { useCosmeticStore } from '../state/cosmeticStore';
@@ -24,6 +24,8 @@ interface InstructionsProps {
 }
 
 export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, route }) => {
+  const styles = useStyles();
+
   const { t } = useTranslation();
   const fromFirstPlay = route.params?.fromFirstPlay ?? false;
 
@@ -106,11 +108,7 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.backgroundDeep,
-  },
+const layout = StyleSheet.create({
   safeArea: {
     flex: 1,
     width: '100%',
@@ -137,27 +135,6 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     overflow: 'visible',
   },
-  section: {
-    marginBottom: 24,
-    gap: 16,
-    backgroundColor: '#151516',
-    borderRadius: 0,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#343431',
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: COLORS.neonCyan,
-    flex: 1,
-    letterSpacing: 2,
-  },
-  text: {
-    fontSize: 16,
-    color: COLORS.text,
-    lineHeight: 24,
-  },
   hint: {
     marginTop: 12,
     fontStyle: 'italic',
@@ -169,31 +146,12 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
   },
-  circle: {
-    borderRadius: 14,
-    backgroundColor: COLORS.neonMagenta,
-  },
-  diamond: {
-    backgroundColor: COLORS.neonMagenta,
-    borderRadius: 0,
-    transform: [{ rotate: '45deg' }, { scale: 0.8 }],
-  },
-  triangleIcon: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 14,
-    borderRightWidth: 14,
-    borderBottomWidth: 24,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: COLORS.neonMagenta,
-  },
   legendIcon: { width: 32, alignItems: 'center' },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   boosterIcon: {
     width: 32,
     height: 32,
-    backgroundColor: '#44ff44',
+    backgroundColor: pickup.booster,
     borderRadius: 0,
     justifyContent: 'center',
     alignItems: 'center',
@@ -202,20 +160,20 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 16,
     height: 4,
-    backgroundColor: '#000',
+    backgroundColor: pickup.ink,
     borderRadius: 2,
   },
   plusV: {
     position: 'absolute',
     width: 4,
     height: 16,
-    backgroundColor: '#000',
+    backgroundColor: pickup.ink,
     borderRadius: 2,
   },
   shieldOuter: {
     width: 14,
     height: 18,
-    backgroundColor: '#000',
+    backgroundColor: pickup.ink,
     borderTopLeftRadius: 7,
     borderTopRightRadius: 7,
     borderBottomLeftRadius: 3,
@@ -226,7 +184,7 @@ const styles = StyleSheet.create({
   shieldInner: {
     width: 8,
     height: 10,
-    backgroundColor: '#44ff44',
+    backgroundColor: pickup.booster,
     borderTopLeftRadius: 4,
     borderTopRightRadius: 4,
     borderBottomLeftRadius: 2,
@@ -236,18 +194,12 @@ const styles = StyleSheet.create({
   multiplierIcon: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#000',
+    color: pickup.ink,
   },
-  itemText: {
-    fontSize: 16,
-    color: COLORS.text,
-    flex: 1,
-  },
-  // Debuff icon
   debuffIcon: {
     width: 32,
     height: 32,
-    backgroundColor: '#ff4444',
+    backgroundColor: pickup.debuff,
     borderRadius: 0,
     justifyContent: 'center',
     alignItems: 'center',
@@ -267,7 +219,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 6,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: '#000',
+    borderBottomColor: pickup.ink,
   },
   expandArrowUp: {
     top: 0,
@@ -290,8 +242,48 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 });
+const useStyles = themed((colors) => ({
+  ...layout,
+  container: { flex: 1, backgroundColor: colors.backgroundDeep },
+  section: {
+    marginBottom: 24,
+    gap: 16,
+    backgroundColor: colors.backgroundPanel,
+    borderRadius: 0,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.gridLines,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.textPrimary,
+    flex: 1,
+    letterSpacing: 2,
+  },
+  text: { fontSize: 16, color: colors.textPrimary, lineHeight: 24 },
+  circle: { borderRadius: 14, backgroundColor: colors.danger },
+  diamond: {
+    backgroundColor: colors.danger,
+    borderRadius: 0,
+    transform: [{ rotate: '45deg' }, { scale: 0.8 }],
+  },
+  triangleIcon: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 14,
+    borderRightWidth: 14,
+    borderBottomWidth: 24,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: colors.danger,
+  },
+  itemText: { fontSize: 16, color: colors.textPrimary, flex: 1 },
+}));
 
 function LegendRow({ label, children }: { label: string; children: React.ReactNode }) {
+  const styles = useStyles();
+
   return (
     <View style={styles.itemRow}>
       <View style={styles.legendIcon}>{children}</View>
@@ -301,6 +293,8 @@ function LegendRow({ label, children }: { label: string; children: React.ReactNo
 }
 
 function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) {
+  const styles = useStyles();
+
   return (
     <>
       {/* Boosters */}
@@ -380,10 +374,14 @@ function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) 
 }
 
 function EnemyLegend() {
+  const styles = useStyles();
+  const colors = useColors();
+
   const { t } = useTranslation();
-  const enemyColor =
+  const swatch =
     ENEMY_THEMES[useCosmeticStore((state) => state.equipped.enemyTheme)].colors.palette[0] ??
-    COLORS.neonMagenta;
+    colors.danger;
+  const enemyColor = swatch === colors.backgroundDeep ? colors.textPrimary : swatch;
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t('instructions.enemies')}</Text>
@@ -413,7 +411,16 @@ function EnemyLegend() {
         ] as const
       ).map(([key, age]) => (
         <LegendRow key={key} label={t(`instructions.${key}`)}>
-          <View style={[styles.enemyShape, { backgroundColor: getTTLColor(age, enemyColor) }]} />
+          <View
+            style={[
+              styles.enemyShape,
+              {
+                backgroundColor: getTTLColor(age, swatch),
+                borderColor: colors.outline,
+                borderWidth: colors.outline ? 1.5 : 0,
+              },
+            ]}
+          />
         </LegendRow>
       ))}
     </View>

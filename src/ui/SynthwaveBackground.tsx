@@ -10,7 +10,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { Enemy } from '../entity/Enemy';
 
 interface SynthwaveBackgroundProps {
@@ -27,6 +27,8 @@ interface SynthwaveBackgroundProps {
 export const SynthwaveBackground: React.FC<SynthwaveBackgroundProps> = ({
   showHazards = false,
 }) => {
+  const styles = useStyles();
+
   const drift = useSharedValue(0);
   const reducedMotion = useReducedMotion();
   useEffect(() => {
@@ -59,6 +61,6 @@ export const SynthwaveBackground: React.FC<SynthwaveBackgroundProps> = ({
     </View>
   );
 };
-const styles = StyleSheet.create({
-  background: { ...StyleSheet.absoluteFillObject, backgroundColor: COLORS.backgroundDeep },
-});
+const useStyles = themed((colors) => ({
+  background: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.backgroundDeep },
+}));

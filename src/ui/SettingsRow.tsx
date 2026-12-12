@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { COLORS } from '../const/colors';
+import { themed, useColors } from '../const/colors';
 import { ShareIcon } from './ShareIcon';
 
 const icons = {
@@ -32,6 +32,8 @@ export function Group({
   children: ReactNode;
   testID?: string;
 }) {
+  const styles = useStyles();
+
   return (
     <View testID={testID}>
       <Text accessibilityRole="header" style={styles.heading}>
@@ -65,7 +67,10 @@ export function Row({
   toggle,
   onToggle,
 }: Props) {
-  const tint = danger ? '#FF716A' : COLORS.chromeGold;
+  const styles = useStyles();
+  const colors = useColors();
+
+  const tint = danger ? colors.danger : colors.accent;
   const label = value ? `${title}, ${value}` : title;
   const content = (
     <>
@@ -100,7 +105,7 @@ export function Row({
           accessibilityLabel={title}
           value={toggle}
           onValueChange={onToggle}
-          trackColor={{ true: '#947600' }}
+          trackColor={{ true: colors.switchTrack }}
         />
       )}
       {onPress && (
@@ -119,7 +124,7 @@ export function Row({
           accessibilityLabel={icon === 'help' ? 'Help' : label}
           disabled={disabled}
           onPress={onPress}
-          style={({ pressed }) => [styles.inner, (pressed || disabled) && { opacity: 0.55 }]}
+          style={({ pressed }) => [styles.inner, (pressed || disabled) && { opacity: 0.95 }]}
         >
           {content}
         </Pressable>
@@ -130,16 +135,16 @@ export function Row({
     </View>
   );
 }
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   heading: {
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontWeight: '600',
     fontSize: 14,
     marginLeft: 12,
     marginBottom: 16,
   },
   group: {
-    backgroundColor: '#1C1C1E',
+    backgroundColor: colors.backgroundPanel,
     borderRadius: Platform.OS === 'ios' ? 14 : 20,
     overflow: 'hidden',
   },
@@ -149,7 +154,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     gap: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: COLORS.gridLines,
+    borderColor: colors.gridLines,
   },
   inner: {
     flex: 1,
@@ -161,7 +166,7 @@ const styles = StyleSheet.create({
   },
   icon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   labels: { flex: 1 },
-  label: { color: COLORS.text, fontSize: 16 },
-  value: { color: COLORS.textMuted, fontSize: 14 },
-  arrow: { color: COLORS.textMuted, fontSize: 24 },
-});
+  label: { color: colors.textPrimary, fontSize: 16 },
+  value: { color: colors.textMuted, fontSize: 14 },
+  arrow: { color: colors.textMuted, fontSize: 24 },
+}));

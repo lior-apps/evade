@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adManager } from '../ads/adManager';
 import { trackDiamondSheetOpened } from '../analytics';
-import { COLORS } from '../const/colors';
+import { themed } from '../const/colors';
 import { SHARD_PACKS } from '../iap/constants';
 import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { useShardStore } from '../state/shardStore';
@@ -104,6 +104,8 @@ function useStoreAvailability(
 }
 
 export function ShardBalance() {
+  const styles = useStyles();
+
   const diamondSheet = useDiamondSheet();
   return (
     <>
@@ -170,12 +172,12 @@ export function ShardBalance() {
     </>
   );
 }
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   balance: { maxWidth: '40%', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
-  balanceText: { color: COLORS.chromeGold, fontSize: 13, fontWeight: '700' },
-  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.65)' },
+  balanceText: { color: colors.accent, fontSize: 13, fontWeight: '700' },
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim },
   sheet: {
-    backgroundColor: COLORS.backgroundDeep,
+    backgroundColor: colors.backgroundDeep,
     width: '100%',
     maxWidth: 480,
     maxHeight: '90%',
@@ -183,15 +185,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: 16,
     borderTopWidth: 2,
-    borderColor: COLORS.chromeGold,
+    borderColor: colors.accent,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: COLORS.textPrimary, fontFamily: 'HazardDisplay', fontSize: 32, flexShrink: 1 },
-  currentBalance: { color: COLORS.chromeGold, fontFamily: 'HazardDisplay', fontSize: 56 },
+  title: { color: colors.textPrimary, fontFamily: 'HazardDisplay', fontSize: 32, flexShrink: 1 },
+  currentBalance: { color: colors.accent, fontFamily: 'HazardDisplay', fontSize: 56 },
   rows: { gap: 16 },
-  row: { borderWidth: 1, borderColor: COLORS.gridLines, minHeight: 48 },
-  notice: { color: COLORS.textMuted, fontSize: 12, lineHeight: 18 },
-});
+  row: { borderWidth: 1, borderColor: colors.gridLines, minHeight: 48 },
+  notice: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+}));
 
 function DiamondOffers({
   balance,
@@ -205,6 +207,8 @@ function DiamondOffers({
   ReturnType<typeof useDiamondSheet>,
   'balance' | 'checkoutEnabled' | 'buy' | 'busy' | 'watchAd' | 'dailyLimit' | 'adReady'
 >) {
+  const styles = useStyles();
+
   return (
     <ScrollView contentContainerStyle={styles.rows}>
       <Text

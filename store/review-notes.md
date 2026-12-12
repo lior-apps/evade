@@ -1,10 +1,10 @@
-# App Review notes: Evade: Dodge the Shapes 1.0.0 (build 11)
+# App Review notes: Evade: Dodge the Shapes 1.0.0 (build 13)
 
-The text below the line is the Notes field in App Review Information (App Store Connect app 6846003344). It answers items 2 to 7 of Apple's Guideline 2.1 information request. Under 3600 characters.
+App Review Information for App Store Connect app 6846003344.
 
 ---
 
-Evade 1.0.0 (build 11). Answers to the Guideline 2.1 information request.
+Evade 1.0.0 (build 13). Answers to the Guideline 2.1 information request.
 
 2. Purpose and audience
 Evade is an arcade game for players who enjoy dodging shapes. Hold and drag to avoid shapes flying in from the edges. Six shapes move at three speeds. Earn 1 diamond for every 100 points. Spend diamonds on colors, shapes, trails, glows and themes in the Shop.
@@ -15,10 +15,12 @@ First launch: a short tutorial (Skip is available). No tracking or ad consent pr
 Main menu: Play, Shop, Scores, How to play, Settings.
 Play: touch and drag to move. Lifting the finger ends the run. After a run ends, "Watch Ad to Continue" offers an optional rewarded ad when loaded.
 Shop: tap an item to buy it with diamonds.
-Diamond packs: tap the diamond balance on the main menu or Shop. The sheet lists "100 Diamonds", "500 Diamonds" and "1500 Diamonds" with App Store prices.
-Remove Ads: Open Settings and tap Remove Ads. The sheet shows Remove Ads with its price, Restore Purchases, Privacy and Terms. Restore Purchases is also in Settings.
+Diamond packs: tap the diamond balance on the main menu or Shop. The sheet shows all three packs and local prices.
+Remove Ads is a one-time purchase. US $1.99 during the winter sale through January 31, 2027, then $2.99.
+
+Open Settings and tap Remove Ads. The sheet includes Restore Purchases, Privacy and Terms. You can also restore in Settings.
 Game Center: "Game services" in Settings is optional. On Scores, "Online leaderboard" opens the High Score leaderboard (com.liorpolak.evade.highscore). Local high scores work offline.
-Settings: audio, controls, Shake to send feedback, Purchases, and About (version, build, commit, copyright, evade@liorp.dev, Privacy, Terms, licenses).
+Settings: appearance, audio, controls, Shake to send feedback, Purchases, and About (version, build, commit, copyright, evade@liorp.dev, Privacy, Terms, licenses).
 Ads: a full-screen ad can show after a run from the third completed run and second session on, at most every 90 seconds and 8 times a day.
 
 4. External services

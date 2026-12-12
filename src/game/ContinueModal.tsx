@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { adManager } from '../ads/adManager';
-import { COLORS } from '../const/colors';
+import { themed, useColors } from '../const/colors';
 import { ChromeText, GlassButton, HexFrame } from '../ui';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -92,6 +92,9 @@ function useContinueModal({ visible, onContinue, onDecline }: ContinueModalProps
 }
 
 export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
+  const styles = useStyles();
+  const colors = useColors();
+
   const context = useContinueModal(props);
   const { t, animatedCircleProps, countdown, isLoading, handleWatchAd, onDecline } = context;
   if (!props.visible || !props.canContinue) return null;
@@ -109,7 +112,7 @@ export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
           <View style={styles.buttonsContainer}>
             {isLoading ? (
               <View style={styles.loadingContainer}>
-                <ActivityIndicator color={COLORS.neonCyan} size="large" />
+                <ActivityIndicator color={colors.textPrimary} size="large" />
               </View>
             ) : (
               <GlassButton
@@ -133,10 +136,10 @@ export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((colors) => ({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.pauseOverlay,
+    backgroundColor: colors.pauseOverlay,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -184,12 +187,15 @@ const styles = StyleSheet.create({
     maxWidth: 300,
     paddingHorizontal: 12,
   },
-});
+}));
 
 function ContinueModalCountdownContainer({
   animatedCircleProps,
   countdown,
 }: Pick<ReturnType<typeof useContinueModal>, 'animatedCircleProps' | 'countdown'>) {
+  const styles = useStyles();
+  const colors = useColors();
+
   return (
     <View style={styles.countdownContainer}>
       <Svg width={RING_SIZE} height={RING_SIZE} style={styles.ringSvg}>
@@ -197,7 +203,7 @@ function ContinueModalCountdownContainer({
           cx={RING_SIZE / 2}
           cy={RING_SIZE / 2}
           r={RING_RADIUS}
-          stroke={COLORS.backgroundPanel}
+          stroke={colors.backgroundPanel}
           strokeWidth={RING_STROKE_WIDTH}
           fill="none"
         />
@@ -205,7 +211,7 @@ function ContinueModalCountdownContainer({
           cx={RING_SIZE / 2}
           cy={RING_SIZE / 2}
           r={RING_RADIUS}
-          stroke={COLORS.neonCyan}
+          stroke={colors.textPrimary}
           strokeWidth={RING_STROKE_WIDTH}
           fill="none"
           strokeDasharray={RING_CIRCUMFERENCE}
