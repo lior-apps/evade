@@ -1,0 +1,29 @@
+{
+  "runtime": "2926f1e",
+  "build": "1.0.0 (9)",
+  "conditions": "Portrait AX5, microphone and tracking denied together, simulator HTTP(S) transport returns -1009.",
+  "models": {
+    "iPhone SE 3": {
+      "results": "testScreens",
+      "free": "testDiamonds, testSettings",
+      "bundle_sha256": "bf2cfa4cc871f6423bf35dabbfb3bebf6a3824a1fce8ec2ae7775652bad94e79",
+      "fixture_note": "The earlier purchase persisted. The free-plan test failed its precondition. The paid screen and passing testScreens captures are included. The verified run used fresh app storage.",
+      "retry_seconds": {
+        "diamonds": 1.357,
+        "removeads": 1.689
+      },
+      "frames": 21
+    },
+    "iPhone 18 Pro Max": {
+      "results": "testScreens",
+      "free": "testDiamonds, testSettings",
+      "bundle_sha256": "bf2cfa4cc871f6423bf35dabbfb3bebf6a3824a1fce8ec2ae7775652bad94e79",
+      "fixture_note": "The earlier purchase persisted. The free-plan test failed its precondition. The paid screen and passing testScreens captures are included. The verified run used fresh app storage.",
+      "retry_seconds": {
+        "diamonds": 1.366,
+        "removeads": 1.705
+      },
+      "frames": 21
+    }
+  }
+}

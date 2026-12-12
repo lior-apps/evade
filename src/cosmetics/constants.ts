@@ -62,7 +62,7 @@ export const PLAYER_COLORS: Record<
 };
 
 // Player shape definitions
-export const PLAYER_SHAPES: Record<PlayerShape, { name: string; price: number }> = {
+const PLAYER_SHAPES: Record<PlayerShape, { name: string; price: number }> = {
   circle: { name: 'Circle', price: 0 },
   square: { name: 'Square', price: 150 },
   triangle: { name: 'Triangle', price: 200 },
@@ -71,7 +71,7 @@ export const PLAYER_SHAPES: Record<PlayerShape, { name: string; price: number }>
 };
 
 // Player trail definitions
-export const PLAYER_TRAILS: Record<PlayerTrail, { name: string; price: number }> = {
+const PLAYER_TRAILS: Record<PlayerTrail, { name: string; price: number }> = {
   none: { name: 'None', price: 0 },
   particle: { name: 'Particle', price: 300 },
   ghost: { name: 'Ghost', price: 400 },
@@ -80,7 +80,7 @@ export const PLAYER_TRAILS: Record<PlayerTrail, { name: string; price: number }>
 };
 
 // Player glow definitions
-export const PLAYER_GLOWS: Record<PlayerGlow, { name: string; price: number }> = {
+const PLAYER_GLOWS: Record<PlayerGlow, { name: string; price: number }> = {
   none: { name: 'None', price: 0 },
   pulse: { name: 'Pulse', price: 200 },
   constant: { name: 'Constant', price: 300 },
@@ -90,24 +90,52 @@ export const PLAYER_GLOWS: Record<PlayerGlow, { name: string; price: number }> =
 // Enemy theme definitions
 export const ENEMY_THEMES: Record<
   EnemyTheme,
-  { name: string; price: number; colors: { base: string; glow: string } }
+  { name: string; price: number; colors: { base: string; glow: string; palette: string[] } }
 > = {
   classic: {
     name: 'Classic',
     price: 0,
-    colors: { base: '#EDEDE6', glow: 'transparent' },
+    colors: {
+      base: '#EDEDE6',
+      palette: ['#EDEDE6', '#66CCFF', '#FF6688', '#FFCC66', '#AA88FF', '#66DDCC'],
+      glow: 'transparent',
+    },
   },
-  neon: { name: 'Neon', price: 500, colors: { base: '#00ff88', glow: 'rgba(0, 255, 136, 0.5)' } },
-  retro: { name: 'Retro', price: 600, colors: { base: '#ffcc00', glow: 'rgba(255, 204, 0, 0.3)' } },
+  neon: {
+    name: 'Neon',
+    price: 500,
+    colors: {
+      base: '#00ff88',
+      palette: ['#00ff88', '#00ccff', '#ff44cc', '#ccff00', '#aa66ff', '#ff8844'],
+      glow: 'rgba(0, 255, 136, 0.5)',
+    },
+  },
+  retro: {
+    name: 'Retro',
+    price: 600,
+    colors: {
+      base: '#ffcc00',
+      palette: ['#ffcc00', '#ff8844', '#cc6688', '#88ccaa', '#ccaa66', '#aa88cc'],
+      glow: 'rgba(255, 204, 0, 0.3)',
+    },
+  },
   minimal: {
     name: 'Minimal',
     price: 500,
-    colors: { base: '#ffffff', glow: 'rgba(255, 255, 255, 0.2)' },
+    colors: {
+      base: '#ffffff',
+      palette: ['#ffffff', '#dddddd', '#bbbbbb'],
+      glow: 'rgba(255, 255, 255, 0.2)',
+    },
   },
   spooky: {
     name: 'Spooky',
     price: 700,
-    colors: { base: '#aa44ff', glow: 'rgba(170, 68, 255, 0.4)' },
+    colors: {
+      base: '#aa44ff',
+      palette: ['#aa44ff', '#ff6600', '#88cc22', '#cc44aa', '#7744cc', '#dd9922'],
+      glow: 'rgba(170, 68, 255, 0.4)',
+    },
   },
 };
 

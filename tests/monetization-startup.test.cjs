@@ -4,45 +4,47 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function setup({ hydrated = false, lookupCompleted = true } = {}) {
-  const effects = [];
-  const calls = [];
-  let hydrate, finishLookup, removed = false;
-  const lookup = new Promise((resolve) => { finishLookup = resolve; });
-  const purchaseStore = Object.assign(() => ({ adsRemoved: removed }), {
-    getState: () => ({ adsRemoved: removed }),
+function setup({ hydrated = false, lookupCompleted = true, trackingExplained = true } = {}) {
+  const state = { hydrated, lookupCompleted, trackingExplained };
+  state.effects = [];
+  state.calls = [];
+  state.hydrate = undefined;
+  state.finishLookup = undefined;
+  state.removed = false;
+  state.lookup = new Promise((resolve) => {
+    state.finishLookup = resolve;
+  });
+  state.purchaseStore = Object.assign(() => ({ adsRemoved: state.removed }), {
+    getState: () => ({ adsRemoved: state.removed }),
     persist: {
-      hasHydrated: () => hydrated,
-      onFinishHydration: (callback) => { hydrate = callback; return () => {}; },
+      hasHydrated: () => state.hydrated,
+      onFinishHydration: (callback) => {
+        state.hydrate = callback;
+        return () => {};
+      },
     },
   });
-  const imports = {
-    react: { useEffect: (effect) => effects.push(effect) },
-    'expo-font': { useFonts: () => [false, null] },
-    '@react-navigation/native-stack': { createNativeStackNavigator: () => ({}) },
-    './state/purchaseStore': { usePurchaseStore: purchaseStore },
-    './state/adStore': { useAdStore: () => ({ setAdsRemoved() {} }) },
-    './ads/adManager': { adManager: {
-      setAdsRemoved: (value) => { removed = value; calls.push(`ownership:${value}`); },
-      initialize: async () => { if (!removed) calls.push('ads'); },
-      destroy: () => calls.push('dispose'),
-    } },
-    './iap/iapManager': { iapManager: {
-      initialize: () => { calls.push('lookup'); return lookup; },
-      entitlementLookupCompleted: () => lookupCompleted,
-      disconnect: async () => {},
-    } },
-  };
-  const exports = {};
-  vm.runInNewContext(ts.transpileModule(readFileSync('src/App.tsx', 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-  }).outputText, { exports, require: (name) => imports[name] ?? {}, console });
-  exports.default();
-  const cleanup = effects[1]();
+  state.imports = createStartupImports(state);
+  state.exports = {};
+  vm.runInNewContext(
+    ts.transpileModule(readFileSync('src/App.tsx', 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+    }).outputText,
+    { exports: state.exports, require: (name) => state.imports[name] ?? {}, console },
+  );
+  state.exports.default();
+  state.cleanup = state.effects[3]();
   return {
-    calls, cleanup,
-    hydrate: () => { hydrated = true; hydrate(); },
-    finishLookup: (owned = false) => { removed = owned; finishLookup(); },
+    calls: state.calls,
+    cleanup: state.cleanup,
+    hydrate: () => {
+      state.hydrated = true;
+      state.hydrate();
+    },
+    finishLookup: (owned = false) => {
+      state.removed = owned;
+      state.finishLookup();
+    },
   };
 }
 const flush = () => new Promise(setImmediate);
@@ -68,4 +70,57 @@ test('paid ownership, failed lookup or disposal prevents ad requests', async () 
     assert(!state.calls.includes('ads'), reason);
     if (reason !== 'disposed') state.cleanup();
   }
+});
+
+function createStartupImports(state) {
+  return {
+    react: {
+      useEffect: (effect) => state.effects.push(effect),
+      useRef: (current) => ({ current }),
+    },
+    '@react-navigation/native': {
+      createNavigationContainerRef: () => ({}),
+      DarkTheme: { colors: {} },
+    },
+    './const/colors': { COLORS: { backgroundDeep: '#0A0A0B' } },
+    './state/settingsStore': {
+      useSettingsStore: Object.assign(() => ({}), {
+        getState: () => ({ trackingExplained: state.trackingExplained }),
+      }),
+    },
+    'expo-font': { useFonts: () => [false, null] },
+    '@react-navigation/native-stack': { createNativeStackNavigator: () => ({}) },
+    './state/purchaseStore': { usePurchaseStore: state.purchaseStore },
+    './state/adStore': { useAdStore: () => ({ setAdsRemoved() {} }) },
+    './ads/adManager': {
+      adManager: {
+        setAdsRemoved: (value) => {
+          state.removed = value;
+          state.calls.push(`ownership:${value}`);
+        },
+        initialize: async () => {
+          if (!state.removed) state.calls.push('ads');
+        },
+        destroy: () => state.calls.push('dispose'),
+      },
+    },
+    './iap/iapManager': {
+      iapManager: {
+        initialize: () => {
+          state.calls.push('lookup');
+          return state.lookup;
+        },
+        entitlementLookupCompleted: () => state.lookupCompleted,
+        disconnect: async () => {},
+      },
+    },
+  };
+}
+
+test('a deferred tracking decision keeps ads off after startup', async () => {
+  const state = setup({ hydrated: true, trackingExplained: false });
+  state.finishLookup();
+  await flush();
+  assert(!state.calls.includes('ads'));
+  state.cleanup();
 });

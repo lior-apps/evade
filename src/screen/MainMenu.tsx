@@ -1,13 +1,11 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { audioManager } from '../audio/audioManager';
 import { COLORS } from '../const/colors';
 import { useHighscoreStore } from '../state/highscoreStore';
-import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, ShardBalance, SynthwaveBackground } from '../ui';
 
 type RootStackParamList = {
@@ -25,88 +23,110 @@ interface MainMenuProps {
 
 export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
   const { t } = useTranslation();
-  const { hasSeenTutorial, setHasSeenTutorial } = useSettingsStore();
+  const { width, height, fontScale } = useWindowDimensions();
+  const wide = width >= 700 && width > height;
+  const pair = { ...styles.pair, flexBasis: 160 * fontScale + 40 };
   const bestScore = useHighscoreStore((state) => state.getBestScore());
 
-  const handlePlay = useCallback(() => {
+  function openScreen(screen: Exclude<keyof RootStackParamList, 'MainMenu' | 'Instructions'>) {
     void audioManager.playMusic();
-    if (!hasSeenTutorial) {
-      setHasSeenTutorial(true);
-      navigation.navigate('Instructions', { fromFirstPlay: true });
-    } else {
-      navigation.navigate('Play');
-    }
-  }, [hasSeenTutorial, setHasSeenTutorial, navigation]);
+    navigation.navigate(screen);
+  }
 
   return (
-    <View style={styles.container}>
-      <SynthwaveBackground showHazards />
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.content}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={[styles.menu, { maxWidth: wide ? 1040 : 560 }, wide && styles.wide]}>
           <View style={styles.header}>
             <ChromeText size={64}>{t('appTitle')}</ChromeText>
             <ShardBalance />
           </View>
-          <View style={styles.bottom}>
-            <Text style={styles.best}>BEST {bestScore}</Text>
+          <View style={styles.art}>
+            <SynthwaveBackground showHazards={width <= height && fontScale <= 1.5} />
+          </View>
+          <View style={[styles.bottom, wide && styles.wideBottom]}>
+            <Text maxFontSizeMultiplier={2} style={styles.best}>
+              Best {bestScore}
+            </Text>
             <View style={styles.secondaryRow}>
-              <GlassButton
-                title={t('mainMenu.shop').toUpperCase()}
-                onPress={() => {
-                  void audioManager.playMusic();
-                  navigation.navigate('Shop');
-                }}
-                variant="secondary"
-                style={styles.secondaryButton}
-              />
-              <GlassButton
-                title={t('mainMenu.highScores').toUpperCase()}
-                onPress={() => {
-                  void audioManager.playMusic();
-                  navigation.navigate('HighScores');
-                }}
-                variant="secondary"
-                style={styles.secondaryButton}
-              />
-              <GlassButton
-                title={t('mainMenu.howToPlay').toUpperCase()}
-                onPress={() => {
-                  void audioManager.playMusic();
-                  navigation.navigate('Instructions', { fromFirstPlay: false });
-                }}
-                variant="secondary"
-                style={styles.secondaryButton}
-              />
-              <GlassButton
-                title={t('mainMenu.settings').toUpperCase()}
-                onPress={() => {
-                  void audioManager.playMusic();
-                  navigation.navigate('Settings');
-                }}
-                variant="secondary"
-                style={styles.secondaryButton}
-              />
+              <View style={pair}>
+                <GlassButton
+                  testID="menu.shop"
+                  title={t('mainMenu.shop')}
+                  onPress={() => openScreen('Shop')}
+                  variant="secondary"
+                  style={styles.secondaryButton}
+                />
+                <GlassButton
+                  testID="menu.scores"
+                  title={t('mainMenu.highScores')}
+                  onPress={() => openScreen('HighScores')}
+                  variant="secondary"
+                  style={styles.secondaryButton}
+                />
+              </View>
+              <View style={pair}>
+                <GlassButton
+                  testID="menu.instructions"
+                  title={t('mainMenu.howToPlay')}
+                  onPress={() => {
+                    void audioManager.playMusic();
+                    navigation.navigate('Instructions', { fromFirstPlay: false });
+                  }}
+                  variant="secondary"
+                  style={styles.secondaryButton}
+                />
+                <GlassButton
+                  testID="menu.settings"
+                  title={t('mainMenu.settings')}
+                  onPress={() => openScreen('Settings')}
+                  variant="secondary"
+                  style={styles.secondaryButton}
+                />
+              </View>
             </View>
             <GlassButton
+              testID="menu.play"
               title={t('common.play')}
-              onPress={handlePlay}
+              onPress={() => openScreen('Play')}
               variant="primary"
               size="large"
             />
           </View>
         </View>
-      </SafeAreaView>
-    </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.backgroundDeep },
-  safeArea: { flex: 1 },
-  content: { flex: 1, justifyContent: 'space-between', padding: 12, paddingTop: 24 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  bottom: { gap: 16 },
+  menu: {
+    flex: 1,
+    justifyContent: 'space-between',
+    gap: 32,
+    width: '100%',
+    maxWidth: 1040,
+    alignSelf: 'center',
+  },
+  wide: { flexDirection: 'row', alignItems: 'center', gap: 48 },
+  content: { flexGrow: 1, justifyContent: 'space-between', padding: 12, paddingTop: 24 },
+  header: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  art: { flex: 1, alignSelf: 'stretch', overflow: 'hidden' },
+  bottom: { gap: 16, flexShrink: 1, width: '100%', maxWidth: 560 },
+  wideBottom: { width: '50%' },
   best: { color: COLORS.chromeGold, fontSize: 15, fontVariant: ['tabular-nums'], marginBottom: 20 },
-  secondaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  secondaryRow: {
+    flexWrap: 'wrap',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  pair: { flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 16 },
   secondaryButton: { paddingHorizontal: 8, flex: 1 },
 });

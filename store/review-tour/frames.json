@@ -1,0 +1,46 @@
+{
+  "recording": "build/release-1.1.2/review-tour.mp4",
+  "durationSeconds": 125.485,
+  "frames": [
+    {
+      "file": "store/review-tour/frame-01.png",
+      "seconds": 8,
+      "shows": "first-launch-tutorial"
+    },
+    {
+      "file": "store/review-tour/frame-02.png",
+      "seconds": 39,
+      "shows": "real-control-gameplay"
+    },
+    {
+      "file": "store/review-tour/frame-03.png",
+      "seconds": 56,
+      "shows": "game-over"
+    },
+    {
+      "file": "store/review-tour/frame-04.png",
+      "seconds": 72,
+      "shows": "game-center-signed-out"
+    },
+    {
+      "file": "store/review-tour/frame-05.png",
+      "seconds": 87,
+      "shows": "three-shard-prices"
+    },
+    {
+      "file": "store/review-tour/frame-06.png",
+      "seconds": 93,
+      "shows": "apple-checkout-sign-in"
+    },
+    {
+      "file": "store/review-tour/frame-07.png",
+      "seconds": 109,
+      "shows": "remove-ads-price"
+    },
+    {
+      "file": "store/review-tour/frame-08.png",
+      "seconds": 123,
+      "shows": "settings"
+    }
+  ]
+}

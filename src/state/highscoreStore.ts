@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-export interface HighscoreEntry {
+interface HighscoreEntry {
   score: number;
   date: string;
 }
@@ -34,7 +34,7 @@ export const useHighscoreStore = create<HighscoreState>()(
       clearScores: () => set({ scores: [] }),
       getBestScore: () => {
         const scores = get().scores;
-        return scores.length > 0 ? scores[0].score : 0;
+        return scores[0]?.score ?? 0;
       },
     }),
     {

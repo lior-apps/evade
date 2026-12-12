@@ -1,0 +1,3 @@
+# Public mobile Firebase configuration keys, permitted by the factory manual.
+58ddda154384199b3885e66570ee4cfd4d5c96c4:src/firebase/google-services.json:gcp-api-key:18
+785683c1f809e0db11f5b6e6dcab0d242598840f:google-services.json:gcp-api-key:18

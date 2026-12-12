@@ -33,11 +33,12 @@ export function moveEnemy(
   playerPosition: Position,
   deltaTime: number,
   speed: number,
+  tracking = true,
 ): Enemy {
   const dx = playerPosition.x - enemy.position.x;
   const dy = playerPosition.y - enemy.position.y;
   const baseAngle = Math.atan2(dy, dx);
-  const finalAngle = normalizeAngle(baseAngle + enemy.jitterAngle);
+  const finalAngle = tracking ? normalizeAngle(baseAngle + enemy.jitterAngle) : enemy.heading;
 
   const distance = speed * (deltaTime / 1000);
   const newX = enemy.position.x + Math.cos(finalAngle) * distance;
@@ -46,11 +47,12 @@ export function moveEnemy(
   return {
     ...enemy,
     position: { x: newX, y: newY },
+    heading: finalAngle,
   };
 }
 
 export function isOffscreen(enemy: Enemy, screenWidth: number, screenHeight: number): boolean {
-  const buffer = GAME.OFFSCREEN_BUFFER;
+  const buffer = GAME.ENEMY_RADIUS;
   return (
     enemy.position.x < -buffer ||
     enemy.position.x > screenWidth + buffer ||
@@ -60,7 +62,7 @@ export function isOffscreen(enemy: Enemy, screenWidth: number, screenHeight: num
 }
 
 export function isExpired(enemy: Enemy, currentTime: number): boolean {
-  return currentTime - enemy.spawnTime > GAME.ENEMY_MAX_LIFETIME;
+  return currentTime - enemy.spawnTime > GAME.ENEMY_MAX_TTL;
 }
 
 export interface UpdateEnemiesResult {
@@ -73,14 +75,28 @@ export function updateEnemies(
   playerPosition: Position,
   deltaTime: number,
   currentTime: number,
-  jitterIntensity: number,
-  screenWidth: number,
-  screenHeight: number,
+  {
+    jitterIntensity,
+    screenWidth,
+    screenHeight,
+    speedMultiplier = 1,
+  }: {
+    jitterIntensity: number;
+    screenWidth: number;
+    screenHeight: number;
+    speedMultiplier?: number;
+  },
 ): UpdateEnemiesResult {
   const moved = enemies.map((enemy) => {
-    const withJitter = updateEnemyJitter(enemy, currentTime, jitterIntensity);
-    // Use individual enemy speed instead of global speed
-    return moveEnemy(withJitter, playerPosition, deltaTime, enemy.speed);
+    const tracking = currentTime - enemy.spawnTime < GAME.ENEMY_TRACKING_DURATION;
+    const withJitter = tracking ? updateEnemyJitter(enemy, currentTime, jitterIntensity) : enemy;
+    return moveEnemy(
+      withJitter,
+      playerPosition,
+      deltaTime,
+      enemy.speed * speedMultiplier,
+      tracking,
+    );
   });
 
   const remaining = moved.filter(

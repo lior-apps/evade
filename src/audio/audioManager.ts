@@ -1,4 +1,5 @@
 import { Audio } from 'expo-av';
+import { isUITest } from '../config/flags';
 import { DEFAULT_SOUNDTRACK, getSoundtrack, type SoundtrackId } from './soundtracks';
 
 class AudioManager {
@@ -83,7 +84,7 @@ class AudioManager {
       this.backgroundMusic = null;
       this.loadedSoundtrack = null;
     }
-    if (!this.musicEnabled || !this.appActive) {
+    if (isUITest() || !this.musicEnabled || !this.appActive) {
       await this.backgroundMusic?.pauseAsync();
       return;
     }
@@ -114,7 +115,7 @@ class AudioManager {
   }
 
   async playGameOver(): Promise<void> {
-    if (!this.sfxEnabled || !this.gameOverSound) return;
+    if (isUITest() || !this.sfxEnabled || !this.gameOverSound) return;
     try {
       await this.gameOverSound.setPositionAsync(0);
       await this.gameOverSound.playAsync();
@@ -124,7 +125,7 @@ class AudioManager {
   }
 
   async playExplosion(): Promise<void> {
-    if (!this.sfxEnabled || !this.explosionSound) return;
+    if (isUITest() || !this.sfxEnabled || !this.explosionSound) return;
     try {
       await this.explosionSound.setPositionAsync(0);
       await this.explosionSound.playAsync();

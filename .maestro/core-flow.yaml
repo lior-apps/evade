@@ -1,0 +1,55 @@
+appId: ${APP_ID}
+---
+- runFlow: smoke.yaml
+- tapOn:
+    id: menu.play
+- extendedWaitUntil:
+    visible:
+      id: play.screen
+    timeout: 10000
+- takeScreenshot: 02-play
+- swipe:
+    start: 50%, 55%
+    end: 70%, 50%
+    duration: 5000
+- extendedWaitUntil:
+    visible:
+      id: results.menu
+    timeout: 15000
+- assertVisible:
+    id: results.best
+- assertVisible:
+    id: results.score
+    text: '[0-9]+'
+- scrollUntilVisible:
+    element:
+      id: results.share
+    direction: DOWN
+- takeScreenshot: 03-results
+- tapOn:
+    id: results.share
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: Copy
+      - waitForAnimationToEnd
+      - takeScreenshot: score-share
+      - tapOn:
+          point: "50%,20%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: ".*:id/chooser_header"
+      - takeScreenshot: score-share
+      - back
+- scrollUntilVisible:
+    element:
+      id: results.menu
+    direction: UP
+- tapOn:
+    id: results.menu
+- assertVisible:
+    id: menu.play

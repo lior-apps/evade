@@ -1,0 +1,75 @@
+{
+  "identifier": "EVADE-LOCAL-TESTS",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "1001",
+      "localizations": [
+        {
+          "description": "Remove ads permanently.",
+          "displayName": "Remove Ads",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.liorpolak.evade.removeads",
+      "referenceName": "Remove Ads",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "1100",
+      "localizations": [
+        {
+          "description": "100 diamonds",
+          "displayName": "100 diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.liorpolak.evade.diamonds100",
+      "referenceName": "100 diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "3.99",
+      "familyShareable": false,
+      "internalID": "1500",
+      "localizations": [
+        {
+          "description": "500 diamonds",
+          "displayName": "500 diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.liorpolak.evade.diamonds500",
+      "referenceName": "500 diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "2500",
+      "localizations": [
+        {
+          "description": "1500 diamonds",
+          "displayName": "1500 diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.liorpolak.evade.diamonds1500",
+      "referenceName": "1500 diamonds",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

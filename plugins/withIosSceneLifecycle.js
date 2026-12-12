@@ -37,7 +37,7 @@ const sceneDelegateClass = `class SceneDelegate: UIResponder, UIWindowSceneDeleg
     factory.startReactNative(
       withModuleName: "main",
       in: nextWindow,
-      launchOptions: nil)
+      launchOptions: connectionOptions.urlContexts.first.map { [UIApplication.LaunchOptionsKey.url: $0.url] })
 
     if !connectionOptions.urlContexts.isEmpty {
       self.scene(scene, openURLContexts: connectionOptions.urlContexts)
@@ -87,7 +87,10 @@ function addInfoPlistSceneManifest(config) {
 
 function patchAppDelegate(contents) {
   if (contents.includes('class SceneDelegate: UIResponder, UIWindowSceneDelegate')) {
-    return contents;
+    return contents.replace(
+      'launchOptions: nil)',
+      'launchOptions: connectionOptions.urlContexts.first.map { [UIApplication.LaunchOptionsKey.url: $0.url] })',
+    );
   }
 
   let nextContents = contents;
@@ -96,7 +99,9 @@ function patchAppDelegate(contents) {
     /#if os\(iOS\) \|\| os\(tvOS\)\n\s*window = UIWindow\(frame: UIScreen\.main\.bounds\)\n([\s\S]*?)\s*factory\.startReactNative\(\n\s*withModuleName: "main",\n\s*in: window,\n\s*launchOptions: launchOptions\)\n#endif/;
 
   if (!startupBlockPattern.test(nextContents)) {
-    throw new Error('Could not find the Expo AppDelegate React Native startup block to patch for UIScene lifecycle.');
+    throw new Error(
+      'Could not find the Expo AppDelegate React Native startup block to patch for UIScene lifecycle.',
+    );
   }
 
   nextContents = nextContents.replace(
@@ -110,10 +115,15 @@ $1
     const linkingMarker = '\n  // Linking API';
 
     if (!nextContents.includes(linkingMarker)) {
-      throw new Error('Could not find the AppDelegate linking section to insert the UIScene configuration method.');
+      throw new Error(
+        'Could not find the AppDelegate linking section to insert the UIScene configuration method.',
+      );
     }
 
-    nextContents = nextContents.replace(linkingMarker, `\n${sceneConfigurationMethod}\n  // Linking API`);
+    nextContents = nextContents.replace(
+      linkingMarker,
+      `\n${sceneConfigurationMethod}\n  // Linking API`,
+    );
   }
 
   const reactNativeDelegateMarker = '\nclass ReactNativeDelegate: ExpoReactNativeFactoryDelegate';
@@ -122,7 +132,10 @@ $1
     throw new Error('Could not find ReactNativeDelegate to insert SceneDelegate.');
   }
 
-  return nextContents.replace(reactNativeDelegateMarker, `\n${sceneDelegateClass}${reactNativeDelegateMarker}`);
+  return nextContents.replace(
+    reactNativeDelegateMarker,
+    `\n${sceneDelegateClass}${reactNativeDelegateMarker}`,
+  );
 }
 
 function addAppDelegateSceneLifecycle(config) {

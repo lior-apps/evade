@@ -1,0 +1,158 @@
+{
+  "runtimeSource": "8608d3c",
+  "version": "1.0.0",
+  "build": 11,
+  "physicalAsInstalledScreenshotsLookedAt": 0,
+  "screenshots": [
+    {
+      "path": "store/screenshots/1.0.0/android-phone/01-menu.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "25b6e6706b0602dbb88e033b3e6f7fc0375d387a0483881b1a7575b9b5609f31",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/02-shop.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "b7dff4629945714e6b3e0d0025eeaa909531e92a16caa17414b2f831d3743e62",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/03-scores.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "cd243b2f48230cac9b5a9ac9db5c8fe050f725639b79eefad3371157e2844ef4",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/04-instructions.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "2de19787047f960fd53a8354625d33679c869689f46103e1a3d1e1197d6ffce6",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/05-about.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "1bc4482dd86c0deef07c2c7d710bad3f786d74418d66cf74b0bf743961a14521",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/06-tutorial.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "c497744214c052b1f0f339a87caefbfc9049a57716fc5619c4f1c325582e6c26",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/01-menu.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "e94dc487d030fc78cbf1c2214e507be973a5c4375df685a502f124417b80085f",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/02-shop.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "1fe9e399226f5249771d0703ce3be2590e0e5a940a6b65142d57fa36ef3b1082",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/03-scores.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "c2e1ec885c4f15042e3950ef416ce1b5d4db828f4a247a2110dc71e3715e0542",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/04-instructions.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "c3a08dc46b29995c3052e255f3d3983721ea9fe62692e0bb4ea868fd041cdd04",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/05-about.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "469aca5a10b62cb59dfe20925d2db6d8161f9a23952cb7b3c18ef8db502b2f34",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/06-tutorial.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "316f3c14446b22cff0668bb166a6dfd73b04dbc539c266014d8f9c970ce2c312",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/07-play.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "56e1974c11d9c92e1193a8aa0c4108efd505ca2acf924beaed84543645f5f346",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/01-menu.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "278bc8561e34bbe7e37e1976cf781fdbfe4b81b418af810b31c67d0d2b76ebff",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/02-shop.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7765cb3203af7c9cdc11ab95b27bfe4de50e57c88e1914120858a150e5d38435",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/03-scores.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ce49f6d90c42e4f6ffee4d7079604b98a0d836e25e68ea4266e7fc932ca6b17f",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/04-instructions.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "618f5c2122191a2afbfa732aaaba370a6a6632cd2645fba528f01b21b06a1601",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/05-about.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "bfe002bde6c55ff1cd4ca878278028d85bb00b3f7e8699fbaaf4fcb0ade316af",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/06-tutorial.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a1343a3c383b829e352aed14cc43f480cdd5062a7ff8e8dbda145ae370e9a569",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/07-play.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "90ef0c297258d06344120989db3d08c2d682c13aa54e7913b2216fbcfb711b28",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/review/paywall-normal.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "b78d36c097e8843a3d6897e4828080fd6b194d869b3c6b208233f41febab8aea",
+      "lookedAt": true
+    }
+  ],
+  "sourceData": "Build 11 iPhone and iPad simulator Scores and About, plus the local StoreKit review paywall. Other iOS menu, Shop, instructions and tutorial images are from build 10. Gameplay and Android images retained from earlier runs.",
+  "androidTablet": "missing: three emulator QEMU hangs",
+  "lookedAt": true
+}

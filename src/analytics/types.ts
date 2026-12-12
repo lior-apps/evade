@@ -1,7 +1,9 @@
-// Event payload types for Firebase Analytics
+import type { EnemyShape } from '../game/types';
+
+// Shared event payloads for every analytics provider.
 
 export type AdType = 'interstitial' | 'rewarded';
-export type AdPlacement = 'game_over' | 'continue' | 'shards';
+export type AdPlacement = 'game_over' | 'continue' | 'shards' | 'preload';
 export type ShardReason = 'earned' | 'spent' | 'purchased';
 export type BoosterType = 'shield' | 'multiplier' | 'plus';
 
@@ -20,9 +22,16 @@ export interface GameStartedParams {
 
 export interface GameEndedParams {
   score: number;
-  duration_seconds: number;
+  duration_ms: number;
+  enemies_dodged: number;
+  close_dodges: number;
   boosters_collected: number;
-  continue_used: boolean;
+  debuffs_collected: number;
+  death_cause: 'collision' | 'finger_lift';
+  death_shape: EnemyShape | 'none';
+  death_tier: 'slow' | 'medium' | 'fast' | 'none';
+  continues_used: number;
+  high_score: boolean;
 }
 
 export interface ContinueUsedParams {
@@ -58,7 +67,7 @@ export interface IapInitiatedParams {
 
 export interface IapCompletedParams {
   product_id: string;
-  price: string;
+  price?: string;
   shards_granted?: number;
 }
 

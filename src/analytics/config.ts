@@ -1,4 +1,5 @@
+import { isUITest } from '../config/flags';
 export const analyticsConfig = {
-  enabled: !__DEV__,
+  enabled: !isUITest(),
   debug: __DEV__,
 };

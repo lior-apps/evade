@@ -1,0 +1,143 @@
+{
+  "build": "1.0.0 (9) cd65b2b",
+  "main.jsbundle_sha256": "6629a45336172535b1978e62738345e6465952b3aab7a25d348114dd86ecf5e0",
+  "sources_relative_to": "build/gate9/matrix",
+  "test_sources": [
+    "Matrix-first.swift",
+    "Matrix.swift",
+    "Offline.m",
+    "run.sh",
+    "sale.sh",
+    "../../../tests/ios/Smoke.swift"
+  ],
+  "conditions": "AX5 portrait, tracking and microphone denied together for the offline runs. The simulator-only URL transport returned NSURLErrorNotConnectedToInternet (-1009). No radio changes. System services and all OS network paths were not tested. Local StoreKit sale badge flags injected separately, not a live storefront price.",
+  "cases": {
+    "fresh-settled": {
+      "model": "iPhone SE (3rd generation)",
+      "tests_passed": [
+        "testDiamonds",
+        "testScreens",
+        "testSecondary",
+        "testSettings",
+        "testTutorialReplay"
+      ],
+      "screenshots_inspected": 23,
+      "source_paths": [
+        "fresh-settled/details.log",
+        "fresh-settled/test.log",
+        "fresh-settled/proof.xcresult",
+        "fresh-settled/frames",
+        "fresh-settled/images/manifest.json",
+        "fresh-settled/offline.log"
+      ],
+      "revenuecat_offline_errors": 34,
+      "retry_seconds": {
+        "diamonds": 1.41,
+        "removeads": 1.745
+      }
+    },
+    "large-settled": {
+      "model": "iPhone 18 Pro Max",
+      "tests_passed": [
+        "testDiamonds",
+        "testScreens",
+        "testSecondary",
+        "testSettings",
+        "testTutorialReplay"
+      ],
+      "screenshots_inspected": 23,
+      "source_paths": [
+        "large-settled/details.log",
+        "large-settled/test.log",
+        "large-settled/proof.xcresult",
+        "large-settled/frames",
+        "large-settled/images/manifest.json",
+        "large-settled/offline.log"
+      ],
+      "revenuecat_offline_errors": 34,
+      "retry_seconds": {
+        "diamonds": 1.438,
+        "removeads": 1.705
+      }
+    },
+    "sale-settled": {
+      "model": "iPhone SE (3rd generation)",
+      "tests_passed": [
+        "testRemoveAdsPurchaseStatesAndSale"
+      ],
+      "screenshots_inspected": 1,
+      "source_paths": [
+        "sale-settled/details.log",
+        "sale-settled/test.log",
+        "sale-settled/proof.xcresult",
+        "sale-settled/frames",
+        "sale-settled/images/manifest.json"
+      ],
+      "sale_screen": "Winter sale 33% off until January 31, local StoreKit Remove Ads $2.99. Full purchase button visible at rest on SE at AX5. Cancellation, purchase failure, retry, success and restore passed."
+    },
+    "fresh-supplemental": {
+      "model": "iPhone SE (3rd generation)",
+      "tests_passed": [
+        "testScroll"
+      ],
+      "screenshots_inspected": 4,
+      "source_paths": [
+        "fresh-supplemental/details.log",
+        "fresh-supplemental/test.log",
+        "fresh-supplemental/proof.xcresult",
+        "fresh-supplemental/frames",
+        "fresh-supplemental/images/manifest.json",
+        "fresh-supplemental/offline.log"
+      ],
+      "revenuecat_offline_errors": 3,
+      "retry_seconds": {}
+    },
+    "large-supplemental": {
+      "model": "iPhone 18 Pro Max",
+      "tests_passed": [
+        "testTutorialReplay"
+      ],
+      "screenshots_inspected": 4,
+      "source_paths": [
+        "large-supplemental/details.log",
+        "large-supplemental/test.log",
+        "large-supplemental/proof.xcresult",
+        "large-supplemental/frames",
+        "large-supplemental/images/manifest.json",
+        "large-supplemental/offline.log"
+      ],
+      "revenuecat_offline_errors": 5,
+      "retry_seconds": {}
+    }
+  },
+  "contrast": {
+    "textPrimary": {
+      "backgroundDeep": 16.83,
+      "backgroundPanel": 15.52,
+      "settingsPanel": 14.47
+    },
+    "textMuted": {
+      "backgroundDeep": 8.27,
+      "backgroundPanel": 7.63,
+      "settingsPanel": 7.11
+    },
+    "chromeGold": {
+      "backgroundDeep": 13.82,
+      "backgroundPanel": 12.75,
+      "settingsPanel": 11.89
+    },
+    "neonMagenta": {
+      "backgroundDeep": 5.58,
+      "backgroundPanel": 5.14,
+      "settingsPanel": 4.8
+    },
+    "settingsDanger": {
+      "backgroundDeep": 7.37,
+      "backgroundPanel": 6.8,
+      "settingsPanel": 6.34
+    }
+  },
+  "total_tests_passed": 13,
+  "screenshots_inspected": 55,
+  "notes": "One large-settled replay-1 capture caught the transition. Use large-supplemental replay-1 instead. SE feedback, controls help and tracking prose scroll, see fresh-supplemental. The dark interface uses only one theme. Contrast values are sampled solid colors, not all rendered pixels."
+}

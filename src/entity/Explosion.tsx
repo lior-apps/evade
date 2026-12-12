@@ -84,8 +84,8 @@ export const Explosion: React.FC<ExplosionProps> = ({ x, y, color }) => {
 
   return (
     <View style={[styles.container, { left: x, top: y }]}>
-      {particles.map((data, index) => (
-        <Particle key={index} data={data} color={color} />
+      {particles.map((data) => (
+        <Particle key={`${data.angle}-${data.delay}`} data={data} color={color} />
       ))}
     </View>
   );

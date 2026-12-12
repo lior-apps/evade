@@ -1,0 +1,59 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: false
+    arguments:
+      uitest: true
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: menu.play
+- takeScreenshot: menu-portrait
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: menu.play
+- takeScreenshot: menu-landscape_left
+- setOrientation: UPSIDE_DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: menu.play
+- takeScreenshot: menu-upside_down
+- setOrientation: LANDSCAPE_RIGHT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: menu.play
+- takeScreenshot: menu-landscape_right
+- tapOn:
+    id: menu.play
+- setOrientation: LANDSCAPE_RIGHT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: play.screen
+- takeScreenshot: play-landscape_right
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: play.screen
+- takeScreenshot: play-portrait
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: play.screen
+- takeScreenshot: play-landscape_left
+- setOrientation: UPSIDE_DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: play.screen
+- takeScreenshot: play-upside_down
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000

@@ -19,9 +19,3 @@ export const COLORS = {
   pauseOverlay: 'rgba(10, 10, 11, 0.6)',
   text: '#EDEDE6',
 } as const;
-
-export const GRADIENTS = {
-  sunBands: ['#EDEDE6', '#FFD400', '#EDEDE6'],
-  chrome: ['#EDEDE6', '#EDEDE6', '#EDEDE6'],
-  neonPurple: ['#EDEDE6', '#343431'],
-} as const;

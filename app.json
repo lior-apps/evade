@@ -1,9 +1,10 @@
 {
   "expo": {
-    "name": "evade",
+    "name": "Evade",
     "slug": "evade",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
+    "backgroundColor": "#0A0A0B",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -15,7 +16,85 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.liorpolak.evade",
-      "googleServicesFile": "./src/firebase/GoogleService-Info.plist"
+      "googleServicesFile": "./src/firebase/GoogleService-Info.plist",
+      "buildNumber": "12",
+      "infoPlist": {
+        "NSUserTrackingUsageDescription": "Allow tracking to help measure ad performance. You can play without tracking.",
+        "FirebaseAutomaticScreenReportingEnabled": false,
+        "ITSAppUsesNonExemptEncryption": false,
+        "UISupportedInterfaceOrientations": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
+        "UIRequiresFullScreen": false,
+        "UIApplicationSupportsIndirectInputEvents": true
+      },
+      "privacyManifests": {
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics",
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics",
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePurchaseHistory",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics",
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeName",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeGameplayContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ]
+      },
+      "entitlements": {
+        "com.apple.developer.applesignin": ["Default"]
+      }
     },
     "android": {
       "package": "com.liorpolak.evade",
@@ -25,7 +104,8 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "googleServicesFile": "./src/firebase/google-services.json"
+      "googleServicesFile": "./src/firebase/google-services.json",
+      "versionCode": 12
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -34,11 +114,10 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-4529248472834919~3403958618",
           "iosAppId": "ca-app-pub-4529248472834919~1152044884"
         }
       ],
-      "expo-iap",
       "@react-native-firebase/app",
       [
         "expo-build-properties",
@@ -47,11 +126,31 @@
             "useFrameworks": "static",
             "forceStaticLinking": [
               "RNFBApp",
-              "RNFBAnalytics"
+              "RNFBAnalytics",
+              "RNFBRemoteConfig",
+              "RNFBAuth",
+              "RNFBFirestore"
             ]
           }
         }
-      ]
-    ]
+      ],
+      "expo-tracking-transparency",
+      "./plugins/withIosLaunchFlags",
+      "./plugins/withPodDeploymentTargets",
+      "./plugins/withAppPrivacyManifest",
+      "@react-native-firebase/auth",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.1059851270990-tnhrh1b15rm74qaubkjj9pp71amsm1dm"
+        }
+      ],
+      "./plugins/withGameInput",
+      "./plugins/withQuickActions"
+    ],
+    "updates": {
+      "enabled": false
+    },
+    "scheme": "evade"
   }
 }

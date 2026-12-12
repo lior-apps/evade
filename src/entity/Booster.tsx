@@ -40,7 +40,7 @@ export const Booster: React.FC<BoosterProps> = ({ x, y, type, ttlPercent, isNew 
     pulse,
   ]);
 
-  // Fade out in last ~200ms (4% of 5000ms lifetime)
+  // Fade out in last ~200ms (4% of 5000ms duration)
   const fadeOut = ttlPercent < 0.04 ? ttlPercent / 0.04 : 1;
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -73,9 +73,11 @@ export const Booster: React.FC<BoosterProps> = ({ x, y, type, ttlPercent, isNew 
         );
       case 'multiplier':
         // Clear "x3" text
-        return <Text style={styles.multiplierText}>x3</Text>;
-      default:
-        return <Text style={styles.iconText}>?</Text>;
+        return (
+          <Text allowFontScaling={false} style={styles.multiplierText}>
+            x3
+          </Text>
+        );
     }
   };
 
@@ -168,11 +170,5 @@ const styles = StyleSheet.create({
     color: '#000',
     textAlign: 'center',
     letterSpacing: -1,
-  },
-  iconText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000',
-    textAlign: 'center',
   },
 });

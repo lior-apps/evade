@@ -1,3 +1,4 @@
+import './config/pointerEvents';
 import { registerRootComponent } from 'expo';
 
 import App from './App';

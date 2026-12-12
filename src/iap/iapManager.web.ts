@@ -1,14 +1,17 @@
+import { create } from 'zustand';
+export const useStoreProducts = create<{ revision: number }>(() => ({ revision: 0 }));
 export const iapManager = {
   async initialize(): Promise<void> {},
-  async disconnect(): Promise<void> {},
+  async logIn(_uid: string): Promise<void> {},
+  async logOut(): Promise<void> {},
   async purchaseRemoveAds(): Promise<boolean> {
     return false;
   },
   async purchaseShards(_productId: string): Promise<boolean> {
     return false;
   },
-  async restorePurchases(): Promise<boolean> {
-    return false;
+  async restorePurchases(): Promise<string> {
+    return 'Restore Purchases requires the iOS or Android app.';
   },
   getRemoveAdsPrice(): string {
     return '';

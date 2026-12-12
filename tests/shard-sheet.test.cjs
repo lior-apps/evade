@@ -4,13 +4,14 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function sheet(platform) {
+function sheet(platform, adReady = true) {
+  let stateIndex = 0;
   const events = [];
   const node = (type, props) => ({ type, props });
   const imports = {
     'react/jsx-runtime': { jsx: node, jsxs: node, Fragment: 'Fragment' },
     react: {
-      useState: (value) => [value, () => {}],
+      useState: (value) => [++stateIndex === 3 ? adReady : value, () => {}],
       useRef: (value) => ({ current: value }),
       useEffect() {},
     },
@@ -37,10 +38,11 @@ function sheet(platform) {
     },
     '../const/colors': { COLORS: {} },
     '../iap/constants': { SHARD_PACKS: [] },
-    '../iap/iapManager': { iapManager: { canPurchaseShards: () => false } },
+    '../iap/iapManager': { useStoreProducts() {}, iapManager: { canPurchaseShards: () => false } },
     '../state/shardStore': {
       useShardStore: () => ({ balance: 0, canWatchRewardedAd: () => true, recordRewardedAd() {} }),
     },
+    './PriceRecovery': { PriceRecovery: 'PriceRecovery' },
     './GlassButton': { GlassButton: 'GlassButton' },
   };
   const exports = {};
@@ -51,6 +53,7 @@ function sheet(platform) {
   const root = exports.ShardBalance();
   function find(predicate, current) {
     if (!current || typeof current !== 'object') return;
+    if (typeof current.type === 'function') return find(predicate, current.type(current.props));
     if (predicate(current)) return current;
     for (const child of [current.props?.children].flat(Infinity)) {
       const result = find(predicate, child);
@@ -60,7 +63,7 @@ function sheet(platform) {
   return {
     events,
     modal: find((item) => item.type === 'Modal', root).props,
-    watch: find((item) => item.props?.title === 'Watch ad · +10', root).props,
+    watch: find((item) => item.props?.title === 'Watch ad · +10', root)?.props,
   };
 }
 
@@ -82,4 +85,69 @@ test('Android rewarded presentation uses its post-interaction path only once', (
   assert.deepEqual(s.events, ['ad']);
   s.modal.onDismiss();
   assert.deepEqual(s.events, ['ad']);
+});
+
+test('rewarded action is hidden until an ad is ready', () => {
+  assert.equal(sheet('ios', false).watch, undefined);
+});
+
+test('store errors and the eight-second timeout both surface Retry', async () => {
+  let timeout;
+  let finished = -1;
+  let attempt = 0;
+  let calls = 0;
+  const jsx = (_type, props) => props;
+  const imports = {
+    'react/jsx-runtime': { jsx, jsxs: jsx },
+    react: {
+      useState: (value) =>
+        value === 0
+          ? [
+              attempt,
+              (next) => {
+                attempt = next;
+              },
+            ]
+          : [
+              finished,
+              (next) => {
+                finished = next;
+              },
+            ],
+      useEffect: (effect) => {
+        if (calls === attempt) effect();
+      },
+    },
+    'react-native': { Text: 'Text' },
+    '../const/colors': { COLORS: {} },
+    './GlassButton': { GlassButton: 'GlassButton' },
+    '../iap/iapManager': {
+      iapManager: {
+        initialize: () =>
+          ++calls === 1 ? new Promise(() => {}) : Promise.reject(new Error('offline')),
+      },
+    },
+  };
+  const exports = {};
+  const source = ts.transpileModule(readFileSync('src/ui/PriceRecovery.tsx', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  vm.runInNewContext(source, {
+    exports,
+    require: (name) => imports[name],
+    setTimeout(callback, delay) {
+      assert.equal(delay, 8000);
+      timeout = callback;
+    },
+  });
+  const render = () => exports.PriceRecovery().children;
+  assert.match(render(), /Loading/);
+  timeout();
+  const retry = render()[1];
+  assert.equal(retry.title, 'Retry');
+  retry.onPress();
+  assert.match(render(), /Loading/);
+  await new Promise(setImmediate);
+  assert.equal(render()[1].title, 'Retry');
+  assert.equal(calls, 2);
 });

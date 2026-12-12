@@ -1,0 +1,78 @@
+{
+  "runtime": "2926f1e",
+  "files": {
+    "build/android-1.0.0-build9/evade-release.apk": {
+      "sha256": "87a5621205cd7f36e347558d171a8935e9efcc09a393eea5169eecc4b4493bce",
+      "hermesSHA256": "64bcbb1d85d9d51099c0cd596bfe9e7f9dbcbc5f21b02cb3c56044c03bc6f5f7"
+    },
+    "build/android-1.0.0-build9/evade-release.aab": {
+      "sha256": "e1f799ba156e97f0e7bdca831e848ef28d4b7325660e2f290c6e88368ab35ad3",
+      "hermesSHA256": "64bcbb1d85d9d51099c0cd596bfe9e7f9dbcbc5f21b02cb3c56044c03bc6f5f7"
+    },
+    "build/pregate9/android/2926f1e/evade-device.apk": {
+      "sha256": "435c21ab4899b95e465a69ec7a3fe5b5652bd8fbc126408b7bff9d950ba0971f",
+      "hermesSHA256": "64bcbb1d85d9d51099c0cd596bfe9e7f9dbcbc5f21b02cb3c56044c03bc6f5f7"
+    }
+  },
+  "phone": {
+    "installed": [
+      "    versionCode=9 minSdk=24 targetSdk=36",
+      "    versionName=1.0.0"
+    ],
+    "coldActivityTotalTimeMs": [
+      424,
+      435,
+      418,
+      394,
+      474
+    ],
+    "appCrashMatches": 0,
+    "uninstalled": false,
+    "clearState": false,
+    "maestro": [
+      "settings",
+      "core-flow",
+      "about"
+    ],
+    "installedSha256": "435c21ab4899b95e465a69ec7a3fe5b5652bd8fbc126408b7bff9d950ba0971f",
+    "coldScreens": {
+      "inspected": 5,
+      "best": 21,
+      "diamonds": 0,
+      "delaySeconds": 2
+    },
+    "deviceSignerSHA256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "maestroCommands": {
+      "settings": 15,
+      "about": 8,
+      "core-flow": 18
+    }
+  },
+  "tablet": {
+    "avd": "Nexus 7 2013 API 35",
+    "installedSha256": "87a5621205cd7f36e347558d171a8935e9efcc09a393eea5169eecc4b4493bce",
+    "compact": "320x568 dp, font scale 2.0, offline with microphone and storage denied",
+    "captures": [
+      "hand",
+      "play",
+      "results",
+      "results-bottom"
+    ]
+  },
+  "scan": {
+    "googleSample": [],
+    "localURL": [
+      "base/assets/index.android.bundle",
+      "base/dex/classes3.dex",
+      "base/dex/classes4.dex"
+    ],
+    "stagingURL": [],
+    "rcSecretOrTest": []
+  },
+  "about": {
+    "store/screenshots/1.0.0/android-phone/05-about.png": "d3501dfe12a786cc57d2fdbdac74614e2b972dab48ff9e841c1c098922311acc",
+    "store/screenshots/1.0.0/android-tablet7/05-about.png": "1fba7fe1990147ef32e3fa10572156debe98e9fa8100c4ffc3e0382e5a691193"
+  },
+  "evidence": "build/pregate9/android/2926f1e",
+  "uploadSignerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14"
+}

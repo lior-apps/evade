@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { create } from 'zustand';
+import { create, type StoreApi } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { ledgerTotals, record, transaction } from '../account/ledger';
+import { merge, type SyncRecord } from '../account/merge';
 import { trackShardsChanged } from '../analytics';
 import type {
   BackgroundTheme,
@@ -20,16 +22,12 @@ interface EquippedCosmetics {
   enemyTheme: EnemyTheme;
   backgroundTheme: BackgroundTheme;
 }
-export interface PurchaseGrant {
+interface PurchaseGrant {
   id: string;
   shards: number;
-  delivered: boolean;
-}
-export interface Wallet {
-  id: string;
-  token: string;
 }
 interface CommerceData {
+  records: SyncRecord[];
   balance: number;
   totalEarned: number;
   totalSpent: number;
@@ -38,29 +36,29 @@ interface CommerceData {
   owned: Record<CosmeticCategory, string[]>;
   equipped: EquippedCosmetics;
   processedGrants: string[];
-  wallet: Wallet | null;
 }
 interface CommerceState extends CommerceData {
   ready: boolean;
+  mergeRecords: (remote: SyncRecord[]) => void;
   addShards: (amount: number, source: 'score' | 'ad') => void;
   buyCosmetic: (category: CosmeticCategory, id: string) => boolean;
   equipItem: (category: CosmeticCategory, id: string) => void;
   isOwned: (category: CosmeticCategory, id: string) => boolean;
   canWatchRewardedAd: () => boolean;
   recordRewardedAd: () => void;
-  applyPurchaseGrant: (grant: PurchaseGrant) => Promise<void>;
-  saveWallet: (wallet: Wallet) => Promise<void>;
+  applyPurchaseGrant: (grant: PurchaseGrant) => Promise<number>;
 }
 const KEY = 'evade-commerce';
-const legacyCategories = {
-  playerColor: 'ownedColors',
-  playerShape: 'ownedShapes',
-  playerTrail: 'ownedTrails',
-  playerGlow: 'ownedGlows',
-  enemyTheme: 'ownedEnemyThemes',
-  backgroundTheme: 'ownedBackgroundThemes',
-} as const;
+const CATEGORIES: CosmeticCategory[] = [
+  'playerColor',
+  'playerShape',
+  'playerTrail',
+  'playerGlow',
+  'enemyTheme',
+  'backgroundTheme',
+];
 const initial = (): CommerceData => ({
+  records: [],
   balance: 0,
   totalEarned: 0,
   totalSpent: 0,
@@ -83,46 +81,17 @@ const initial = (): CommerceData => ({
     backgroundTheme: 'dark',
   },
   processedGrants: [],
-  wallet: null,
 });
 let writes: Promise<void> = Promise.resolve();
 let hydrationError: unknown;
-const parseLegacy = (raw: string | null) => (raw ? JSON.parse(raw).state : {});
 const storage = createJSONStorage<CommerceData>(() => ({
   async getItem(key) {
-    const current = await AsyncStorage.getItem(key);
-    if (current) return current;
-    const [shards, cosmetics] = await Promise.all(
-      ['evade-shards', 'evade-cosmetics'].map(async (old) =>
-        parseLegacy(await AsyncStorage.getItem(old)),
-      ),
-    );
-    const defaults = initial();
-    const owned = { ...defaults.owned };
-    for (const category of Object.keys(legacyCategories) as CosmeticCategory[]) {
-      const previous = cosmetics?.[legacyCategories[category]];
-      if (Array.isArray(previous))
-        owned[category] = [
-          ...new Set([
-            ...owned[category],
-            ...previous.filter((id: unknown) => typeof id === 'string'),
-          ]),
-        ];
-    }
-    return JSON.stringify({
-      state: {
-        ...defaults,
-        ...shards,
-        owned,
-        equipped: { ...defaults.equipped, ...cosmetics?.equipped },
-      },
-      version: 0,
-    });
+    return AsyncStorage.getItem(key);
   },
   setItem(key, value) {
     // One ordered whole-snapshot write keeps balance, receipts and unlocks together.
-    writes = writes.catch(() => {}).then(() => AsyncStorage.setItem(key, value));
-    return writes.catch(() => {});
+    writes = writes.catch(reportPersistenceError).then(() => AsyncStorage.setItem(key, value));
+    return writes.catch(reportPersistenceError);
   },
   removeItem: () => Promise.reject(new Error('Commerce data cannot be cleared by progress reset')),
 }));
@@ -133,83 +102,39 @@ export const useCommerceStore = create<CommerceState>()(
     (set, get) => ({
       ...initial(),
       ready: false,
+      mergeRecords(remote) {
+        set((state) => {
+          const records = merge(state.records, remote).merged;
+          return { records, ...ledgerTotals(records), ...restoreCosmetics(records) };
+        });
+      },
       addShards(amount, source) {
         if (!validAmount(amount)) return;
         if (!get().ready) {
           void waitForCommerce()
             .then(() => get().addShards(amount, source))
-            .catch(() => {});
+            .catch(reportPersistenceError);
           return;
         }
         const previous = get().balance;
         set((state) => ({
-          balance: state.balance + amount,
-          totalEarned: state.totalEarned + amount,
+          ...withTransaction(state, transaction(`tx:${uniqueId()}`, amount, source)),
         }));
         trackShardsChanged({ previous, new: get().balance, reason: 'earned' });
       },
-      buyCosmetic(category, id) {
-        const item = getCosmeticItems(category).find((candidate) => candidate.id === id);
-        if (
-          !get().ready ||
-          !item ||
-          item.price <= 0 ||
-          get().isOwned(category, id) ||
-          get().balance < item.price
-        )
-          return false;
-        const previous = get().balance;
-        set((state) => ({
-          balance: state.balance - item.price,
-          totalSpent: state.totalSpent + item.price,
-          owned: { ...state.owned, [category]: [...state.owned[category], id] },
-          equipped: { ...state.equipped, [category]: id },
-        }));
-        trackShardsChanged({ previous, new: get().balance, reason: 'spent' });
-        return true;
-      },
+      ...cosmeticActions(set, get),
       equipItem(category, id) {
         if (get().ready && get().isOwned(category, id))
-          set((state) => ({ equipped: { ...state.equipped, [category]: id } }));
+          set((state) => ({
+            equipped: { ...state.equipped, [category]: id },
+            records: merge(state.records, [
+              record(`equipped:${category}`, id, nextTimestamp(state.records)),
+            ]).merged,
+          }));
       },
       isOwned: (category, id) => get().owned[category]?.includes(id) ?? false,
-      canWatchRewardedAd: () =>
-        get().ready &&
-        (get().lastRewardedAdDate !== new Date().toDateString() || get().rewardedAdsToday < 3),
-      recordRewardedAd() {
-        if (!get().canWatchRewardedAd()) return;
-        const today = new Date().toDateString();
-        set((state) => ({
-          balance: state.balance + 10,
-          totalEarned: state.totalEarned + 10,
-          lastRewardedAdDate: today,
-          rewardedAdsToday: state.lastRewardedAdDate === today ? state.rewardedAdsToday + 1 : 1,
-        }));
-      },
-      async applyPurchaseGrant(grant) {
-        await waitForCommerce();
-        if (
-          typeof grant.id !== 'string' ||
-          !grant.id ||
-          grant.id.length > 256 ||
-          !validAmount(grant.shards) ||
-          typeof grant.delivered !== 'boolean'
-        )
-          throw new Error('Invalid purchase grant');
-        const duplicate = get().processedGrants.includes(grant.id);
-        const credit = !duplicate && !grant.delivered ? grant.shards : 0;
-        set((state) => ({
-          balance: state.balance + credit,
-          totalEarned: state.totalEarned + credit,
-          processedGrants: duplicate ? state.processedGrants : [...state.processedGrants, grant.id],
-        }));
-        await flushCommerce();
-      },
-      async saveWallet(wallet) {
-        await waitForCommerce();
-        set({ wallet });
-        await flushCommerce();
-      },
+      ...rewardedActions(set, get),
+      ...grantActions(set, get),
     }),
     {
       name: KEY,
@@ -225,10 +150,141 @@ export const useCommerceStore = create<CommerceState>()(
 const hydration = Promise.resolve(useCommerceStore.persist.rehydrate()).then(async () => {
   if (hydrationError || !useCommerceStore.persist.hasHydrated())
     throw new Error('Saved commerce data could not be loaded');
-  useCommerceStore.setState({ ready: true });
+  const state = useCommerceStore.getState();
+  useCommerceStore.setState({ ...restoreCosmetics(state.records), ready: true });
   await flushCommerce();
 });
-void hydration.catch(() => {});
+void hydration.catch(reportPersistenceError);
 export async function waitForCommerce(): Promise<void> {
   await hydration;
+}
+
+function rewardedActions(
+  set: StoreApi<CommerceState>['setState'],
+  get: StoreApi<CommerceState>['getState'],
+) {
+  return {
+    canWatchRewardedAd: () =>
+      get().ready &&
+      (get().lastRewardedAdDate !== new Date().toDateString() || get().rewardedAdsToday < 3),
+    recordRewardedAd() {
+      if (!get().canWatchRewardedAd()) return;
+      const previous = get().balance;
+      const today = new Date().toDateString();
+      set((state) => ({
+        ...withTransaction(state, transaction(`tx:${uniqueId()}`, 10, 'ad')),
+        lastRewardedAdDate: today,
+        rewardedAdsToday: state.lastRewardedAdDate === today ? state.rewardedAdsToday + 1 : 1,
+      }));
+      trackShardsChanged({ previous, new: get().balance, reason: 'earned' });
+    },
+  };
+}
+
+function grantActions(
+  set: StoreApi<CommerceState>['setState'],
+  get: StoreApi<CommerceState>['getState'],
+): Pick<CommerceState, 'applyPurchaseGrant'> {
+  return {
+    async applyPurchaseGrant(grant) {
+      await waitForCommerce();
+      if (
+        typeof grant.id !== 'string' ||
+        !grant.id ||
+        grant.id.length > 256 ||
+        !validAmount(grant.shards)
+      )
+        throw new Error('Invalid purchase grant');
+      const duplicate = get().processedGrants.includes(grant.id);
+      const previous = get().balance;
+      const credit = duplicate ? 0 : grant.shards;
+      set((state) => {
+        const additions = duplicate
+          ? []
+          : [transaction(`tx:purchase:${grant.id}`, grant.shards, 'purchase', grant.id)];
+        const records = merge(state.records, additions).merged;
+        return {
+          records,
+          ...ledgerTotals(records),
+        };
+      });
+      await flushCommerce();
+      if (credit > 0) trackShardsChanged({ previous, new: previous + credit, reason: 'purchased' });
+      return credit;
+    },
+  };
+}
+
+function reportPersistenceError(error: unknown): void {
+  console.warn('Progress storage failed', error);
+}
+
+function uniqueId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+function nextTimestamp(records: SyncRecord[]) {
+  return records.reduce((time, r) => Math.max(time, r.updated_at + 1), Date.now());
+}
+function withTransaction(state: CommerceData, entry: SyncRecord) {
+  const records = [...state.records, entry];
+  return {
+    records,
+    ...ledgerTotals(records),
+  };
+}
+function restoreCosmetics(records: SyncRecord[]) {
+  const defaults = initial();
+  const owned = { ...defaults.owned };
+  const equipped = { ...defaults.equipped };
+  for (const category of CATEGORIES) {
+    owned[category] = [
+      ...new Set([
+        ...owned[category],
+        ...getCosmeticItems(category)
+          .filter((item) =>
+            records.some((r) => r.id === `owned:${category}:${item.id}` && !r.deleted),
+          )
+          .map((item) => item.id),
+      ]),
+    ];
+    const entry = records.find((r) => r.id === `equipped:${category}` && !r.deleted);
+    const value: unknown = entry ? JSON.parse(entry.payload) : undefined;
+    if (typeof value === 'string' && owned[category].includes(value))
+      Object.assign(equipped, { [category]: value });
+  }
+  return { owned, equipped };
+}
+
+function cosmeticActions(
+  set: StoreApi<CommerceState>['setState'],
+  get: StoreApi<CommerceState>['getState'],
+): Pick<CommerceState, 'buyCosmetic'> {
+  return {
+    buyCosmetic(category, id) {
+      const item = getCosmeticItems(category).find((candidate) => candidate.id === id);
+      if (
+        !get().ready ||
+        !item ||
+        item.price <= 0 ||
+        get().isOwned(category, id) ||
+        get().balance < item.price
+      )
+        return false;
+      const previous = get().balance;
+      set((state) => ({
+        balance: state.balance - item.price,
+        totalSpent: state.totalSpent + item.price,
+        records: [
+          ...state.records,
+          transaction(`tx:${uniqueId()}`, -item.price, 'spend'),
+          record(`owned:${category}:${id}`, true, nextTimestamp(state.records)),
+          record(`equipped:${category}`, id, nextTimestamp(state.records)),
+        ],
+        owned: { ...state.owned, [category]: [...state.owned[category], id] },
+        equipped: { ...state.equipped, [category]: id },
+      }));
+      trackShardsChanged({ previous, new: get().balance, reason: 'spent' });
+      return true;
+    },
+  };
 }

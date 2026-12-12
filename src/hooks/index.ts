@@ -1,1 +1,0 @@
-export { useParallax } from './useParallax';

@@ -34,7 +34,3 @@ export async function getOrCreateUserId(): Promise<string> {
     return fallbackId;
   }
 }
-
-export function getCachedUserId(): string | null {
-  return cachedUserId;
-}

@@ -4,6 +4,7 @@ import type {
   BoosterType,
   Debuff,
   Enemy,
+  EnemyShape,
   Handedness,
   Position,
   SpawnZone,
@@ -132,26 +133,21 @@ export function getSpawnPosition(
   if (spawnZone === 'corner') {
     const corners = getCornerSpawnPoints(screenWidth, screenHeight, handedness);
     const selected = corners[Math.floor(Math.random() * corners.length)];
-    return selected.position;
+    return selected?.position ?? getRandomEdgePoint(screenWidth, screenHeight, handedness);
   } else if (spawnZone === 'edge') {
     const corners = getCornerSpawnPoints(screenWidth, screenHeight, handedness);
     const edges = getEdgeSpawnPoints(screenWidth, screenHeight, handedness);
     const all = [...corners, ...edges];
     const selected = all[Math.floor(Math.random() * all.length)];
-    return selected.position;
+    return selected?.position ?? getRandomEdgePoint(screenWidth, screenHeight, handedness);
   } else {
     return getRandomEdgePoint(screenWidth, screenHeight, handedness);
   }
 }
 
 function getSpeedTier(playTime: number): { tier: SpeedTier; speed: number } {
-  // Gradual introduction of enemy types:
-  // 0-20s: Only slow (circles)
-  // 20-45s: Slow + Medium (circles + diamonds)
-  // 45s+: All types with progressive distribution toward faster
-
-  const MEDIUM_UNLOCK_TIME = 20000; // 20 seconds
-  const FAST_UNLOCK_TIME = 45000; // 45 seconds
+  const MEDIUM_UNLOCK_TIME = 8000;
+  const FAST_UNLOCK_TIME = 20000;
 
   // Only slow enemies initially
   if (playTime < MEDIUM_UNLOCK_TIME) {
@@ -171,9 +167,9 @@ function getSpeedTier(playTime: number): { tier: SpeedTier; speed: number } {
   }
 
   // All enemy types available - progressive distribution toward faster
-  // At 45s: 50% slow, 35% medium, 15% fast
-  // At 120s+: 20% slow, 40% medium, 40% fast
-  const progressFactor = Math.min((playTime - FAST_UNLOCK_TIME) / 75000, 1); // 0 to 1 over 75s after unlock
+  // At 20s: 50% slow, 35% medium, 15% fast
+  // At 60s+: 20% slow, 40% medium, 40% fast
+  const progressFactor = Math.min((playTime - FAST_UNLOCK_TIME) / 40000, 1); // 0 to 1 over 40s after unlock
 
   const slowChance = 0.5 - progressFactor * 0.3; // 50% -> 20%
   const mediumChance = 0.35 + progressFactor * 0.05; // 35% -> 40%
@@ -190,11 +186,21 @@ function getSpeedTier(playTime: number): { tier: SpeedTier; speed: number } {
   }
 }
 
+const SHAPES_BY_TIER: Record<SpeedTier, EnemyShape[]> = {
+  slow: ['circle', 'hexagon'],
+  medium: ['square', 'diamond'],
+  fast: ['triangle', 'star'],
+};
+
 export function createEnemy(position: Position, currentTime: number, playTime: number): Enemy {
   const { tier, speed } = getSpeedTier(playTime);
   return {
     id: generateId(),
     position,
+    heading: 0,
+    shape:
+      SHAPES_BY_TIER[tier][Math.floor(Math.random() * SHAPES_BY_TIER[tier].length)] ?? 'circle',
+    colorVariant: Math.floor(Math.random() * 3),
     jitterAngle: 0,
     lastJitterUpdate: currentTime,
     spawnTime: currentTime,
@@ -217,7 +223,7 @@ export function shouldSpawn(
 // Booster spawning
 function getRandomBoosterType(): BoosterType {
   const types: BoosterType[] = ['plus', 'shield', 'multiplier'];
-  return types[Math.floor(Math.random() * types.length)];
+  return types[Math.floor(Math.random() * types.length)] ?? 'plus';
 }
 
 export function getBoosterSpawnPosition(
@@ -318,9 +324,9 @@ export function shouldSpawnDebuff(
 }
 
 export function isBoosterExpired(booster: Booster, currentTime: number): boolean {
-  return currentTime - booster.spawnTime > GAME.BOOSTER_LIFETIME;
+  return currentTime - booster.spawnTime > GAME.BOOSTER_TTL;
 }
 
 export function isDebuffExpired(debuff: Debuff, currentTime: number): boolean {
-  return currentTime - debuff.spawnTime > GAME.DEBUFF_LIFETIME;
+  return currentTime - debuff.spawnTime > GAME.DEBUFF_TTL;
 }

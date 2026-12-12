@@ -1,0 +1,178 @@
+{
+  "version": "1.0.0 (9)",
+  "runtime": "cd65b2b",
+  "installed_apk_sha256": "d4cd60f26ec3612b900e43e3f6d14f4b006c4a13f4655fd3024a29b47ff40e2d",
+  "hermes_sha256": "b403e4f028fd9ecb5611bf6d53d395d5e04a638ec3bba8cf2f16386b368d6e4d",
+  "environment": "Local API 35 Nexus 7 AVD, one cold boot, SwiftShader. Portrait via wm size at 320 dpi, font_scale 2.0. Release app opened without test arguments. Airplane mode enabled, Wi-Fi and mobile data disabled, no active default network. RECORD_AUDIO, READ_EXTERNAL_STORAGE and WRITE_EXTERNAL_STORAGE denied together.",
+  "local_evidence": "build/pregate9/android/ (restart9.log, verify9.log, negative9.log, check9.log, end9.log, check9.py, fast9.py, supplements.py, end9.py and raw screenshots under each pixel size)",
+  "previous_maestro_completed_commands": {
+    "samsung/2026-12-12_002614/core-flow/commands.json": 18,
+    "samsung/2026-12-12_002614/paywall/commands.json": 21,
+    "samsung/2026-12-12_002614/store-shots/commands.json": 27,
+    "samsung-resume/2026-12-12_101534/accounts/commands.json": 26,
+    "samsung-resume/2026-12-12_101534/cold-link/commands.json": 10,
+    "samsung-resume/2026-12-12_101534/screens/commands.json": 31,
+    "samsung-resume/2026-12-12_101534/settings/commands.json": 15,
+    "samsung-resume/2026-12-12_101534/smoke/commands.json": 6,
+    "tablet-store/2026-12-12_001750/core-flow/commands.json": 18,
+    "tablet-store/2026-12-12_001750/store-shots/commands.json": 27,
+    "matrix-full/2026-12-12_002309/small/commands.json": 31
+  },
+  "captures": {
+    "640x1136": {
+      "dp": "320x568",
+      "count": 56,
+      "pages": {
+        "640x1136-1.jpg": [
+          "menu.png",
+          "shop.png",
+          "diamonds.png",
+          "diamonds-retry.png",
+          "settings.png",
+          "paywall.png",
+          "paywall-retry.png",
+          "before-handedness.png",
+          "handedness.png",
+          "before-tracking.png",
+          "tracking.png",
+          "before-account.png"
+        ],
+        "640x1136-2.jpg": [
+          "account.png",
+          "before-feedback.png",
+          "feedback.png",
+          "before-licenses.png",
+          "licenses.png",
+          "tutorial-0.png",
+          "tutorial.help.move.png",
+          "tutorial-1.png",
+          "tutorial.help.dodge.png",
+          "tutorial-2.png",
+          "tutorial.help.items.png",
+          "tutorial-3.png"
+        ],
+        "640x1136-3.jpg": [
+          "tutorial.help.diamonds.png",
+          "scores.png",
+          "clear-confirm.png",
+          "instructions.png",
+          "help-goalText.png",
+          "help-controlsText.png",
+          "help-duration.png",
+          "help-boostersText.png",
+          "help-shield.png",
+          "help-multiplier.png",
+          "help-debuffsText.png",
+          "help-enlarge.png"
+        ],
+        "640x1136-4.jpg": [
+          "help-tips.png",
+          "instructions-bottom.png",
+          "soundtrack.png",
+          "reset-confirm.png",
+          "play.png",
+          "results.png",
+          "results-bottom.png",
+          "diamonds-closed.png",
+          "paywall-closed.png",
+          "account-end.png",
+          "playerShape.png",
+          "playerTrail.png"
+        ],
+        "640x1136-5.jpg": [
+          "playerGlow.png",
+          "enemyTheme.png",
+          "backgroundTheme.png",
+          "instructions-scroll-0.png",
+          "instructions-scroll-1.png",
+          "instructions-scroll-2.png",
+          "instructions-scroll-3.png",
+          "insufficient.png"
+        ]
+      }
+    },
+    "1600x2560": {
+      "dp": "800x1280",
+      "count": 49,
+      "pages": {
+        "1600x2560-1.jpg": [
+          "menu.png",
+          "shop.png",
+          "diamonds.png",
+          "diamonds-retry.png",
+          "settings.png",
+          "paywall.png",
+          "paywall-retry.png",
+          "tutorial-0.png",
+          "tutorial.help.move.png",
+          "tutorial-1.png",
+          "tutorial.help.dodge.png",
+          "tutorial-2.png"
+        ],
+        "1600x2560-2.jpg": [
+          "tutorial.help.items.png",
+          "tutorial-3.png",
+          "tutorial.help.diamonds.png",
+          "before-handedness.png",
+          "handedness.png",
+          "before-tracking.png",
+          "tracking.png",
+          "before-account.png",
+          "account.png",
+          "before-feedback.png",
+          "feedback.png",
+          "before-licenses.png"
+        ],
+        "1600x2560-3.jpg": [
+          "licenses.png",
+          "scores.png",
+          "clear-confirm.png",
+          "instructions.png",
+          "help-goalText.png",
+          "help-controlsText.png",
+          "help-duration.png",
+          "help-boostersText.png",
+          "help-shield.png",
+          "help-multiplier.png",
+          "help-debuffsText.png",
+          "help-enlarge.png"
+        ],
+        "1600x2560-4.jpg": [
+          "help-tips.png",
+          "instructions-bottom.png",
+          "soundtrack.png",
+          "reset-confirm.png",
+          "playerShape.png",
+          "playerTrail.png",
+          "playerGlow.png",
+          "enemyTheme.png",
+          "backgroundTheme.png",
+          "play.png",
+          "results.png",
+          "results-bottom.png"
+        ],
+        "1600x2560-5.jpg": [
+          "insufficient.png"
+        ]
+      }
+    }
+  },
+  "prior_runs": "Samsung had three reported passes before an adb cleanup exception. Five more passed during the resumed run. Three conditional cold-link commands were skipped. Nexus 7 passed both flows. The compact matrix completed all 31 commands after the earlier licenses scroll failure. Eleven prior compact screenshots were inspected separately.",
+  "review": "At 320x568 dp the yellow fatal hazard overlaps the right edge of the white zero on Results. The score remains legible. The compact Handedness row wraps mid-word. Longer help text scrolls inside the sheet, keeping Done visible. The category bar scrolls sideways at compact width. At both sizes the offline price error, Retry and Close remained visible on both sheets. Clear All Scores requires an explicit Cancel or Clear. Android Back left the alert open and the runner relaunched the app to check gameplay separately. No destructive confirmation was selected.",
+  "coverage_limits": "Offline price recovery and Retry were exercised on both sheets. Compact follow-up lookups for diamonds.help.purchases and paywall.help.ads failed because both controls require loaded products. No purchase, ad, login, signed-in account deletion, or external service success is claimed. Permissions were denied together. No independent per-permission or physical-device matrix.",
+  "scope": "The broad matrix and prior Maestro runs below predate the label and hazard corrections. The targeted recheck uses the final release binary identified in ../android.json.",
+  "final_recheck": {
+    "runtime": "2926f1e",
+    "installed_apk_sha256": "87a5621205cd7f36e347558d171a8935e9efcc09a393eea5169eecc4b4493bce",
+    "local_evidence": "build/pregate9/android/2926f1e",
+    "contact_sheet": "2926f1e.jpg",
+    "screens": [
+      "hand",
+      "play",
+      "results",
+      "results-bottom"
+    ],
+    "result": "Hand fits on one line. The highlighted hazard is now in the header, separate from the score. Dim background enemies remain behind the overlay, including behind the lower edge of the Samsung score. Both Android About screenshots were refreshed.",
+    "samsung": "2926f1e-samsung.jpg"
+  }
+}

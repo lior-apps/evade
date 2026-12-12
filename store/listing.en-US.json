@@ -1,24 +1,75 @@
 {
-  "status": "draft_pending_store_setup",
-  "name": "Evade: Shape Dodging",
-  "subtitle": null,
-  "shortDescription": "Hold, drag, and dodge shapes in fast arcade runs.",
-  "description": "Keep moving. Evade is a quick arcade game about dodging shapes as the challenge grows. Hold and drag your player, collect boosters, and try to beat your best score. Earn shards by playing and use them to customize your look.\n\nPlay on your own without creating an account. A one-time in-app purchase removes automatic ads. Purchases and native game services depend on the platform.",
-  "keywords": "arcade,dodge,shapes,reflex,survival,casual",
+  "status": "local_draft_not_published",
+  "name": "Evade: Dodge the Shapes",
+  "subtitle": "Quick Reflex Survival",
+  "shortDescription": "Drag to dodge six shapes and earn diamonds for cosmetics.",
+  "description": "Evade is an arcade game for players who enjoy dodging shapes.\n\nHold and drag to move. Six shapes move at three speeds. Lift your finger to end the run.\n\nFeatures\n• Collect shields, bonus points and 3x score multipliers.\n• Avoid red octagons that make your player bigger.\n• Earn 1 diamond for every 100 points.\n• Spend diamonds on colors, shapes, trails, glows and themes.\n• Choose a left-handed or right-handed layout.\n• Play with touch, a keyboard or a controller.\n• Play without an account. Your progress is saved on this device. On Android, you can sign in with Google to sync progress.\n\nPrice\nEvade is free to play with ads. Remove Ads is an optional one-time purchase that turns off all ads. You can restore it in Settings. Optional packs contain 100, 500 or 1,500 diamonds. Each pack is a consumable purchase. The store shows your local price before you buy.\n\nTerms https://liorp.dev/terms/\nPrivacy https://liorp.dev/privacy/#evade",
+  "keywords": "arcade,avoid,casual,offline,diamonds,boosters,highscore,endless,geometry,reaction,minimal,fast,tap",
   "category": "Games",
   "secondaryCategory": "Arcade",
-  "originalAppleAppId": "689937942",
+  "originalAppleAppId": "6846003344",
   "configuredBundleId": "com.liorpolak.evade",
-  "privacyPolicyUrl": null,
-  "supportUrl": null,
-  "supportEmail": null,
-  "releaseNotes": "Updated for modern devices, with refined gameplay and restored platform support.",
+  "privacyPolicyUrl": "https://liorp.dev/privacy/#evade",
+  "supportUrl": "https://liorp.dev/evade/",
+  "supportEmail": "evade@liorp.dev",
+  "releaseNotes": "",
   "purchase": {
     "type": "non_consumable",
     "name": "Remove Ads",
-    "description": "Remove automatic ads from Evade.",
+    "description": "Turn off all ads in Evade.",
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "Drag and hold to move. Lifting your finger ends the run. Game services and purchases require configured store sandbox accounts. Do not submit until the attached release status is complete."
+  "reviewNotes": "Evade works without an account and has no user-generated content. Play uses touch and drag. Lifting your finger ends the run. Open Scores, then Online leaderboard for Game Center (com.liorpolak.evade.highscore). Earn 1 diamond for every 100 points. Spend diamonds on cosmetics in the Shop. Tap the diamond balance for the 100 Diamonds, 500 Diamonds and 1500 Diamonds packs. Settings includes Remove Ads, Restore Purchases and About. iOS offers no Evade sign-in or progress sync. Only players still signed in from an earlier build see Delete account under Settings > Privacy. Prices load from the App Store through RevenueCat.",
+  "termsUrl": "https://liorp.dev/terms/",
+  "promotionalText": "Dodge six shapes at three speeds. Earn 1 diamond for every 100 points. Spend diamonds on new colors, shapes and trails.",
+  "marketingUrl": "https://liorp.dev/evade/",
+  "screenshots": {
+    "iphone_6_9": [
+      "store/screenshots/1.0.0/iphone69/07-play.png",
+      "store/screenshots/1.0.0/iphone69/02-shop.png",
+      "store/screenshots/1.0.0/iphone69/01-menu.png",
+      "store/screenshots/1.0.0/iphone69/04-instructions.png",
+      "store/screenshots/1.0.0/iphone69/06-tutorial.png"
+    ],
+    "ipad_13": [
+      "store/screenshots/1.0.0/ipad13/07-play.png",
+      "store/screenshots/1.0.0/ipad13/02-shop.png",
+      "store/screenshots/1.0.0/ipad13/01-menu.png",
+      "store/screenshots/1.0.0/ipad13/04-instructions.png",
+      "store/screenshots/1.0.0/ipad13/06-tutorial.png"
+    ],
+    "android_phone": [
+      "store/screenshots/1.0.0/android-phone/07-play.png",
+      "store/screenshots/1.0.0/android-phone/02-shop.png",
+      "store/screenshots/1.0.0/android-phone/01-menu.png",
+      "store/screenshots/1.0.0/android-phone/04-instructions.png",
+      "store/screenshots/1.0.0/android-phone/06-tutorial.png"
+    ],
+    "android_tablet": [
+      "store/screenshots/1.0.0/android-tablet7/07-play.png",
+      "store/screenshots/1.0.0/android-tablet7/02-shop.png",
+      "store/screenshots/1.0.0/android-tablet7/01-menu.png",
+      "store/screenshots/1.0.0/android-tablet7/04-instructions.png",
+      "store/screenshots/1.0.0/android-tablet7/06-tutorial.png"
+    ]
+  },
+  "version": "1.0.0",
+  "consumables": [
+    {
+      "productId": "com.liorpolak.evade.diamonds100",
+      "diamonds": 100,
+      "priceSource": "store_localized_price"
+    },
+    {
+      "productId": "com.liorpolak.evade.diamonds500",
+      "diamonds": 500,
+      "priceSource": "store_localized_price"
+    },
+    {
+      "productId": "com.liorpolak.evade.diamonds1500",
+      "diamonds": 1500,
+      "priceSource": "store_localized_price"
+    }
+  ]
 }

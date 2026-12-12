@@ -5,9 +5,14 @@ export interface Position {
 
 export type SpeedTier = 'slow' | 'medium' | 'fast';
 
+export type EnemyShape = 'circle' | 'hexagon' | 'square' | 'diamond' | 'triangle' | 'star';
+
 export interface Enemy {
   id: string;
   position: Position;
+  heading: number;
+  shape: EnemyShape;
+  colorVariant: number;
   jitterAngle: number;
   lastJitterUpdate: number;
   spawnTime: number;

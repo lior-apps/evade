@@ -1,26 +1,59 @@
 {
   "project_info": {
-    "project_number": "97866365402",
-    "project_id": "evade-54dfc",
-    "storage_bucket": "evade-54dfc.firebasestorage.app"
+    "project_number": "1059851270990",
+    "project_id": "lior-apps",
+    "storage_bucket": "lior-apps.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:97866365402:android:d87f8d66bc990f678ca8e3",
+        "mobilesdk_app_id": "1:1059851270990:android:aa1f0cafa650535b2fbc1f",
         "android_client_info": {
           "package_name": "com.liorpolak.evade"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1059851270990-7u8cn7igkueki117ssq3kca97rpm38es.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.liorpolak.evade",
+            "certificate_hash": "0d8274403ff8f8aad459609f420ec77d43171ae1"
+          }
+        },
+        {
+          "client_id": "1059851270990-oo6n7mobavbgb5i702aq01uvcaflqrad.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.liorpolak.evade",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "1059851270990-o8cfuk4bn0a4be0urhketu65shjesu5q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyD8nldc0UpTjfmt0Fav3PMCLxbETuu_Qtg"
+          "current_key": "AIzaSyBElBpOvn6pHdBjvxxcVOPLk17i8MaDin4"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1059851270990-o8cfuk4bn0a4be0urhketu65shjesu5q.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1059851270990-35un2istuela5djgebaoldoi4gmikae9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.liorpolak.tiplog"
+              }
+            }
+          ]
         }
       }
     }

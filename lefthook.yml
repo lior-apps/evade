@@ -1,0 +1,14 @@
+pre-commit:
+  commands:
+    format:
+      glob: '*.{js,jsx,cjs,mjs,ts,tsx,json,jsonc}'
+      run: npx biome check --write --no-errors-on-unmatched --error-on-warnings {staged_files}
+      stage_fixed: true
+    secrets:
+      run: gitleaks git --pre-commit --staged --redact
+    check:
+      run: npm run check
+pre-push:
+  commands:
+    check:
+      run: make check

@@ -52,7 +52,7 @@ export interface GameState {
 // Debuffs
 DEBUFF_RADIUS: 28,              // Same size as boosters visually
 DEBUFF_SPAWN_INTERVAL: 12000,   // 12 seconds
-DEBUFF_LIFETIME: 5000,          // 5s on screen before disappearing
+DEBUFF_TTL: 5000,          // 5s on screen before disappearing
 DEBUFF_UNLOCK_TIME: 30000,      // Unlocks at 30 seconds playtime
 DEBUFF_ENLARGE_DURATION: 3000,  // Effect lasts 3 seconds
 DEBUFF_ENLARGE_SCALE: 1.2,      // 20% size increase

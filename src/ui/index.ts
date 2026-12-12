@@ -1,9 +1,6 @@
 export { ChromeText } from './ChromeText';
-export { GeometricHalos } from './GeometricHalos';
 export { GlassButton } from './GlassButton';
 export { HexFrame } from './HexFrame';
-export { HorizonSun } from './HorizonSun';
 export { NeonToggle } from './NeonToggle';
 export { ShardBalance } from './ShardBalance';
-export { StarField } from './StarField';
 export { SynthwaveBackground } from './SynthwaveBackground';

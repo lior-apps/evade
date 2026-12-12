@@ -1,0 +1,52 @@
+{
+  "steps": [
+    "menu",
+    "diamonds",
+    "shop",
+    "scores",
+    "help",
+    "account",
+    "account-help",
+    "tracking-declined",
+    "feedback",
+    "about",
+    "game-over",
+    "Best 21 retained"
+  ],
+  "uninstalled": false,
+  "clearData": false,
+  "priorPermissions": {
+    "android.permission.RECORD_AUDIO": true,
+    "android.permission.READ_EXTERNAL_STORAGE": true,
+    "android.permission.WRITE_EXTERNAL_STORAGE": true
+  },
+  "passed": true,
+  "priorNetwork": {
+    "wifi": "1",
+    "mobileData": "1"
+  },
+  "lockHeldSeconds": 197.67,
+  "runtimeSource": "bc395a3",
+  "permissionsConfirmedDenied": [
+    "android.permission.RECORD_AUDIO",
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE"
+  ],
+  "networkOff": true,
+  "noTestLaunchArguments": true,
+  "allElevenScreenshotsLookedAt": true,
+  "restorationCommandsSucceeded": true,
+  "restoration": {
+    "version": [
+      "versionCode=8 minSdk=24 targetSdk=36",
+      "versionName=1.0.0"
+    ],
+    "restoredPermissions": [
+      "android.permission.READ_EXTERNAL_STORAGE: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+      "android.permission.WRITE_EXTERNAL_STORAGE: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+      "android.permission.RECORD_AUDIO: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+    ],
+    "wifi": "1",
+    "mobileData": "1"
+  }
+}

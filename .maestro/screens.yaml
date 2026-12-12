@@ -1,0 +1,57 @@
+appId: ${APP_ID}
+---
+- runFlow: smoke.yaml
+- tapOn:
+    id: menu.shop
+- takeScreenshot: 08-shop
+- tapOn:
+    text: 'Back'
+- tapOn:
+    id: menu.scores
+- takeScreenshot: 09-scores
+- tapOn:
+    text: 'Back'
+- tapOn:
+    id: menu.instructions
+- takeScreenshot: 10-instructions
+- tapOn:
+    id: instructions.help.controlsText
+- takeScreenshot: 11-controls-help
+- tapOn: Done
+- scrollUntilVisible:
+    element:
+      id: instructions.help.enlarge
+    direction: DOWN
+- takeScreenshot: instructions-items
+- tapOn:
+    id: instructions.help.shield
+    text: Help
+- assertVisible: Done
+- tapOn: Done
+- tapOn:
+    text: 'Back'
+- tapOn:
+    id: menu.settings
+- scrollUntilVisible:
+    element:
+      id: settings.tutorial
+    direction: DOWN
+- tapOn:
+    id: settings.tutorial
+- takeScreenshot: 12-tutorial-move
+- tapOn:
+    id: tutorial.next
+- takeScreenshot: 13-tutorial-dodge
+- tapOn:
+    id: tutorial.next
+- takeScreenshot: 14-tutorial-items
+- tapOn:
+    id: tutorial.help.items
+    text: Help
+- assertVisible: Done
+- tapOn: Done
+- tapOn:
+    id: tutorial.next
+- takeScreenshot: 15-tutorial-diamonds
+- tapOn:
+    id: tutorial.next

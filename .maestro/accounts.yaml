@@ -1,0 +1,67 @@
+appId: ${APP_ID}
+---
+- runFlow: smoke.yaml
+- tapOn:
+    id: menu.settings
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: settings.account.google
+          direction: DOWN
+      - assertVisible:
+          id: settings.account.google
+      - takeScreenshot: 05-accounts
+      - tapOn:
+          id: settings.help.account
+      - assertVisible: Account
+      - takeScreenshot: 06-account-help
+      - tapOn: Done
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: settings.about.feedback
+          direction: DOWN
+      - assertNotVisible:
+          id: settings.account.google
+      - assertNotVisible:
+          id: settings.help.account
+      - assertNotVisible:
+          id: settings.account.delete
+      - assertNotVisible: '.*Sign in.*'
+      - takeScreenshot: accounts-privacy
+- tapOn:
+    id: settings.back
+- stopApp
+- launchApp:
+    clearState: false
+    arguments:
+      uitest: true
+      account_fixture: signed-in
+- tapOn:
+    id: menu.settings
+- scrollUntilVisible:
+    element:
+      id: settings.account.delete
+    direction: DOWN
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible:
+          id: settings.account.link-google
+      - assertNotVisible:
+          id: settings.account.sign-out
+      - takeScreenshot: legacy-session
+- tapOn:
+    id: settings.account.delete
+- assertVisible: 'Remove your account and synced data. Data on this device stays.'
+- takeScreenshot: 07-delete-account
+- tapOn: Cancel
+- tapOn:
+    id: settings.back

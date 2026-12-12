@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: false
+    arguments:
+      uitest: true
+      rc.rating_prompt_after_tasks: 0
+- extendedWaitUntil:
+    visible:
+      id: menu.play
+    timeout: 30000
+- assertVisible:
+    id: menu.settings
+- takeScreenshot: 01-menu

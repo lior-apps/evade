@@ -1,79 +1,154 @@
 {
-  "app": "evade",
-  "status": "not_ready_for_submission",
-  "checkedAt": "2026-12-04",
+  "version": "1.0.0",
+  "buildNumber": 9,
+  "branch": "release/1.0.0",
+  "runtimeSourceCommit": "2926f1e",
+  "status": "pending_independent_gate",
+  "pushed": false,
+  "uploaded": false,
+  "submitted": false,
+  "remoteConfigChanged": false,
+  "siteChanged": true,
+  "sitePublished": false,
   "checks": {
-    "original_store_record_confirmed": false,
-    "web_runtime_tested": true,
-    "android_physical_tested": true,
-    "ios_physical_tested": true,
-    "live_purchase_and_restore_tested": false,
-    "production_ad_units_and_consent_tested": false,
-    "privacy_and_support_urls_live": false,
-    "screenshots_from_final_build": true,
-    "store_privacy_and_age_questionnaires_completed": false,
-    "ios_distribution_export_verified": true,
-    "android_upload_signature_verified": true
+    "check": "passed",
+    "unitTests": {
+      "passed": 111,
+      "failed": 0,
+      "skipped": 0
+    }
   },
-  "sources": [
-    "https://developer.apple.com/app-store/review/guidelines/",
-    "https://support.google.com/googleplay/android-developer/answer/9859152"
-  ],
-  "webEvidence": {
-    "viewport": "390x844",
-    "checks": [
-      "menu",
-      "first-play instructions",
-      "hold and drag",
-      "release ends game",
-      "game-over screen",
-      "no uncaught page errors"
-    ],
-    "artifactDirectory": "/private/tmp/app-revival-proof"
+  "artifacts": {
+    "ipa": {
+      "path": "build/gate9/fixed/export/Evade.ipa",
+      "sha256": "060bf471a419db4aced298538a3cb506a0c48601a107cceea51e50825a7d7588",
+      "zipValid": true,
+      "findings": {
+        "googleSample": [],
+        "localURL": [
+          "Payload/Evade.app/Evade",
+          "Payload/Evade.app/main.jsbundle"
+        ],
+        "stagingURL": [],
+        "rcSecretOrTest": []
+      },
+      "version": "1.0.0",
+      "build": "9",
+      "nonExemptEncryption": false,
+      "signing": "Apple Distribution",
+      "privacyManifests": 37,
+      "invalidManifests": [],
+      "signatureVerified": true
+    },
+    "aab": {
+      "path": "build/android-1.0.0-build9/evade-release.aab",
+      "sha256": "e1f799ba156e97f0e7bdca831e848ef28d4b7325660e2f290c6e88368ab35ad3",
+      "zipValid": true,
+      "findings": {
+        "googleSample": [],
+        "localURL": [
+          "base/dex/classes3.dex",
+          "base/dex/classes4.dex",
+          "base/assets/index.android.bundle"
+        ],
+        "stagingURL": [],
+        "rcSecretOrTest": []
+      },
+      "signatureVerified": true
+    }
   },
-  "runtimeSource": "50b06e9",
-  "iosArtifact": {
-    "path": "/Users/liorpollak/Web/evade/.worktrees/delivery/build/balance-native-2026-12-04/evade-appstore.ipa",
-    "bytes": 20617321,
-    "sha256": "b3b166ec7019f1bed2b8ad26c8ada0c866252bd865b7b83d74755bf127f6802f",
-    "signatureVerified": true,
-    "uploaded": false
+  "iPhoneFinalInstall": {
+    "installed": true,
+    "version": "1.0.0 (9)",
+    "proof": "build/gate9/fixed/version.log",
+    "signing": "Release development archive app"
   },
-  "physicalEvidence": "build/evidence/physical/proof.json",
-  "releaseBlockers": [
-    "App Store Connect app record missing for configured bundle; upload attempt rejected",
-    "Google Play application/account access not verified",
-    "Production ad units and purchase products/verification credentials unconfigured; real purchase/restore untested",
-    "Public support email deferred by owner; support/privacy URLs remain drafts",
-    "Store privacy, age and review questionnaires incomplete"
-  ],
-  "publishedToStores": false,
-  "androidArtifact": {
-    "artifact": "/Users/liorpollak/Web/evade/.worktrees/delivery/build/balance-native-2026-12-04/evade-upload.aab",
-    "sha256": "02d6c2ae772274f9a748c195d1252c4f769e95542e8a3f2a1ead2e99dc31e257",
-    "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
-    "alias": "evade-upload",
-    "signatureVerified": true,
-    "androidDebugSigner": false,
-    "googlePlayOwnershipVerified": false
+  "samsungFinalInstall": {
+    "proof": "store/review/build9/android.json",
+    "version": "1.0.0 (9)",
+    "signing": "existing device certificate"
   },
-  "hosting": {
-    "url": "https://evade-game.pages.dev",
-    "project": "evade-game",
-    "platform": "Cloudflare Pages",
-    "oldTelepaWorkersRemoved": true,
-    "deployment": "2d89ad15",
-    "balanceSheetLiveBrowserTested": true
+  "analytics": {
+    "iOS": {
+      "observed": [
+        "paywall_view",
+        "in_app_purchase",
+        "rating_prompt",
+        "task_complete",
+        "share"
+      ],
+      "log": "build/gate9/smoke/ready-events.log",
+      "runtime": "cd65b2b"
+    },
+    "Android": {
+      "observed": [
+        "rating_prompt",
+        "task_complete",
+        "share"
+      ],
+      "log": "build/launch-final/android-debug4/analytics-logcat.log",
+      "runtime": "bc395a3"
+    }
   },
-  "shardPurchases": {
-    "implementation": "native verified consumables, durable ledger credit then acknowledgment then store finish",
-    "amounts": [
-      100,
-      500,
-      1500
-    ],
-    "balanceEntry": "shared sheet from MainMenu/Shop",
-    "actualPaidTransactionTested": false,
-    "providersConfigured": false
-  }
+  "maestro": {
+    "beforeGameCenterAndResultsFix": {
+      "iPhone": 8,
+      "iPad": 8,
+      "Samsung": 8,
+      "Nexus7": 2
+    },
+    "2926f1e": {
+      "iPhone": [
+        "settings",
+        "core-flow",
+        "store-shots"
+      ],
+      "iPad": [
+        "settings",
+        "core-flow",
+        "store-shots"
+      ],
+      "Samsung": [
+        "settings",
+        "core-flow",
+        "about"
+      ]
+    }
+  },
+  "review": {
+    "AsInstalled": {
+      "passed": true,
+      "log": "build/gate9/fixed/AsInstalled.log",
+      "captures": 42,
+      "capturesInspected": 42,
+      "coldStartsSeconds": [
+        1.582,
+        1.241,
+        1.267,
+        1.27,
+        1.263
+      ]
+    },
+    "ReviewTour": {
+      "passed": true,
+      "log": "build/gate9/fixed/ReviewTour.log",
+      "captures": 37,
+      "video": "build/gate9/fixed/ReviewTour.mp4",
+      "sha256": "02106e5d3b300aaa72b471a45362d76cdc81534a8173fee39e0c4e60965f91da",
+      "durationSeconds": 215.1,
+      "framesInspected": 8,
+      "existingInstall": true
+    }
+  },
+  "screenshots": {
+    "iphone69": 7,
+    "ipad13": 7,
+    "android-phone": 7,
+    "android-tablet7": 7
+  },
+  "matrix": [
+    "store/review/build9/ios-ax5/summary.json",
+    "store/review/build9/android-matrix/summary.json",
+    "store/review/build9/ios-ax5/2926f1e.json"
+  ]
 }

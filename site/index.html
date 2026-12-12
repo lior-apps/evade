@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evade: Dodge the Shapes</title>
+  <link rel="icon" href="./favicon.png">
+  <style>
+    :root { color-scheme: dark; font: 18px/1.55 system-ui, sans-serif; background: #0a0a0b; color: #edede6; }
+    body { max-width: 58rem; margin: auto; padding: 0 5vw 3rem; }
+    nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.3rem; padding: 1rem 0; }
+    nav strong { margin-right: auto; }
+    a { color: #ffd400; display: inline-block; padding: .6rem 0; text-underline-offset: .2em; }
+    header, section, footer { border-top: 1px solid #343431; }
+    header { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5%; padding: 3rem 0; }
+    h1, h2, h3 { line-height: 1.05; margin: 0; }
+    h1 { color: #ffd400; font-size: clamp(3.6rem, 10vw, 7rem); letter-spacing: -.06em; }
+    h2 { font-size: 2rem; margin-bottom: 1.5rem; }
+    h3 { margin-top: 2rem; }
+    p { max-width: 38rem; }
+    figure { margin: 0; display: flex; gap: 4%; align-items: start; }
+    img { width: 47%; height: auto; border: 1px solid #343431; border-radius: 1rem; }
+    img + img { margin-top: 14%; }
+    section { padding: 2.5rem 0; }
+    strong, time { color: #ffd400; }
+    @media (max-width: 680px) {
+      header { grid-template-columns: 1fr; gap: 1rem; padding: 1.5rem 0; }
+      figure { max-width: 22rem; margin: auto; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Evade"><strong>Evade</strong><a href="#price">Price</a><a href="#support">Support</a></nav>
+  <main>
+    <header>
+      <div>
+        <h1>Evade</h1>
+        <p>Hold and drag to dodge six shapes moving at three speeds. Lift your finger to end the run.</p>
+        <p>Collect green boosters for shields or extra points. Avoid red octagons that make you bigger.</p>
+        <p>Earn 1 diamond for every 100 points. Spend diamonds on cosmetics in the Shop.</p>
+      </div>
+      <figure aria-label="Evade gameplay">
+        <img src="./play-1.png" width="1320" height="2868" alt="A green player dodges shapes near a green booster.">
+        <img src="./play-3.png" width="1320" height="2868" alt="Player shapes in the Shop, including Hexagon and Star.">
+      </figure>
+    </header>
+    <section id="price">
+      <h2>Price</h2>
+      <p>Evade is free to play with ads. US prices are shown below.</p>
+      <p>Remove Ads turns off all ads for a one-time payment of $2.99.
+        <span id="sale">The Winter sale is scheduled for launch at <strong>$1.99</strong> through <time datetime="2027-01-31">January 31, 2027</time>.</span>
+      </p>
+      <p>Optional diamond packs are consumable purchases. Check the store for your local price.</p>
+      <ul>
+        <li>100 diamonds for $0.99</li>
+        <li>500 diamonds for $3.99</li>
+        <li>1,500 diamonds for $9.99</li>
+      </ul>
+    </section>
+    <section id="support">
+      <h2>Support</h2>
+      <p>Email <a href="mailto:evade@liorp.dev">evade@liorp.dev</a> with your device model and app version.</p>
+      <h3>Restore purchases</h3>
+      <p>To restore Remove Ads, use the same store account. Open Settings and tap Restore Purchases.</p>
+      <p>Request a refund from <a href="https://reportaproblem.apple.com/">Apple</a> or <a href="https://support.google.com/googleplay/workflow/9813244">Google Play</a>.</p>
+      <h3>Delete account</h3>
+      <p>Sign in with Google to sync your progress across devices. To delete your account, open Privacy in Settings. Tap Delete account and confirm your identity.</p>
+      <p>Evade removes your synced records and Firebase account. Data on this device stays.</p>
+      <a href="evade://settings/account">Open account settings</a>
+    </section>
+  </main>
+  <footer><a href="https://liorp.dev/privacy/#evade">Privacy policy</a><a href="https://liorp.dev/terms/">Terms of use</a>© 2026 Lior Polak</footer>
+  <script>
+    const end = document.querySelector('#sale time').dateTime
+    document.querySelector('#sale').hidden = new Date() > new Date(end + 'T23:59:59.999')
+  </script>
+</body>
+</html>

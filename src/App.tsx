@@ -1,15 +1,31 @@
 import './i18n';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  createNavigationContainerRef,
+  DarkTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { initializeAccounts } from './account/account';
 import { adManager } from './ads/adManager';
-import { initAnalytics, trackAppOpened } from './analytics';
+import {
+  initAnalytics,
+  setUserProperties,
+  trackAppBackgrounded,
+  trackAppForegrounded,
+  trackAppOpened,
+  trackFeatureFlagChanged,
+  trackScreen,
+  trackSettingChanged,
+  trackSoundtrackChanged,
+} from './analytics';
 import { audioManager } from './audio/audioManager';
+import { initializeFlags, isUITest } from './config/flags';
 import { COLORS } from './const/colors';
 import { iapManager } from './iap/iapManager';
 import { HighScoresScreen } from './screen/HighScores';
@@ -18,9 +34,15 @@ import { MainMenuScreen } from './screen/MainMenu';
 import { PlayScreen } from './screen/Play';
 import { SettingsScreen } from './screen/Settings';
 import { ShopScreen } from './screen/Shop';
+import { TutorialScreen } from './screen/Tutorial';
 import { useAdStore } from './state/adStore';
+import { DEFAULT_FLAGS, useFeatureFlags } from './state/featureFlagStore';
+import { useHighscoreStore } from './state/highscoreStore';
 import { usePurchaseStore } from './state/purchaseStore';
 import { useSettingsStore } from './state/settingsStore';
+import { Paywall } from './ui/Paywall';
+import { ShakeFeedbackModal } from './ui/ShakeFeedback';
+import { TrackingExplanationModal } from './ui/TrackingExplanation';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -29,65 +51,166 @@ type RootStackParamList = {
   HighScores: undefined;
   Instructions: { fromFirstPlay?: boolean };
   Shop: undefined;
+  Tutorial: { replay?: boolean } | undefined;
+  Debug: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+function AppNavigator() {
+  const [settingsHydrated, setSettingsHydrated] = useState(() =>
+    useSettingsStore.persist.hasHydrated(),
+  );
+
+  useEffect(() => {
+    if (useSettingsStore.persist.hasHydrated()) {
+      setSettingsHydrated(true);
+      return;
+    }
+    return useSettingsStore.persist.onFinishHydration(() => {
+      setSettingsHydrated(true);
+    });
+  }, []);
+
+  if (!settingsHydrated) return null;
+
+  const initialRouteName =
+    isUITest() || useSettingsStore.getState().hasSeenTutorial ? 'MainMenu' : 'Tutorial';
+
+  return <NavigationStack initialRouteName={initialRouteName} />;
+}
+
+function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 'Tutorial' }) {
+  return (
+    <Stack.Navigator
+      initialRouteName={initialRouteName}
+      screenOptions={{
+        headerShown: false,
+        orientation: Platform.OS === 'ios' ? 'all' : 'default',
+        contentStyle: { backgroundColor: COLORS.background },
+      }}
+    >
+      <Stack.Screen
+        name="Tutorial"
+        component={TutorialScreen}
+        options={{ animation: 'fade', gestureEnabled: false }}
+      />
+      <Stack.Screen name="MainMenu" component={MainMenuScreen} options={{ animation: 'fade' }} />
+      <Stack.Screen
+        name="Play"
+        component={PlayScreen}
+        options={{ animation: 'fade', gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      {__DEV__ && (
+        <Stack.Screen
+          name="Debug"
+          component={require('./screen/Debug').DebugScreen}
+          options={{ animation: 'slide_from_right' }}
+        />
+      )}
+      <Stack.Screen
+        name="HighScores"
+        component={HighScoresScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="Instructions"
+        component={InstructionsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="Shop"
+        component={ShopScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+    </Stack.Navigator>
+  );
+}
+
+const DARK_NAV_THEME = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme?.colors,
+    background: COLORS.backgroundDeep,
+    card: COLORS.backgroundDeep,
+  },
+};
+
+const LINKING = {
+  prefixes: ['evade://'],
+  config: {
+    initialRouteName: 'MainMenu' as const,
+    screens: { Settings: 'settings/account', Play: 'play' },
+  },
+};
+
 export default function App() {
+  useEffect(() => {
+    let disposed = false;
+    let stop = () => {};
+    void initializeAccounts()
+      .then((cleanup) => {
+        if (disposed) cleanup();
+        else stop = cleanup;
+      })
+      .catch(console.warn);
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, []);
+  const navigationRef = useRef(createNavigationContainerRef<RootStackParamList>()).current;
+  const lastScreen = useRef<string | undefined>(undefined);
+  const onNavigationChange = () => {
+    const name = navigationRef.getCurrentRoute()?.name;
+    if (name && name !== lastScreen.current) {
+      void trackScreen(name);
+      lastScreen.current = name;
+    }
+  };
   const [fontsLoaded, fontError] = useFonts({
     HazardDisplay: require('../assets/fonts/BarlowCondensed-Bold.ttf'),
   });
   const { adsRemoved } = usePurchaseStore();
   const { setAdsRemoved } = useAdStore();
 
-  useEffect(() => {
-    const setupAnalytics = async () => {
-      await initAnalytics();
-      trackAppOpened({
-        source: 'cold',
-        app_version: Constants.expoConfig?.version ?? '1.0.0',
-      });
-    };
-    setupAnalytics();
-  }, []);
+  useAnalyticsStartup();
 
-  useEffect(() => {
-    let disposed = false;
-    let cancelHydration: (() => void) | undefined;
-    const initialize = async () => {
-      if (!usePurchaseStore.persist.hasHydrated()) {
-        await new Promise<void>((resolve) => {
-          cancelHydration = usePurchaseStore.persist.onFinishHydration(() => {
-            cancelHydration?.();
-            cancelHydration = undefined;
-            resolve();
-          });
-        });
-      }
-      if (disposed) return;
-      adManager.setAdsRemoved(usePurchaseStore.getState().adsRemoved);
-      await iapManager.initialize();
-      if (disposed) return;
-      adManager.setAdsRemoved(usePurchaseStore.getState().adsRemoved);
-      if (iapManager.entitlementLookupCompleted()) await adManager.initialize();
-    };
-    void initialize().catch((error: unknown) =>
-      console.warn('Store/ad initialization failed:', error),
-    );
-    return () => {
-      disposed = true;
-      cancelHydration?.();
-      adManager.destroy();
-      void iapManager.disconnect();
-    };
-  }, []);
+  useAnalyticsSubscriptions();
 
-  useEffect(() => {
-    // Sync purchase state to ad store
-    setAdsRemoved(adsRemoved);
-    adManager.setAdsRemoved(adsRemoved);
-  }, [adsRemoved, setAdsRemoved]);
+  useStoreStartup();
 
+  useOwnershipSync(setAdsRemoved, adsRemoved);
+
+  useAudioSync();
+
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.backgroundDeep }}>
+      <NavigationContainer
+        theme={DARK_NAV_THEME}
+        linking={LINKING}
+        ref={navigationRef}
+        onReady={onNavigationChange}
+        onStateChange={onNavigationChange}
+      >
+        <StatusBar style="light" />
+        <AppNavigator />
+        <Paywall />
+        <ShakeFeedbackModal />
+        <TrackingExplanationModal />
+      </NavigationContainer>
+    </GestureHandlerRootView>
+  );
+}
+
+function useAudioSync() {
   useEffect(() => {
     const syncAudio = () => {
       if (!useSettingsStore.persist.hasHydrated()) return;
@@ -109,52 +232,148 @@ export default function App() {
       void audioManager.unload();
     };
   }, []);
+}
 
-  if (!fontsLoaded && !fontError) return null;
+function useOwnershipSync(setAdsRemoved: (removed: boolean) => void, adsRemoved: boolean) {
+  useEffect(() => {
+    // Sync purchase state to ad store
+    setAdsRemoved(adsRemoved);
+    adManager.setAdsRemoved(adsRemoved);
+  }, [adsRemoved, setAdsRemoved]);
+}
 
-  return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <NavigationContainer>
-        <StatusBar style="light" />
-        <Stack.Navigator
-          initialRouteName="MainMenu"
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: COLORS.background },
-          }}
-        >
-          <Stack.Screen
-            name="MainMenu"
-            component={MainMenuScreen}
-            options={{ animation: 'fade' }}
-          />
-          <Stack.Screen
-            name="Play"
-            component={PlayScreen}
-            options={{ animation: 'fade', gestureEnabled: false }}
-          />
-          <Stack.Screen
-            name="Settings"
-            component={SettingsScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="HighScores"
-            component={HighScoresScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="Instructions"
-            component={InstructionsScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="Shop"
-            component={ShopScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </GestureHandlerRootView>
-  );
+function useStoreStartup() {
+  useEffect(() => {
+    let disposed = false;
+    let cancelHydration: (() => void) | undefined;
+    const initialize = async () => {
+      if (!usePurchaseStore.persist.hasHydrated()) {
+        await new Promise<void>((resolve) => {
+          cancelHydration = usePurchaseStore.persist.onFinishHydration(() => {
+            cancelHydration?.();
+            cancelHydration = undefined;
+            resolve();
+          });
+        });
+      }
+      if (disposed) return;
+      adManager.setAdsRemoved(usePurchaseStore.getState().adsRemoved);
+      await iapManager.initialize();
+      if (disposed) return;
+      adManager.setAdsRemoved(usePurchaseStore.getState().adsRemoved);
+      if (iapManager.entitlementLookupCompleted() && useSettingsStore.getState().trackingExplained)
+        await adManager.initialize();
+    };
+    void initialize().catch((error: unknown) =>
+      console.warn('Store/ad initialization failed:', error),
+    );
+    return () => {
+      disposed = true;
+      cancelHydration?.();
+      adManager.destroy();
+    };
+  }, []);
+}
+
+function useAnalyticsSubscriptions() {
+  useEffect(() => {
+    const subscriptions = [
+      useSettingsStore.subscribe((state, previous) => {
+        syncProperties();
+        if (!useSettingsStore.persist.hasHydrated()) return;
+        const keys = [
+          'handedness',
+          'musicEnabled',
+          'soundtrack',
+          'sfxEnabled',
+          'hapticsEnabled',
+          'hasSeenTutorial',
+        ] as const;
+        for (const key of keys) {
+          if (state[key] === previous[key]) continue;
+          const values = { old_value: String(previous[key]), new_value: String(state[key]) };
+          trackSettingChanged({
+            setting: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+            ...values,
+          });
+          if (key === 'soundtrack') trackSoundtrackChanged(values);
+        }
+      }),
+      usePurchaseStore.subscribe(syncProperties),
+      useHighscoreStore.subscribe(syncProperties),
+      useFeatureFlags.subscribe((state, previous) => {
+        if (!useFeatureFlags.persist.hasHydrated()) return;
+        for (const key of Object.keys(DEFAULT_FLAGS).filter(
+          (key): key is keyof typeof DEFAULT_FLAGS => key in DEFAULT_FLAGS,
+        )) {
+          if (typeof state[key] === 'function' || state[key] === previous[key]) continue;
+          trackFeatureFlagChanged({
+            flag: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+            old_value: previous[key],
+            new_value: state[key],
+          });
+        }
+      }),
+    ];
+    syncProperties();
+    let previous = AppState.currentState;
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'background' && previous !== 'background') trackAppBackgrounded();
+      if (state === 'active' && previous !== 'active') trackAppForegrounded();
+      previous = state;
+    });
+    return () => {
+      for (const unsubscribe of subscriptions) unsubscribe();
+      listener.remove();
+    };
+  }, []);
+}
+
+function useAnalyticsStartup() {
+  useEffect(() => {
+    const setupAnalytics = async () => {
+      await initAnalytics();
+      trackAppOpened({
+        source: 'cold',
+        app_version: Constants.expoConfig?.version ?? '1.0.0',
+      });
+    };
+    setupAnalytics();
+    const beginSession = () => useAdStore.getState().beginSession();
+    let stopSessionHydration = () => {};
+    if (useAdStore.persist.hasHydrated()) beginSession();
+    else stopSessionHydration = useAdStore.persist.onFinishHydration(beginSession);
+    let disposed = false;
+    let stop = () => {};
+    void initializeFlags().then((unsubscribe) => {
+      if (disposed) unsubscribe();
+      else stop = unsubscribe;
+    });
+    return () => {
+      disposed = true;
+      stopSessionHydration();
+      stop();
+    };
+  }, []);
+}
+
+function syncProperties() {
+  const settings = useSettingsStore.getState();
+  const best = useHighscoreStore.getState().getBestScore();
+  void setUserProperties({
+    app_version: Constants.expoConfig?.version ?? '1.0.0',
+    platform: Platform.OS,
+    handedness: settings.handedness,
+    soundtrack: settings.soundtrack,
+    plan: usePurchaseStore.getState().adsRemoved ? 'removeads' : 'free',
+    has_removed_ads: usePurchaseStore.getState().adsRemoved,
+    high_score_bucket: scoreBucket(best),
+  });
+}
+
+function scoreBucket(best: number): string {
+  if (best === 0) return '0';
+  if (best < 100) return '1_99';
+  if (best < 1000) return '100_999';
+  return '1000_plus';
 }

@@ -1,5 +1,6 @@
 import { gameServices } from '@tubinex/expo-game-services';
 import { Platform } from 'react-native';
+import { trackGameCenterSignIn, trackLeaderboardOpened } from '../analytics';
 import { isNative } from '../utils/environment';
 
 const leaderboardId =
@@ -8,20 +9,41 @@ const leaderboardId =
     : process.env.EXPO_PUBLIC_PLAY_GAMES_LEADERBOARD_ID;
 
 export function gameServicesAvailable(): boolean {
-  return isNative && (Platform.OS === 'ios' || !!process.env.EXPO_PUBLIC_PLAY_GAMES_APP_ID);
+  return (
+    isNative &&
+    !!leaderboardId &&
+    (Platform.OS === 'ios' || !!process.env.EXPO_PUBLIC_PLAY_GAMES_APP_ID)
+  );
 }
 
 export async function signInToGames(): Promise<string | null> {
   if (!gameServicesAvailable()) return null;
-  const state = await gameServices.authentication.signIn();
-  return state.status === 'authenticated' ? (state.player?.displayName ?? 'Player') : null;
+  try {
+    // shortcut: use GameKit's startup state, restore retries when the SDK fixes refusal.
+    const state = await (Platform.OS === 'ios'
+      ? gameServices.authentication.getState()
+      : gameServices.authentication.signIn());
+    trackGameCenterSignIn({ success: state.status === 'authenticated' });
+    return state.status === 'authenticated' ? (state.player?.displayName ?? 'Player') : null;
+  } catch (error) {
+    trackGameCenterSignIn({ success: false });
+    throw error;
+  }
 }
 
 export async function showLeaderboard(): Promise<boolean> {
-  if (!gameServicesAvailable() || !leaderboardId) return false;
-  if (!(await signInToGames())) return false;
-  await gameServices.leaderboards.showUI({ leaderboardId });
-  return true;
+  try {
+    if (!gameServicesAvailable() || !leaderboardId || !(await signInToGames())) {
+      trackLeaderboardOpened({ success: false });
+      return false;
+    }
+    await gameServices.leaderboards.showUI({ leaderboardId });
+    trackLeaderboardOpened({ success: true });
+    return true;
+  } catch (error) {
+    trackLeaderboardOpened({ success: false });
+    throw error;
+  }
 }
 
 export async function submitGameScore(score: number): Promise<void> {

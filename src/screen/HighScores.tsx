@@ -1,7 +1,7 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
 import { gameServicesAvailable, showLeaderboard } from '../services/gameServices';
@@ -36,16 +36,21 @@ const getRankStyle = (rank: number) => ({
   rankColor: rank === 1 ? COLORS.chromeGold : COLORS.textPrimary,
 });
 
-export const HighScoresScreen: React.FC<HighScoresProps> = ({ navigation }) => {
+function useHighScoresScreen({ navigation }: HighScoresProps) {
   const { t } = useTranslation();
   const { scores, clearScores } = useHighscoreStore();
-
   const handleClearScores = () => {
     Alert.alert(t('highScores.clearConfirmTitle'), t('highScores.clearConfirmMessage'), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('common.clear'), style: 'destructive', onPress: clearScores },
     ]);
   };
+  return { t, navigation, scores, handleClearScores };
+}
+
+export const HighScoresScreen: React.FC<HighScoresProps> = (props) => {
+  const context = useHighScoresScreen(props);
+  const { t, navigation, scores, handleClearScores } = context;
 
   return (
     <View style={styles.container}>
@@ -74,79 +79,23 @@ export const HighScoresScreen: React.FC<HighScoresProps> = ({ navigation }) => {
                     Alert.alert(
                       t('highScores.onlineLeaderboard', 'Online leaderboard'),
                       t(
-                        'highScores.onlineUnavailable',
-                        'Online leaderboard is not configured yet.',
+                        'highScores.gameSignInRequired',
+                        Platform.OS === 'ios'
+                          ? 'Sign in to Game Center.'
+                          : 'Sign in to Play Games.',
                       ),
                     );
                 })
                 .catch(() =>
                   Alert.alert(
                     t('common.error', 'Error'),
-                    t('highScores.onlineUnavailable', 'Online leaderboard unavailable.'),
+                    t('highScores.onlineUnavailable', 'Could not open scores. Try again.'),
                   ),
                 );
             }}
           />
         )}
-        <View style={styles.content}>
-          {scores.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>{t('highScores.noScoresYet')}</Text>
-              <Text style={styles.emptySubtext}>{t('highScores.playToSetScore')}</Text>
-            </View>
-          ) : (
-            <>
-              <View style={styles.tableHeader}>
-                <Text style={[styles.headerText, styles.rankColumn]}>{t('highScores.rank')}</Text>
-                <Text style={[styles.headerText, styles.scoreColumn]}>{t('highScores.score')}</Text>
-                <Text style={[styles.headerText, styles.dateColumn]}>{t('highScores.date')}</Text>
-              </View>
-              <ScrollView style={styles.scoreList} showsVerticalScrollIndicator={false}>
-                {scores.map((entry, index) => {
-                  const rank = index + 1;
-                  const rankStyle = getRankStyle(rank);
-
-                  return (
-                    <View
-                      key={`${entry.date}-${index}`}
-                      style={[
-                        styles.scoreRow,
-                        {
-                          backgroundColor: rankStyle.backgroundColor,
-                          borderBottomColor: rankStyle.borderColor,
-                        },
-                        rank === 1 && styles.firstPlaceRow,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.rankText,
-                          styles.rankColumn,
-                          { color: rankStyle.rankColor },
-                          rank === 1 && styles.firstPlaceRank,
-                        ]}
-                      >
-                        {rank}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.scoreText,
-                          styles.scoreColumn,
-                          rank === 1 && styles.firstPlaceScore,
-                        ]}
-                      >
-                        {entry.score}
-                      </Text>
-                      <Text style={[styles.dateText, styles.dateColumn]}>
-                        {formatDate(entry.date)}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </ScrollView>
-            </>
-          )}
-        </View>
+        <HighScoresContent scores={scores} t={t} />
 
         {scores.length > 0 && (
           <View style={styles.footer}>
@@ -169,13 +118,18 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
   },
   header: {
     flexDirection: 'row',
+    gap: 12,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 12,
+    paddingBottom: 16,
     overflow: 'visible',
   },
   backButton: {
@@ -184,7 +138,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   headerSpacer: {
-    width: 100,
+    width: 44,
   },
   content: {
     flex: 1,
@@ -200,7 +154,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     color: COLORS.textPrimary,
-    marginBottom: 8,
+    marginBottom: 16,
   },
   emptySubtext: {
     fontSize: 14,
@@ -211,13 +165,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neonPurple,
-    marginBottom: 8,
+    marginBottom: 16,
   },
   headerText: {
     fontSize: 12,
     fontWeight: '600',
     color: COLORS.neonPurple,
-    textTransform: 'uppercase',
+
     letterSpacing: 1,
   },
   scoreList: {
@@ -233,13 +187,16 @@ const styles = StyleSheet.create({
   },
   firstPlaceRow: {},
   rankColumn: {
-    width: 60,
+    minWidth: 44,
+    flexShrink: 0,
   },
   scoreColumn: {
+    minWidth: 70,
     flex: 1,
   },
   dateColumn: {
-    width: 140,
+    maxWidth: '50%',
+    flexShrink: 1,
     textAlign: 'right',
   },
   rankText: {
@@ -268,3 +225,82 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
+
+function HighScoresScoreList({ scores }: Pick<ReturnType<typeof useHighScoresScreen>, 'scores'>) {
+  return (
+    <ScrollView style={styles.scoreList} showsVerticalScrollIndicator={false}>
+      {scores.map((entry, index) => {
+        const rank = index + 1;
+        const rankStyle = getRankStyle(rank);
+
+        return (
+          <View
+            key={`${entry.date}-${entry.score}`}
+            style={[
+              styles.scoreRow,
+              {
+                backgroundColor: rankStyle.backgroundColor,
+                borderBottomColor: rankStyle.borderColor,
+              },
+              rank === 1 && styles.firstPlaceRow,
+            ]}
+          >
+            <Text
+              maxFontSizeMultiplier={2}
+              style={[
+                styles.rankText,
+                styles.rankColumn,
+                { color: rankStyle.rankColor },
+                rank === 1 && styles.firstPlaceRank,
+              ]}
+            >
+              {rank}
+            </Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={2}
+              style={[styles.scoreText, styles.scoreColumn, rank === 1 && styles.firstPlaceScore]}
+            >
+              {entry.score}
+            </Text>
+            <Text maxFontSizeMultiplier={1.8} style={[styles.dateText, styles.dateColumn]}>
+              {formatDate(entry.date)}
+            </Text>
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+function HighScoresContent({
+  scores,
+  t,
+}: Pick<ReturnType<typeof useHighScoresScreen>, 'scores' | 't'>) {
+  return (
+    <View style={styles.content}>
+      {scores.length === 0 ? (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyText}>{t('highScores.noScoresYet')}</Text>
+          <Text style={styles.emptySubtext}>{t('highScores.playToSetScore')}</Text>
+        </View>
+      ) : (
+        <>
+          <View style={styles.tableHeader}>
+            <Text maxFontSizeMultiplier={1.65} style={[styles.headerText, styles.rankColumn]}>
+              {t('highScores.rank')}
+            </Text>
+            <Text maxFontSizeMultiplier={1.65} style={[styles.headerText, styles.scoreColumn]}>
+              {t('highScores.score')}
+            </Text>
+            <Text maxFontSizeMultiplier={1.65} style={[styles.headerText, styles.dateColumn]}>
+              {t('highScores.date')}
+            </Text>
+          </View>
+          <HighScoresScoreList scores={scores} />
+        </>
+      )}
+    </View>
+  );
+}

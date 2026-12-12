@@ -75,7 +75,7 @@ In `src/game/constants.ts`, add after booster constants:
   // Debuffs
   DEBUFF_RADIUS: 28,
   DEBUFF_SPAWN_INTERVAL: 12000,
-  DEBUFF_LIFETIME: 5000,
+  DEBUFF_TTL: 5000,
   DEBUFF_UNLOCK_TIME: 30000,
   DEBUFF_ENLARGE_DURATION: 3000,
   DEBUFF_ENLARGE_SCALE: 1.2,
@@ -195,7 +195,7 @@ After `isBoosterExpired`:
 
 ```typescript
 export function isDebuffExpired(debuff: Debuff, currentTime: number): boolean {
-  return currentTime - debuff.spawnTime > GAME.DEBUFF_LIFETIME;
+  return currentTime - debuff.spawnTime > GAME.DEBUFF_TTL;
 }
 ```
 
@@ -845,7 +845,7 @@ After boosters rendering, add:
 {/* Debuffs */}
 {debuffs.map((debuff) => {
   const age = currentTime - debuff.spawnTime;
-  const ttlPercent = Math.max(0, 1 - age / GAME.DEBUFF_LIFETIME);
+  const ttlPercent = Math.max(0, 1 - age / GAME.DEBUFF_TTL);
   return (
     <Debuff
       key={debuff.id}

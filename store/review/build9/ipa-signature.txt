@@ -1,0 +1,8 @@
+build/gate9/fixed/export/Evade.ipa 060bf471a419db4aced298538a3cb506a0c48601a107cceea51e50825a7d7588 1.0.0 9
+Identifier=com.liorpolak.evade
+Authority=Apple Distribution: Lior Pollak (KQU2J94F2F)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=KQU2J94F2F
+App Store profile verified
+Privacy manifests 37

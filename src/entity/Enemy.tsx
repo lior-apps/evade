@@ -1,17 +1,30 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Polygon, Rect } from 'react-native-svg';
+import Svg, { Circle, Polygon } from 'react-native-svg';
 import { COLORS } from '../const/colors';
 import { ENEMY_THEMES, type EnemyTheme } from '../cosmetics/constants';
 import { GAME } from '../game/constants';
-import type { SpeedTier } from '../game/types';
+import type { EnemyShape, SpeedTier } from '../game/types';
+
+const DEFAULT_SHAPES = { slow: 'circle', medium: 'diamond', fast: 'triangle' } as const;
+const POLYGON_SIDES = {
+  circle: 4,
+  square: 4,
+  diamond: 4,
+  triangle: 3,
+  hexagon: 6,
+  star: 10,
+} as const;
 
 interface EnemyProps {
   x: number;
   y: number;
   speedTier: SpeedTier;
   ttlPercent: number;
+  shape?: EnemyShape;
+  colorVariant?: number;
+  showHitbox?: boolean;
   isNew?: boolean;
   theme?: EnemyTheme;
   outline?: boolean;
@@ -39,6 +52,9 @@ export const Enemy: React.FC<EnemyProps> = ({
   y,
   speedTier,
   ttlPercent,
+  shape = DEFAULT_SHAPES[speedTier],
+  colorVariant = 0,
+  showHitbox = false,
   isNew = false,
   theme = 'classic',
   outline = false,
@@ -52,75 +68,45 @@ export const Enemy: React.FC<EnemyProps> = ({
     }
   }, [isNew, fadeIn]);
 
-  const color = getTTLColor(ttlPercent, themeData.colors.base);
+  const palette = themeData.colors.palette;
+  const shapeOffset = ['circle', 'hexagon', 'square', 'diamond', 'triangle', 'star'].indexOf(shape);
+  const baseColor = palette[(shapeOffset + colorVariant) % palette.length] ?? COLORS.neonMagenta;
+  const color = outline ? COLORS.neonMagenta : getTTLColor(ttlPercent, baseColor);
   const fadeOut = ttlPercent < 0.025 ? ttlPercent / 0.025 : 1;
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: x - GAME.ENEMY_RADIUS },
-      { translateY: y - GAME.ENEMY_RADIUS },
-      { rotate: speedTier === 'medium' ? '45deg' : '0deg' },
-    ],
+    transform: [{ translateX: x - GAME.ENEMY_RADIUS }, { translateY: y - GAME.ENEMY_RADIUS }],
     opacity: fadeIn.value * fadeOut,
   }));
 
-  if (outline) {
-    const r = GAME.ENEMY_RADIUS;
-    return (
-      <Animated.View style={[styles.enemyBase, animatedStyle]}>
-        <Svg width={r * 2} height={r * 2}>
-          {speedTier === 'slow' ? (
-            <Circle
-              cx={r}
-              cy={r}
-              r={r - 1}
-              fill="none"
-              stroke={COLORS.neonMagenta}
-              strokeWidth={2}
-            />
-          ) : speedTier === 'medium' ? (
-            <Rect
-              x={1}
-              y={1}
-              width={r * 2 - 2}
-              height={r * 2 - 2}
-              fill="none"
-              stroke={COLORS.neonMagenta}
-              strokeWidth={2}
-            />
-          ) : (
-            <Polygon
-              points={`${r},2 ${r * 2 - 1},${r * 1.7} 1,${r * 1.7}`}
-              fill="none"
-              stroke={COLORS.neonMagenta}
-              strokeWidth={2}
-            />
-          )}
-        </Svg>
-      </Animated.View>
-    );
-  }
+  const r = GAME.ENEMY_RADIUS;
+  const sides = POLYGON_SIDES[shape];
+  const rotation = shape === 'square' ? Math.PI / 4 : -Math.PI / 2;
+  const points = Array.from({ length: sides }, (_, index) => {
+    const radius = shape === 'star' && index % 2 === 1 ? r * 0.45 : r - 1;
+    const angle = rotation + (index * Math.PI * 2) / sides;
+    return `${r + Math.cos(angle) * radius},${r + Math.sin(angle) * radius}`;
+  }).join(' ');
+  const shapeProps = {
+    fill: outline ? 'none' : color,
+    stroke: color,
+    strokeWidth: outline ? 2 : 0,
+  };
 
-  // Different shapes based on speed tier
-  if (speedTier === 'slow') {
-    return (
-      <Animated.View
-        style={[styles.enemyBase, styles.circle, { backgroundColor: color }, animatedStyle]}
-      />
-    );
-  } else if (speedTier === 'medium') {
-    return (
-      <Animated.View
-        style={[styles.enemyBase, styles.square, { backgroundColor: color }, animatedStyle]}
-      />
-    );
-  } else {
-    return (
-      <Animated.View style={[styles.enemyBase, animatedStyle]}>
-        <View style={[styles.triangle, { borderBottomColor: color }]} />
-      </Animated.View>
-    );
-  }
+  return (
+    <Animated.View style={[styles.enemyBase, animatedStyle]} pointerEvents="none">
+      <Svg width={r * 2} height={r * 2}>
+        {shape === 'circle' ? (
+          <Circle cx={r} cy={r} r={r - 1} {...shapeProps} />
+        ) : (
+          <Polygon points={points} {...shapeProps} />
+        )}
+        {showHitbox && (
+          <Circle cx={r} cy={r} r={r - 0.5} fill="none" stroke="#00ffff" strokeWidth={1} />
+        )}
+      </Svg>
+    </Animated.View>
+  );
 };
 
 const styles = StyleSheet.create({
@@ -130,22 +116,5 @@ const styles = StyleSheet.create({
     height: GAME.ENEMY_RADIUS * 2,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  circle: {
-    borderRadius: GAME.ENEMY_RADIUS,
-  },
-  square: {
-    borderRadius: 0,
-  },
-  triangle: {
-    width: 0,
-    height: 0,
-    backgroundColor: 'transparent',
-    borderStyle: 'solid',
-    borderLeftWidth: GAME.ENEMY_RADIUS,
-    borderRightWidth: GAME.ENEMY_RADIUS,
-    borderBottomWidth: GAME.ENEMY_RADIUS * 1.7,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
   },
 });
