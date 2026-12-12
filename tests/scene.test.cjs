@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
 const vm = require('node:vm');
 
-test('scene adoption preserves Firebase startup, creates a scene window and is repeatable', () => {
+function loadScenePlugin() {
   const callbacks = {};
   const module = { exports: {} };
   vm.runInNewContext(readFileSync('plugins/withIosSceneLifecycle.js', 'utf8'), {
@@ -20,6 +20,11 @@ test('scene adoption preserves Firebase startup, creates a scene window and is r
     }),
   });
   module.exports({});
+  return callbacks;
+}
+
+test('scene adoption preserves Firebase startup, creates a scene window and is repeatable', () => {
+  const callbacks = loadScenePlugin();
   const input = {
     modResults: {
       language: 'swift',
@@ -38,11 +43,37 @@ test('scene adoption preserves Firebase startup, creates a scene window and is r
     modResults: { language: 'swift', contents: output.replace(sceneURL, 'launchOptions: nil)') },
   };
   assert.equal(callbacks.delegate(previous).modResults.contents, output);
-  assert.equal(output.split('class SceneDelegate')[0].includes('factory.startReactNative('), false);
-  assert.equal((output.match(/factory.startReactNative\(/g) ?? []).length, 1);
+  // Debug keeps classic startReactNative-before-super for expo-dev-launcher; Release uses SceneDelegate.
+  assert.ok(output.includes('expo-dev-launcher: startReactNative before super'));
+  assert.ok(output.includes('Dev client already started React Native'));
+  assert.equal((output.match(/factory.startReactNative\(/g) ?? []).length, 2);
+  assert.match(
+    output.split('class SceneDelegate')[0],
+    /#if DEBUG[\s\S]*factory\.startReactNative\(/,
+  );
   assert.equal(callbacks.delegate(input).modResults.contents, output);
   const plist = callbacks.plist({ modResults: {} }).modResults;
   assert.equal(plist.UIApplicationSceneManifest.UIApplicationSupportsMultipleScenes, false);
+});
+
+test('re-patching a scene AppDelegate without Debug startup injects the dev-launcher order', () => {
+  const callbacks = loadScenePlugin();
+  const bareScene = readFileSync('tests/fixtures/AppDelegate.swift', 'utf8');
+  const once = callbacks.delegate({
+    modResults: { language: 'swift', contents: bareScene },
+  }).modResults.contents;
+  // Simulate an older scene patch that stripped AppDelegate startReactNative entirely.
+  const legacy = once
+    .replace(/#if DEBUG[\s\S]*?#endif\n/, '')
+    .replace(/#if DEBUG\n[\s\S]*?return\n {4}\}\n#endif\n\n/, '');
+  assert.equal(legacy.includes('expo-dev-launcher: startReactNative before super'), false);
+  assert.equal(legacy.includes('Dev client already started React Native'), false);
+  const repaired = callbacks.delegate({
+    modResults: { language: 'swift', contents: legacy },
+  }).modResults.contents;
+  assert.ok(repaired.includes('expo-dev-launcher: startReactNative before super'));
+  assert.ok(repaired.includes('Dev client already started React Native'));
+  assert.equal((repaired.match(/factory.startReactNative\(/g) ?? []).length, 2);
 });
 
 test('repeated Expo prebuild keeps the dev identity exclusive to Debug', () => {
