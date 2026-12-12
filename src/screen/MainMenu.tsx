@@ -1,12 +1,14 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { audioManager } from '../audio/audioManager';
 import { themed } from '../const/colors';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { ChromeText, GlassButton, ShardBalance, SynthwaveBackground } from '../ui';
+import { reveal } from '../ui/motion';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -112,9 +114,14 @@ function MenuActions({
   const pair = { ...styles.pair, flexBasis: 160 * fontScale + 40 };
   return (
     <View style={[styles.bottom, { gap: bottomGap }, wide && styles.wideBottom]}>
-      <Text maxFontSizeMultiplier={2} style={[styles.best, { marginBottom: bestGap }]}>
+      <Animated.Text
+        key={bestScore}
+        entering={reveal}
+        maxFontSizeMultiplier={2}
+        style={[styles.best, { marginBottom: bestGap }]}
+      >
         Best {bestScore}
-      </Text>
+      </Animated.Text>
       <View style={styles.secondaryRow}>
         <View style={pair}>
           <GlassButton
