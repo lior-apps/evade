@@ -70,8 +70,8 @@
     "rcSecretOrTest": []
   },
   "about": {
-    "store/screenshots/1.0.0/android-phone/05-about.png": "d3501dfe12a786cc57d2fdbdac74614e2b972dab48ff9e841c1c098922311acc",
-    "store/screenshots/1.0.0/android-tablet7/05-about.png": "1fba7fe1990147ef32e3fa10572156debe98e9fa8100c4ffc3e0382e5a691193"
+    "store/screenshots/raw/android-phone/unused/05-about.png": "d3501dfe12a786cc57d2fdbdac74614e2b972dab48ff9e841c1c098922311acc",
+    "store/screenshots/raw/android-tablet7/unused/05-about.png": "1fba7fe1990147ef32e3fa10572156debe98e9fa8100c4ffc3e0382e5a691193"
   },
   "evidence": "build/pregate9/android/2926f1e",
   "uploadSignerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14"

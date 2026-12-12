@@ -4,6 +4,7 @@
  */
 const {
   withXcodeProject,
+  withInfoPlist,
   withDangerousMod,
   withAppBuildGradle,
   IOSConfig,
@@ -29,30 +30,14 @@ function withDevVariant(config) {
   config = withIosDevAssets(config);
   config = withAndroidDevGradle(config);
   config = withAndroidDevResources(config);
-  return config;
+  return withInfoPlist(config, (cfg) => {
+    cfg.modResults.CFBundleDisplayName = '$(APP_DISPLAY_NAME)';
+    return cfg;
+  });
 }
 
 function configName(entry, key, commentById) {
   return entry.name || commentById[key] || '';
-}
-
-function patchDebugBundle(bs) {
-  const bundle = bs.PRODUCT_BUNDLE_IDENTIFIER;
-  if (!bundle || typeof bundle !== 'string') return;
-  if (!bundle.startsWith(RELEASE_ID) || bundle.startsWith(DEV_ID)) return;
-  if (bundle === RELEASE_ID) {
-    bs.PRODUCT_BUNDLE_IDENTIFIER = DEV_ID;
-    bs.ASSETCATALOG_COMPILER_APPICON_NAME = 'AppIcon-Dev';
-    bs.APP_DISPLAY_NAME = DEV_NAME;
-    return;
-  }
-  bs.PRODUCT_BUNDLE_IDENTIFIER = bundle.replace(RELEASE_ID, DEV_ID);
-}
-
-function ensureReleaseDisplayName(bs, name) {
-  if (name === 'Release' && bs.PRODUCT_BUNDLE_IDENTIFIER === RELEASE_ID && !bs.APP_DISPLAY_NAME) {
-    bs.APP_DISPLAY_NAME = 'Evade';
-  }
 }
 
 function addGoogleServicePhase(project) {
@@ -60,7 +45,7 @@ function addGoogleServicePhase(project) {
   if (!nativeTarget?.uuid) return;
   const phases = project.hash.project.objects.PBXShellScriptBuildPhase || {};
   const exists = Object.values(phases).some(
-    (p) => typeof p === 'object' && p.name === GOOGLE_PHASE,
+    (p) => typeof p === 'object' && p.name?.replaceAll('"', '') === GOOGLE_PHASE,
   );
   if (exists) return;
   project.addBuildPhase([], 'PBXShellScriptBuildPhase', GOOGLE_PHASE, nativeTarget.uuid, {
@@ -85,8 +70,14 @@ function applyDevBuildSettings(configs) {
     const entry = configs[key];
     if (typeof entry !== 'object' || !entry.buildSettings) continue;
     const name = configName(entry, key, commentById);
-    if (name === 'Debug') patchDebugBundle(entry.buildSettings);
-    ensureReleaseDisplayName(entry.buildSettings, name);
+    const bs = entry.buildSettings;
+    // Expo quotes the bundle ID when resetting it on a repeated prebuild.
+    const id = bs.PRODUCT_BUNDLE_IDENTIFIER?.replaceAll('"', '');
+    if (id !== RELEASE_ID && id !== DEV_ID) continue;
+    const debug = name === 'Debug';
+    bs.PRODUCT_BUNDLE_IDENTIFIER = debug ? DEV_ID : RELEASE_ID;
+    bs.ASSETCATALOG_COMPILER_APPICON_NAME = debug ? 'AppIcon-Dev' : 'AppIcon';
+    bs.APP_DISPLAY_NAME = debug ? JSON.stringify(DEV_NAME) : 'Evade';
   }
 }
 
@@ -132,16 +123,6 @@ function withIosDevAssets(config) {
         path.join(appDir, 'Images.xcassets', 'AppIcon-Dev.appiconset'),
         path.join(cfg.modRequest.projectRoot, 'assets', 'icon-dev.png'),
       );
-
-      const infoPlist = path.join(appDir, 'Info.plist');
-      if (fs.existsSync(infoPlist)) {
-        let plist = fs.readFileSync(infoPlist, 'utf8');
-        plist = plist.replace(
-          /<key>CFBundleDisplayName<\/key>\s*<string>.*?<\/string>/,
-          '<key>CFBundleDisplayName</key>\n    <string>$(APP_DISPLAY_NAME)</string>',
-        );
-        fs.writeFileSync(infoPlist, plist);
-      }
 
       const devPlist = path.join(
         cfg.modRequest.projectRoot,
