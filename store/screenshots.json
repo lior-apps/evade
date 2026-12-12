@@ -1,0 +1,17 @@
+{
+  "accent": "#765600",
+  "sets": {
+    "en-US": "raw/en-US",
+    "ipad-13": "raw/ipad-13",
+    "android": "raw/android-phone",
+    "android-tablet7": "raw/android-tablet7"
+  },
+  "shots": [
+    {"file": "01-play.png", "title": "Dodge six shapes", "sub": "Drag through gaps to stay alive"},
+    {"file": "02-menu.png", "title": "Play offline", "sub": "Start a run without an account"},
+    {"file": "03-shop.png", "title": "Pick your shape", "sub": "Earn 1 diamond per 100 points"},
+    {"file": "04-scores.png", "title": "Beat your best", "sub": "Compare your highest scores"},
+    {"file": "05-tutorial.png", "title": "Use one finger", "sub": "Lift to end the run"},
+    {"file": "06-instructions.png", "title": "Spot fast shapes", "sub": "Triangles move faster than circles"}
+  ]
+}
