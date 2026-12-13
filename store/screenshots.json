@@ -1,5 +1,19 @@
 {
-  "accent": "#ffd400",
+  "style": {
+    "bg": "#0A0A0B",
+    "ink": "#EDEDE6",
+    "em": "#FFD400",
+    "sub": "#A6A69F",
+    "upper": true,
+    "align": "left",
+    "font": [
+      "assets/fonts/BarlowCondensed-Bold.ttf",
+      null
+    ],
+    "motif": "hazards",
+    "motif_color": "#EDEDE6",
+    "outline": "#2A2A2B"
+  },
   "sets": {
     "en-US": "raw/en-US",
     "ipad-13": "raw/ipad-13",
@@ -9,32 +23,32 @@
   "shots": [
     {
       "file": "01-play.png",
-      "title": "Slip through the gap",
+      "title": "Slip through the **gap**",
       "sub": "Six shapes, three speeds, one finger"
     },
     {
       "file": "02-menu.png",
-      "title": "Start a run offline",
-      "sub": "No account to begin"
+      "title": "Dodge the **shapes**",
+      "sub": "Start a run offline, no account"
     },
     {
       "file": "04-scores.png",
-      "title": "Beat your best run",
+      "title": "Beat your **best**",
       "sub": "Compare your highest scores"
     },
     {
       "file": "05-tutorial.png",
-      "title": "Finger down to live",
+      "title": "Finger down to **live**",
       "sub": "Lift to end the run"
     },
     {
       "file": "06-instructions.png",
-      "title": "Triangles move faster",
+      "title": "Triangles move **faster**",
       "sub": "Learn each shape before you play"
     },
     {
       "file": "03-shop.png",
-      "title": "Spend diamonds you earn",
+      "title": "Spend **diamonds** you earn",
       "sub": "One diamond per 100 points"
     }
   ]
