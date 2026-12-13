@@ -12,3 +12,9 @@ pre-push:
   commands:
     check:
       run: make check
+
+# Conventional Commits, same rule as telepa: <type>(scope)?: <lowercase subject>, header <= 100 chars.
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 commitlint --edit {1}
