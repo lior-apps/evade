@@ -1,7 +1,7 @@
-import type { SyncRecord } from './merge';
+import type { SyncRecord } from '@lior-apps/app-kit';
 
-export function record(id: string, value: unknown, updated_at = Date.now()): SyncRecord {
-  return { id, payload: JSON.stringify(value), updated_at, deleted: false };
+export function record(id: string, value: unknown, updated_at_ms = Date.now()): SyncRecord {
+  return { id, payload: JSON.stringify(value), updated_at_ms, deleted: false };
 }
 export function transaction(id: string, amount: number, kind: string, grant?: string) {
   return record(id, { amount, kind, ...(grant ? { grant } : {}) }, 0);

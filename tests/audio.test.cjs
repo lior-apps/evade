@@ -25,6 +25,7 @@ function setup({ holdMusic = false, failMusic = false, blockPlay = false } = {})
     exports: state.exports,
     require: (name) =>
       (() => {
+        if (name === '../utils/diagnostics') return { warn() {} };
         if (name === 'expo-av') {
           return { Audio: state.audio };
         }

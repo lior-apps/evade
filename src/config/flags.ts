@@ -1,4 +1,6 @@
+import { type Flags as KitFlags, resolveFlags } from '@lior-apps/app-kit';
 import { NativeModules, Platform, Settings } from 'react-native';
+import { warn } from '../utils/diagnostics';
 import { isExpoGo, isWeb } from '../utils/environment';
 
 // Defaults from app-machine/firebase/remoteconfig.template.json, including app_evade conditions.
@@ -20,75 +22,64 @@ export const FLAG_DEFAULTS = {
   sale_ends: '',
   sale_product: 'yearly',
 } as const;
-export type Flags = {
-  [K in keyof typeof FLAG_DEFAULTS]: (typeof FLAG_DEFAULTS)[K] extends boolean
-    ? boolean
-    : (typeof FLAG_DEFAULTS)[K] extends number
-      ? number
-      : string;
+const defaults: KitFlags = {
+  ads_banner_enabled: FLAG_DEFAULTS.ads_banner_enabled,
+  ads_interstitial_enabled: FLAG_DEFAULTS.ads_interstitial_enabled,
+  ads_rewarded_enabled: FLAG_DEFAULTS.ads_rewarded_enabled,
+  interstitial_after_tasks: FLAG_DEFAULTS.ads_interstitial_after_tasks,
+  interstitial_min_interval_s: FLAG_DEFAULTS.ads_interstitial_min_interval_s,
+  interstitial_min_session: FLAG_DEFAULTS.ads_interstitial_min_session,
+  interstitial_daily_cap: FLAG_DEFAULTS.ads_interstitial_daily_cap,
+  paywall_variant: FLAG_DEFAULTS.paywall_variant,
+  paywall_default_plan: FLAG_DEFAULTS.paywall_default_plan,
+  paywall_auto_after_tasks: FLAG_DEFAULTS.paywall_auto_after_tasks,
+  paywall_auto_second_after_tasks: 0,
+  rating_prompt_after_tasks: FLAG_DEFAULTS.rating_prompt_after_tasks,
 };
-type FlagKey = keyof Flags;
+type FlagKey = keyof typeof FLAG_DEFAULTS;
+type RawFlags = Partial<Record<FlagKey, unknown>>;
+export type Flags = ReturnType<typeof getRemoteFlags>;
 function isFlagKey(key: string): key is FlagKey {
   return key in FLAG_DEFAULTS;
 }
-function numericLimits(key: FlagKey): [number, number] {
-  if (key === 'sale_percent') return [0, 99];
-  if (key === 'ads_interstitial_min_interval_s') return [60, 86400];
-  if (key === 'ads_interstitial_daily_cap') return [0, 8];
-  if (key === 'ads_interstitial_after_tasks' || key === 'ads_interstitial_min_session')
-    return [1, 10000];
-  return [0, 10000];
-}
-function sanitizeFlag(key: FlagKey, value: unknown): string | number | boolean {
-  const fallback = FLAG_DEFAULTS[key];
-  if (typeof fallback === 'boolean') {
-    if (value === true || value === 'true') return true;
-    if (value === false || value === 'false') return false;
-    return fallback;
+
+function rawStrings(values: RawFlags) {
+  const raw: Record<string, string> = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (typeof value === 'string' && value.trim()) raw[key] = value;
+    if (typeof value === 'number' || typeof value === 'boolean') raw[key] = String(value);
   }
-  if (typeof fallback === 'number') {
-    const n = numericValue(value);
-    const [min, max] = numericLimits(key);
-    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : fallback;
-  }
-  return sanitizeString(key, value);
-}
-function sanitizeString(key: FlagKey, value: unknown): string {
-  const fallback = String(FLAG_DEFAULTS[key]);
-  if (typeof value !== 'string') return fallback;
-  if (key === 'sale_label') return value.trim().slice(0, 80);
-  if (key === 'sale_ends') return value;
-  const allowed = key === 'paywall_variant' ? ['a', 'b'] : ['yearly', 'monthly', 'removeads'];
-  if (key === 'sale_product') return ['yearly', 'removeads'].includes(value) ? value : fallback;
-  return allowed.includes(value) ? value : fallback;
+  return raw;
 }
 
-export function sanitizeFlags(values: Partial<Record<FlagKey, unknown>>): Flags {
-  const result: Flags = { ...FLAG_DEFAULTS };
-  for (const key of Object.keys(FLAG_DEFAULTS).filter(isFlagKey)) {
-    Object.assign(result, { [key]: sanitizeFlag(key, values[key]) });
-  }
-  return result;
-}
-let remote: Partial<Record<FlagKey, unknown>> = {};
-let overrides: Partial<Record<FlagKey, unknown>> = {};
+let remote: RawFlags = {};
+let overrides: RawFlags = {};
 // Launch overrides: iOS UserDefaults, Android intent extras (force-stop before relaunch).
 const androidLaunch = Platform.OS === 'android' ? (NativeModules?.EvadeLaunchFlags ?? {}) : {};
-export function setFlagOverrides(values: Partial<Record<FlagKey, unknown>>): void {
+export function setFlagOverrides(values: RawFlags): void {
   overrides = values;
 }
 export function isUITest(): boolean {
   const value = Platform.OS === 'ios' ? Settings.get('uitest') : androidLaunch.uitest;
   return value === true || value === 'true' || value === 'YES';
 }
-export function getRemoteFlags(): Flags {
-  const launch: Partial<Record<FlagKey, unknown>> = {};
+export function getRemoteFlags() {
+  const launch: RawFlags = {};
   if (Platform.OS === 'ios' || Platform.OS === 'android')
     for (const key of Object.keys(FLAG_DEFAULTS).filter(isFlagKey)) {
       const value = Platform.OS === 'ios' ? Settings.get(`rc.${key}`) : androidLaunch[`rc.${key}`];
       if (value !== undefined && value !== null) launch[key] = value;
     }
-  return sanitizeFlags({ ...remote, ...overrides, ...launch });
+  const raw = rawStrings({ ...remote, ...overrides, ...launch });
+  const percent = Number(raw.sale_percent);
+  return {
+    ...resolveFlags(raw, defaults),
+    ff_accounts: raw.ff_accounts !== 'false',
+    sale_label: raw.sale_label?.trim().slice(0, 80) ?? '',
+    sale_percent: Number.isFinite(percent) ? Math.max(0, Math.min(99, Math.floor(percent))) : 0,
+    sale_ends: raw.sale_ends ?? '',
+    sale_product: raw.sale_product === 'removeads' ? 'removeads' : 'yearly',
+  };
 }
 export async function initializeFlags(): Promise<() => void> {
   if (isWeb || isExpoGo || isUITest()) return () => {};
@@ -118,21 +109,15 @@ export async function initializeFlags(): Promise<() => void> {
     read();
     const unsubscribe = onConfigUpdate(config, {
       next: () => {
-        void activate(config).then(read).catch(console.warn);
+        void activate(config).then(read).catch(warn);
       },
-      error: console.warn,
+      error: warn,
       complete: () => {},
     });
-    void fetchAndActivate(config).then(read).catch(console.warn);
+    void fetchAndActivate(config).then(read).catch(warn);
     return unsubscribe;
   } catch (error) {
-    console.warn('Remote Config unavailable; using defaults', error);
+    warn('Remote Config unavailable; using defaults', error);
     return () => {};
   }
-}
-
-function numericValue(value: unknown): number {
-  if (typeof value === 'number') return value;
-  if (typeof value === 'string' && value.trim()) return Number(value);
-  return NaN;
 }

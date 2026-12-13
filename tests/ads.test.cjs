@@ -1,3 +1,5 @@
+const { setImmediate: tick } = require('node:timers/promises');
+const { adapter } = require('./fixtures/adapter.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
@@ -5,7 +7,10 @@ const vm = require('node:vm');
 const ts = require('typescript');
 
 function sdkImports(imports, sdk) {
-  return (name) => (name.startsWith('react-native-google-mobile-ads/') ? sdk : imports[name]);
+  imports['../utils/diagnostics'] = { warn() {} };
+  const peer = (name) => (name.startsWith('react-native-google-mobile-ads/') ? sdk : imports[name]);
+  imports['@lior-apps/app-kit/react-native'] = adapter('react-native', peer);
+  return peer;
 }
 function runManager(exports, imports, sdk) {
   vm.runInNewContext(
@@ -13,6 +18,7 @@ function runManager(exports, imports, sdk) {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
     {
+      __DEV__: true,
       exports,
       require: sdkImports(imports, sdk),
       console,
@@ -83,7 +89,6 @@ function setup({
     '../state/featureFlagStore': { getFlags: () => ({ adsEnabled: true }) },
     '../utils/environment': { isWeb: false, isExpoGo: false },
     './constants': { AD_UNIT_IDS: { interstitial: 'test', rewarded: 'test' } },
-    'react-native-google-mobile-ads': sdk,
   };
   runManager(exports, imports, sdk);
   return { manager: exports.adManager, calls, emit };
@@ -95,7 +100,9 @@ test('rewarded ad applies its one reward only after successful close', async () 
   assert.equal(calls[0], 'consent');
   assert.equal(calls[1], 'att');
   assert.equal(calls[2], 'initialize');
+  await tick();
   emit('loaded');
+  await tick();
   let rewards = 0;
   let settled = false;
   const shown = manager
@@ -135,9 +142,12 @@ test('closing without earning or failing after earning never applies a reward', 
   for (const outcome of ['closed', 'error']) {
     const { manager, emit } = setup();
     await manager.initialize();
+    await tick();
     emit('loaded');
+    await tick();
     let rewards = 0;
     const shown = manager.showRewarded(() => rewards++);
+    await tick();
     if (outcome === 'error') emit('earned');
     emit(outcome);
     assert.equal(await shown, false);
@@ -153,7 +163,9 @@ test('remove-ads ownership prevents initialization and stops loaded ads', async 
 
   const active = setup();
   await active.manager.initialize();
+  await tick();
   active.emit('loaded');
+  await tick();
   active.manager.setAdsRemoved(true);
   const previous = [...active.calls];
   active.emit('closed');
@@ -172,6 +184,7 @@ test('ownership or disposal during consent prevents later SDK initialization', a
     });
     const { manager, calls } = setup({ consentWait });
     const initialized = manager.initialize();
+    await tick();
     if (stop === 'purchase') manager.setAdsRemoved(true);
     else manager.destroy();
     finishConsent();
@@ -183,7 +196,9 @@ test('ownership or disposal during consent prevents later SDK initialization', a
 test('interstitial counts only actual presentation once, blocks concurrent ads and waits for close', async () => {
   const { manager, emit } = setup();
   await manager.initialize();
+  await tick();
   emit('loaded');
+  await tick();
   let impressions = 0;
   let settled = false;
   const shown = manager
@@ -195,6 +210,7 @@ test('interstitial counts only actual presentation once, blocks concurrent ads a
   assert.equal(impressions, 0);
   assert.equal(await manager.showInterstitial('game_over'), false);
   assert.equal(await manager.showRewarded(() => assert.fail()), false);
+  await tick();
   emit('opened');
   emit('opened');
   assert.equal(impressions, 1);
@@ -206,7 +222,9 @@ test('interstitial counts only actual presentation once, blocks concurrent ads a
 test('interstitial rejects placements outside finished-run breaks', async () => {
   const { manager, emit } = setup();
   await manager.initialize();
+  await tick();
   emit('loaded');
+  await tick();
   assert.equal(await manager.showInterstitial('continue'), false);
 });
 
@@ -214,7 +232,9 @@ test('real-time flag kill switches prevent presenting already preloaded ads', as
   const flags = { ads_interstitial_enabled: true, ads_rewarded_enabled: true };
   const { manager, emit } = setup({ flags });
   await manager.initialize();
+  await tick();
   emit('loaded');
+  await tick();
   flags.ads_interstitial_enabled = false;
   flags.ads_rewarded_enabled = false;
   assert.equal(await manager.showInterstitial(), false);

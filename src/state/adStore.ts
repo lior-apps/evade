@@ -1,11 +1,18 @@
+import { mayShowInterstitial } from '@lior-apps/app-kit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { canShowRunAd, EMPTY_RUN_POLICY, type RunPolicy } from '../ads/runPolicy';
 import { getRemoteFlags } from '../config/flags';
 
 interface AdState {
-  policy: RunPolicy;
+  policy: {
+    sessions: number;
+    runs: number;
+    day: string;
+    shown: number;
+    lastShown: number;
+    ratingRequested: boolean;
+  };
   beginSession: () => void;
   hasUsedContinue: boolean;
   watchedRewardedThisRun: boolean;
@@ -24,7 +31,7 @@ interface AdState {
 export const useAdStore = create<AdState>()(
   persist(
     (set, get) => ({
-      policy: { ...EMPTY_RUN_POLICY },
+      policy: { sessions: 0, runs: 0, day: '', shown: 0, lastShown: 0, ratingRequested: false },
       beginSession: () =>
         set((s) => ({ policy: { ...s.policy, sessions: (s.policy.sessions ?? 0) + 1 } })),
       hasUsedContinue: false,
@@ -51,12 +58,22 @@ export const useAdStore = create<AdState>()(
       markRewardedWatched: () => set({ watchedRewardedThisRun: true }),
       setAdsRemoved: (removed) => set({ adsRemoved: removed }),
       shouldShowInterstitial: (): boolean => {
-        const s = get();
-        return (
-          useAdStore.persist.hasHydrated() &&
-          !s.adsRemoved &&
-          !s.watchedRewardedThisRun &&
-          canShowRunAd(s.policy, getRemoteFlags(), Date.now())
+        const { policy, adsRemoved, watchedRewardedThisRun } = get();
+        if (!useAdStore.persist.hasHydrated() || watchedRewardedThisRun) return false;
+        // All persisted impressions belong to the UTC day of the most recent one.
+        const last = policy.lastShown / 1000;
+        return mayShowInterstitial(
+          {
+            flags: getRemoteFlags(),
+            session: policy.sessions ?? 1,
+            tasks_completed: policy.runs,
+            entitlement: { remove_ads: adsRemoved, pro: false },
+            interstitials_shown_s: Array<number>(policy.shown).fill(last),
+            last_full_screen_s: last || null,
+            milestone_on_current_task: false,
+          },
+          Date.now() / 1000,
+          0,
         );
       },
       canUseContinue: () => !get().hasUsedContinue,

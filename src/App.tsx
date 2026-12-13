@@ -1,3 +1,4 @@
+import { warn } from './utils/diagnostics';
 import './i18n';
 import {
   createNavigationContainerRef,
@@ -62,7 +63,7 @@ type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-void SplashScreen.preventAutoHideAsync().catch(console.warn);
+void SplashScreen.preventAutoHideAsync().catch(warn);
 
 function useSettingsHydrated() {
   const [settingsHydrated, setSettingsHydrated] = useState(() =>
@@ -152,7 +153,7 @@ function useAccounts() {
         if (disposed) cleanup();
         else stop = cleanup;
       })
-      .catch(console.warn);
+      .catch(warn);
     return () => {
       disposed = true;
       stop();
@@ -183,7 +184,7 @@ function useAppearance(fontsReady: boolean) {
     if (Platform.OS === 'web') document.documentElement.style.colorScheme = scheme;
     else Appearance.setColorScheme(mode === 'system' ? null : mode);
     if (Platform.OS === 'android') NavigationBar.setStyle(scheme);
-    void SystemUI.setBackgroundColorAsync(colors.backgroundDeep).catch(console.warn);
+    void SystemUI.setBackgroundColorAsync(colors.backgroundDeep).catch(warn);
   }, [ready, mode, scheme, colors]);
 
   return { ready, scheme, colors, base };
@@ -301,9 +302,7 @@ function useStoreStartup() {
       if (iapManager.entitlementLookupCompleted() && useSettingsStore.getState().trackingExplained)
         await adManager.initialize();
     };
-    void initialize().catch((error: unknown) =>
-      console.warn('Store/ad initialization failed:', error),
-    );
+    void initialize().catch((error: unknown) => warn('Store/ad initialization failed:', error));
     return () => {
       disposed = true;
       cancelHydration?.();

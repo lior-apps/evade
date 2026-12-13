@@ -1,15 +1,10 @@
-import React from 'react';
+import type React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { pickup } from '../const/colors';
 import { GAME } from '../game/constants';
 import type { BoosterType } from '../game/types';
+import { usePickupStyle } from './usePickupStyle';
 
 interface BoosterProps {
   x: number;
@@ -22,37 +17,7 @@ interface BoosterProps {
 const BOOSTER_COLOR = pickup.booster;
 
 export const Booster: React.FC<BoosterProps> = ({ x, y, type, ttlPercent, isNew = false }) => {
-  const fadeIn = useSharedValue(isNew ? 0 : 1);
-  const pulse = useSharedValue(1);
-
-  React.useEffect(() => {
-    if (isNew) {
-      fadeIn.value = withTiming(1, { duration: 200 });
-    }
-    // Pulsing animation
-    pulse.value = withRepeat(
-      withSequence(withTiming(1.1, { duration: 400 }), withTiming(1, { duration: 400 })),
-      -1,
-      true,
-    );
-  }, [
-    fadeIn,
-    isNew, // Pulsing animation
-    pulse,
-  ]);
-
-  // Fade out in last ~200ms (4% of 5000ms duration)
-  const fadeOut = ttlPercent < 0.04 ? ttlPercent / 0.04 : 1;
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: x - GAME.BOOSTER_RADIUS },
-      { translateY: y - GAME.BOOSTER_RADIUS },
-      { scale: pulse.value },
-    ],
-    opacity: fadeIn.value * fadeOut,
-  }));
-
+  const animatedStyle = usePickupStyle(x, y, GAME.BOOSTER_RADIUS, ttlPercent, isNew);
   const renderIcon = () => {
     switch (type) {
       case 'plus':

@@ -1,15 +1,10 @@
-import React from 'react';
+import type React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { pickup } from '../const/colors';
 import { GAME } from '../game/constants';
 import type { DebuffType } from '../game/types';
+import { usePickupStyle } from './usePickupStyle';
 
 interface DebuffProps {
   x: number;
@@ -22,31 +17,7 @@ interface DebuffProps {
 const DEBUFF_COLOR = pickup.debuff;
 
 export const Debuff: React.FC<DebuffProps> = ({ x, y, type, ttlPercent, isNew = false }) => {
-  const fadeIn = useSharedValue(isNew ? 0 : 1);
-  const pulse = useSharedValue(1);
-
-  React.useEffect(() => {
-    if (isNew) {
-      fadeIn.value = withTiming(1, { duration: 200 });
-    }
-    pulse.value = withRepeat(
-      withSequence(withTiming(1.1, { duration: 400 }), withTiming(1, { duration: 400 })),
-      -1,
-      true,
-    );
-  }, [fadeIn, isNew, pulse]);
-
-  const fadeOut = ttlPercent < 0.04 ? ttlPercent / 0.04 : 1;
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: x - GAME.DEBUFF_RADIUS },
-      { translateY: y - GAME.DEBUFF_RADIUS },
-      { scale: pulse.value },
-    ],
-    opacity: fadeIn.value * fadeOut,
-  }));
-
+  const animatedStyle = usePickupStyle(x, y, GAME.DEBUFF_RADIUS, ttlPercent, isNew);
   const renderIcon = () => {
     switch (type) {
       case 'enlarge':

@@ -1,5 +1,6 @@
 import { Audio } from 'expo-av';
 import { isUITest } from '../config/flags';
+import { warn } from '../utils/diagnostics';
 import { DEFAULT_SOUNDTRACK, getSoundtrack, type SoundtrackId } from './soundtracks';
 
 class AudioManager {
@@ -50,14 +51,14 @@ class AudioManager {
 
       this.isLoaded = true;
     } catch (error) {
-      console.warn('Audio loading failed:', error);
+      warn('Audio loading failed:', error);
       this.loadingPromise = null; // Allow retry on failure
     }
   }
 
   private queueMusic(action: () => Promise<void>): Promise<void> {
     this.musicTask = this.musicTask.then(action).catch((error: unknown) => {
-      console.warn('Music update failed:', error);
+      warn('Music update failed:', error);
     });
     return this.musicTask;
   }
@@ -120,7 +121,7 @@ class AudioManager {
       await this.gameOverSound.setPositionAsync(0);
       await this.gameOverSound.playAsync();
     } catch (error) {
-      console.warn('Game over sound failed:', error);
+      warn('Game over sound failed:', error);
     }
   }
 
@@ -130,7 +131,7 @@ class AudioManager {
       await this.explosionSound.setPositionAsync(0);
       await this.explosionSound.playAsync();
     } catch (error) {
-      console.warn('Explosion sound failed:', error);
+      warn('Explosion sound failed:', error);
     }
   }
 

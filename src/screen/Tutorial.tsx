@@ -356,31 +356,6 @@ function TutorialSafeArea({
   ReturnType<typeof useTutorialScreen>,
   't' | 'stepIndex' | 'step' | 'finish' | 'renderVisual' | 'isLastStep' | 'handleNext'
 >) {
-  return (
-    <TutorialSafeAreaSection
-      t={t}
-      stepIndex={stepIndex}
-      step={step}
-      finish={finish}
-      renderVisual={renderVisual}
-      isLastStep={isLastStep}
-      handleNext={handleNext}
-    />
-  );
-}
-
-function TutorialSafeAreaSection({
-  t,
-  stepIndex,
-  step,
-  finish,
-  renderVisual,
-  isLastStep,
-  handleNext,
-}: Pick<
-  ReturnType<typeof useTutorialScreen>,
-  't' | 'stepIndex' | 'step' | 'finish' | 'renderVisual' | 'isLastStep' | 'handleNext'
->) {
   const styles = useStyles();
 
   return (

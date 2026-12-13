@@ -17,58 +17,73 @@ function load(file, imports = {}, globals = {}) {
   );
   return exports;
 }
-const { merge, pruneTombstones, readRecord } = load('src/account/merge.ts');
+const { syncMerge, syncPruneTombstones } = require('@lior-apps/app-kit');
+const { readRecord, storedRecord } = load('src/account/records.ts');
 const { ledgerTotals, transaction } = load('src/account/ledger.ts');
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const live = (id, updated_at, payload = '{}') => ({ id, updated_at, deleted: false, payload });
-const tomb = (id, updated_at) => ({ ...live(id, updated_at, ''), deleted: true });
-test('ported app-kit: newer wins and goes only to the side missing it', () => {
+const live = (id, updated_at_ms, payload = '{}') => ({
+  id,
+  updated_at_ms,
+  deleted: false,
+  payload,
+});
+const tomb = (id, updated_at_ms) => ({ ...live(id, updated_at_ms, ''), deleted: true });
+test('app-kit: newer wins and goes only to the side missing it', () => {
   const old = live('shift-1', 100, '{"tips":10}'),
     next = live('shift-1', 200, '{"tips":25}');
-  assert.deepEqual(plain(merge([next], [old])), {
+  assert.deepEqual(plain(syncMerge([next], [old])), {
     merged: [next],
     to_upload: [next],
     to_apply_locally: [],
   });
-  assert.deepEqual(plain(merge([old], [next])), {
+  assert.deepEqual(plain(syncMerge([old], [next])), {
     merged: [next],
     to_upload: [],
     to_apply_locally: [next],
   });
 });
-test('ported app-kit: tombstone beats older edit and loses to newer edit', () => {
+test('app-kit: tombstone beats older edit and loses to newer edit', () => {
   const deleted = tomb('shift-1', 200),
     newer = live('shift-1', 201);
-  assert.deepEqual(plain(merge([live('shift-1', 199)], [deleted]).merged), [deleted]);
-  assert.deepEqual(plain(merge([newer], [deleted]).merged), [newer]);
+  assert.deepEqual(plain(syncMerge([live('shift-1', 199)], [deleted]).merged), [deleted]);
+  assert.deepEqual(plain(syncMerge([newer], [deleted]).merged), [newer]);
 });
-test('ported app-kit: same millisecond tombstone, then larger payload wins', () => {
+test('app-kit: same millisecond tombstone, then larger payload wins', () => {
   const small = live('a', 100, '{"n":1}'),
     large = live('a', 100, '{"z":1}');
-  assert.deepEqual(plain(merge([small], [large]).merged), [large]);
+  assert.deepEqual(plain(syncMerge([small], [large]).merged), [large]);
   for (const pair of [
     [[large], [tomb('a', 100)]],
     [[tomb('a', 100)], [large]],
   ])
-    assert.deepEqual(plain(merge(...pair).merged), [tomb('a', 100)]);
+    assert.deepEqual(plain(syncMerge(...pair).merged), [tomb('a', 100)]);
   // UTF-8 ordering differs from JavaScript UTF-16 ordering for these characters.
-  assert.equal(merge([live('a', 1, '\uE000')], [live('a', 1, '😀')]).merged[0].payload, '😀');
+  assert.equal(syncMerge([live('a', 1, '\uE000')], [live('a', 1, '😀')]).merged[0].payload, '😀');
 });
-test('ported app-kit: identical, empty, disjoint and repeated ids', () => {
+test('app-kit: identical, empty, disjoint and repeated ids', () => {
   const same = [live('a', 100), tomb('b', 50)];
-  assert.deepEqual(plain(merge(same, same)), { merged: same, to_upload: [], to_apply_locally: [] });
-  assert.deepEqual(plain(merge([], [])), { merged: [], to_upload: [], to_apply_locally: [] });
-  assert.deepEqual(plain(merge(same, []).to_upload), same);
-  assert.deepEqual(plain(merge([], same).to_apply_locally), same);
+  assert.deepEqual(plain(syncMerge(same, same)), {
+    merged: same,
+    to_upload: [],
+    to_apply_locally: [],
+  });
+  assert.deepEqual(plain(syncMerge([], [])), { merged: [], to_upload: [], to_apply_locally: [] });
+  assert.deepEqual(plain(syncMerge(same, []).to_upload), same);
+  assert.deepEqual(plain(syncMerge([], same).to_apply_locally), same);
   const device = [live('d2', 10), live('d1', 20)],
     account = [live('c1', 5), tomb('c2', 30)];
-  assert.deepEqual(plain(merge(device, account).merged.map((r) => r.id)), ['c1', 'c2', 'd1', 'd2']);
+  assert.deepEqual(plain(syncMerge(device, account).merged.map((r) => r.id)), [
+    'c1',
+    'c2',
+    'd1',
+    'd2',
+  ]);
   assert.deepEqual(
-    plain(merge([live('a', 1, 'old'), live('a', 3, 'new'), live('a', 2, 'mid')], []).merged),
+    plain(syncMerge([live('a', 1, 'old'), live('a', 3, 'new'), live('a', 2, 'mid')], []).merged),
     [live('a', 3, 'new')],
   );
 });
-test('ported app-kit: tombstone retention boundaries, zero window and fast clock', () => {
+test('app-kit: tombstone retention boundaries, zero window and fast clock', () => {
   const rows = [
     tomb('edge', 9000),
     tomb('old', 8999),
@@ -77,7 +92,7 @@ test('ported app-kit: tombstone retention boundaries, zero window and fast clock
     live('alive', 0),
     tomb('ancient', 0),
   ];
-  assert.deepEqual(plain(pruneTombstones(rows, 10000, 1000).map((r) => r.id)), [
+  assert.deepEqual(plain(syncPruneTombstones(rows, 10000, 1000).map((r) => r.id)), [
     'edge',
     'fresh',
     'fast',
@@ -85,14 +100,14 @@ test('ported app-kit: tombstone retention boundaries, zero window and fast clock
   ]);
   assert.deepEqual(
     plain(
-      pruneTombstones([tomb('now', 500), tomb('before', 499), live('alive', 1)], 500, 0).map(
+      syncPruneTombstones([tomb('now', 500), tomb('before', 499), live('alive', 1)], 500, 0).map(
         (r) => r.id,
       ),
     ),
     ['now', 'alive'],
   );
 });
-test('ported app-kit properties: commutative, idempotent, lossless and associative across 500 seeded sets', () => {
+test('app-kit properties: commutative, idempotent, lossless and associative across 500 seeded sets', () => {
   let seed = 19;
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -101,30 +116,36 @@ test('ported app-kit properties: commutative, idempotent, lossless and associati
   const rows = () =>
     Array.from({ length: random() % 12 }, () => ({
       id: String(random() % 5),
-      updated_at: random() % 4,
+      updated_at_ms: random() % 4,
       deleted: random() % 2 === 0,
       payload: String(random() % 3),
     }));
-  const apply = (before, changes) => merge(before, changes).merged;
+  const apply = (before, changes) => syncMerge(before, changes).merged;
   for (let i = 0; i < 500; i++) {
     const a = rows(),
       b = rows(),
       c = rows(),
-      result = merge(a, b);
-    assert.deepEqual(plain(result.merged), plain(merge(b, a).merged));
-    assert.deepEqual(plain(merge(result.merged, result.merged).to_upload), []);
+      result = syncMerge(a, b);
+    assert.deepEqual(plain(result.merged), plain(syncMerge(b, a).merged));
+    assert.deepEqual(plain(syncMerge(result.merged, result.merged).to_upload), []);
     assert.deepEqual(plain(apply(a, result.to_apply_locally)), plain(result.merged));
     assert.deepEqual(plain(apply(b, result.to_upload)), plain(result.merged));
     assert.deepEqual(
-      plain(merge(result.merged, c).merged),
-      plain(merge(a, merge(b, c).merged).merged),
+      plain(syncMerge(result.merged, c).merged),
+      plain(syncMerge(a, syncMerge(b, c).merged).merged),
     );
     assert.equal(new Set([...a, ...b].map((r) => r.id)).size, result.merged.length);
-    for (const r of [...a, ...b]) assert.equal(merge([r], result.merged).to_upload.length, 0);
+    for (const r of [...a, ...b]) assert.equal(syncMerge([r], result.merged).to_upload.length, 0);
   }
 });
 test('sync boundary rejects invalid records and invalid money', () => {
-  for (const value of [null, {}, live('', 1), live('x', -1), { ...live('x', 1), payload: 0 }])
+  for (const value of [
+    null,
+    {},
+    storedRecord(live('', 1)),
+    storedRecord(live('x', -1)),
+    { ...storedRecord(live('x', 1)), payload: 0 },
+  ])
     assert.throws(() => readRecord(value));
   assert.throws(() => ledgerTotals([live('tx:x', 0, '{"amount":1.5}')]));
   assert.throws(() =>
@@ -146,10 +167,10 @@ test('shards are unique transactions minus spends across devices and retries', (
     transaction('tx:earn-b', 15, 'score'),
     transaction('tx:spend-b', -30, 'spend'),
   ];
-  const result = merge(a, b);
+  const result = syncMerge(a, b);
   assert.equal(ledgerTotals(result.merged).balance, 70);
   assert.deepEqual(plain(ledgerTotals(result.merged).processedGrants), ['receipt-1']);
-  assert.equal(ledgerTotals(merge(result.merged, b).merged).balance, 70);
+  assert.equal(ledgerTotals(syncMerge(result.merged, b).merged).balance, 70);
 });
 
 test('keyboard and controller directions preserve diagonal speed and opposing keys cancel', () => {

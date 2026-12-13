@@ -47,7 +47,8 @@ function setup(remote = []) {
     {
       '@react-native-firebase/firestore': sdk,
       '../state/commerceStore': store,
-      './merge': load('src/account/merge.ts', {}),
+      '@lior-apps/app-kit': require('@lior-apps/app-kit'),
+      './records': load('src/account/records.ts', {}),
       './progress': {
         applyProgress: (records) => store.useCommerceStore.getState().mergeRecords(records),
       },

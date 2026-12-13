@@ -9,6 +9,7 @@ import { getTTLColor } from '../entity/Enemy';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
 import { HelpButton } from '../ui/HelpButton';
+import { menuLayout } from './menuLayout';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -109,22 +110,12 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
 };
 
 const layout = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-  },
+  ...menuLayout,
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-  },
-  backButton: {
-    minWidth: 44,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
   },
   scrollContent: {
     padding: 24,

@@ -38,7 +38,12 @@ function setup({ platform = 'ios', env = {}, authenticated = true } = {}) {
     ts.transpileModule(readFileSync('src/services/gameServices.ts', 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
-    { exports, require: (name) => imports[name], process: { env }, console },
+    {
+      exports,
+      require: (name) => (name === '../utils/diagnostics' ? { warn() {} } : imports[name]),
+      process: { env },
+      console,
+    },
   );
   return { service: exports, calls };
 }

@@ -34,6 +34,7 @@ function setup(initial = new Map()) {
       }).outputText,
       {
         exports,
+        __DEV__: false,
         console,
         Promise,
         require(name) {

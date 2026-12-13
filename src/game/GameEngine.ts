@@ -7,8 +7,7 @@ import {
   createBooster,
   createDebuff,
   createEnemy,
-  getBoosterSpawnPosition,
-  getDebuffSpawnPosition,
+  getPickupSpawnPosition,
   getSpawnPosition,
   isBoosterExpired,
   isDebuffExpired,
@@ -196,18 +195,20 @@ export class GameEngine {
     this.state.activeEffects.shield.endTime = now + shieldDuration;
 
     // Clear nearby enemies for safety
-    this.state.enemies = this.state.enemies.filter(
-      (enemy) =>
-        Math.hypot(
-          enemy.position.x - this.state.playerPosition.x,
-          enemy.position.y - this.state.playerPosition.y,
-        ) >
-        GAME.PLAYER_RADIUS + GAME.ENEMY_RADIUS + 100,
-    );
+    this.clearNearbyEnemies(100);
 
     this.lastTimestamp = now;
     this.emit('stateChange');
     this.loop(now);
+  }
+
+  private clearNearbyEnemies(margin: number) {
+    const { playerPosition, enemies } = this.state;
+    const radius = GAME.PLAYER_RADIUS + GAME.ENEMY_RADIUS + margin;
+    this.state.enemies = enemies.filter(
+      ({ position }) =>
+        Math.hypot(position.x - playerPosition.x, position.y - playerPosition.y) > radius,
+    );
   }
 
   private loop = (timestamp: number): void => {
@@ -247,14 +248,7 @@ export class GameEngine {
     if (collidedEnemy && !getFlags().godMode) {
       if (this.state.activeEffects.shield.active) {
         // Shield absorbs hit - clear all nearby enemies
-        this.state.enemies = this.state.enemies.filter(
-          (enemy) =>
-            Math.hypot(
-              enemy.position.x - this.state.playerPosition.x,
-              enemy.position.y - this.state.playerPosition.y,
-            ) >
-            GAME.PLAYER_RADIUS + GAME.ENEMY_RADIUS + 50,
-        );
+        this.clearNearbyEnemies(50);
         // Deactivate shield after use
         this.state.activeEffects.shield.active = false;
         this.state.activeEffects.shield.endTime = 0;
@@ -352,7 +346,7 @@ export class GameEngine {
     if (
       shouldSpawnBooster(this.state.lastBoosterSpawnTime, timestamp, this.state.boosters.length)
     ) {
-      const position = getBoosterSpawnPosition(
+      const position = getPickupSpawnPosition(
         this.state.screenWidth,
         this.state.screenHeight,
         this.state.playerPosition,
@@ -374,7 +368,7 @@ export class GameEngine {
       )
     ) {
       const boosterPositions = this.state.boosters.map((b) => b.position);
-      const position = getDebuffSpawnPosition(
+      const position = getPickupSpawnPosition(
         this.state.screenWidth,
         this.state.screenHeight,
         this.state.playerPosition,

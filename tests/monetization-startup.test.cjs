@@ -25,6 +25,7 @@ function setup({ hydrated = false, lookupCompleted = true, trackingExplained = t
     },
   });
   state.imports = createStartupImports(state);
+  state.imports['./utils/diagnostics'] = { warn() {} };
   state.exports = {};
   vm.runInNewContext(
     ts.transpileModule(readFileSync('src/App.tsx', 'utf8'), {

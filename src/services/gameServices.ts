@@ -1,6 +1,7 @@
 import { gameServices } from '@tubinex/expo-game-services';
 import { Platform } from 'react-native';
 import { trackGameCenterSignIn, trackLeaderboardOpened } from '../analytics';
+import { warn } from '../utils/diagnostics';
 import { isNative } from '../utils/environment';
 
 const leaderboardId =
@@ -55,6 +56,6 @@ export async function submitGameScore(score: number): Promise<void> {
       await gameServices.leaderboards.submitScore(leaderboardId, score);
     }
   } catch (error) {
-    console.warn('Leaderboard submission failed:', error);
+    warn('Leaderboard submission failed:', error);
   }
 }

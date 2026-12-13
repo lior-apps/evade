@@ -1,3 +1,4 @@
+import { milestoneDue } from '@lior-apps/app-kit';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Haptics from 'expo-haptics';
 import * as StoreReview from 'expo-store-review';
@@ -54,6 +55,7 @@ import { calculateShardsFromScore, useShardStore } from '../state/shardStore';
 import { ChromeText } from '../ui';
 import { usePaywall } from '../ui/Paywall';
 import { useTrackingExplanation } from '../ui/TrackingExplanation';
+import { warn } from '../utils/diagnostics';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -372,13 +374,9 @@ async function showPostRunPrompt() {
       await StoreReview.requestReview();
       trackRatingPrompt();
     } catch (error) {
-      console.warn('Rating request unavailable', error);
+      warn('Rating request unavailable', error);
     }
-  } else if (
-    flags.paywall_auto_after_tasks > 0 &&
-    state.policy.runs === flags.paywall_auto_after_tasks &&
-    !state.adsRemoved
-  ) {
+  } else if (milestoneDue(state.policy.runs, flags.paywall_auto_after_tasks, 0, state.adsRemoved)) {
     usePaywall.getState().open('run_complete');
   }
 }
@@ -549,27 +547,23 @@ function useTouchControls(runState: RunState, gamePresentationState: GamePresent
     },
     [gamePresentationState.gameEngine.current?.setPlayerPosition],
   );
+  const move = (e: { x: number; y: number; numberOfPointers: number }) => {
+    'worklet';
+    if (e.numberOfPointers > 1) {
+      runOnJS(handleFingerLift)();
+      return false;
+    }
+    playerX.value = e.x;
+    playerY.value = e.y;
+    runOnJS(updatePlayerPosition)(e.x, e.y);
+    return true;
+  };
   const gesture = Gesture.Pan()
     .enabled(!runState.isGameOver && !runState.showContinueModal)
     .onBegin((e) => {
-      if (e.numberOfPointers > 1) {
-        runOnJS(handleFingerLift)();
-        return;
-      }
-      playerX.value = e.x;
-      playerY.value = e.y;
-      runOnJS(updatePlayerPosition)(e.x, e.y);
-      runOnJS(handleStart)();
+      if (move(e)) runOnJS(handleStart)();
     })
-    .onUpdate((e) => {
-      if (e.numberOfPointers > 1) {
-        runOnJS(handleFingerLift)();
-        return;
-      }
-      playerX.value = e.x;
-      playerY.value = e.y;
-      runOnJS(updatePlayerPosition)(e.x, e.y);
-    })
+    .onUpdate(move)
     .onEnd(() => {
       runOnJS(handleFingerLift)();
     });

@@ -226,35 +226,11 @@ function getRandomBoosterType(): BoosterType {
   return types[Math.floor(Math.random() * types.length)] ?? 'plus';
 }
 
-export function getBoosterSpawnPosition(
+export function getPickupSpawnPosition(
   screenWidth: number,
   screenHeight: number,
   playerPosition: Position,
-): Position {
-  // Spawn boosters in a random position, but not too close to edges or player
-  const margin = 80;
-  const minDistFromPlayer = 150;
-
-  let x: number, y: number;
-  let attempts = 0;
-
-  do {
-    x = margin + Math.random() * (screenWidth - margin * 2);
-    y = margin + Math.random() * (screenHeight - margin * 2);
-    attempts++;
-  } while (
-    attempts < 20 &&
-    Math.hypot(x - playerPosition.x, y - playerPosition.y) < minDistFromPlayer
-  );
-
-  return { x, y };
-}
-
-export function getDebuffSpawnPosition(
-  screenWidth: number,
-  screenHeight: number,
-  playerPosition: Position,
-  boosterPositions: Position[],
+  boosterPositions: Position[] = [],
 ): Position {
   const margin = 80;
   const minDistFromPlayer = 150;
