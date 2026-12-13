@@ -2,11 +2,13 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { themed } from '../const/colors';
 import { gameServicesAvailable, showLeaderboard } from '../services/gameServices';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
+import { reveal } from '../ui/motion';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -236,7 +238,11 @@ function HighScoresContent({
   const styles = useStyles();
 
   return (
-    <View style={styles.content}>
+    <Animated.View
+      key={scores.length ? 'scores' : 'empty'}
+      entering={reveal}
+      style={styles.content}
+    >
       {scores.length === 0 ? (
         <View style={styles.emptyState}>
           <Text style={styles.emptyText}>{t('highScores.noScoresYet')}</Text>
@@ -258,6 +264,6 @@ function HighScoresContent({
           <HighScoresScoreList scores={scores} />
         </>
       )}
-    </View>
+    </Animated.View>
   );
 }

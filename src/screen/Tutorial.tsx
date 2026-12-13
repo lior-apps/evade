@@ -3,7 +3,7 @@ import type React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
+import Animated, {
   cancelAnimation,
   Easing,
   useReducedMotion,
@@ -28,6 +28,7 @@ import { useCosmeticStore } from '../state/cosmeticStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
 import { HelpButton } from '../ui/HelpButton';
+import { reveal } from '../ui/motion';
 import { getNextTutorialStep } from './onboardingDebug';
 
 type RootStackParamList = {
@@ -185,7 +186,7 @@ const useStyles = themed((colors) => ({
     letterSpacing: 1,
   },
   progressSegment: { flex: 1, height: 4, backgroundColor: colors.gridLines, borderRadius: 0 },
-  progressSegmentActive: { backgroundColor: colors.accent },
+  progressSegmentActive: { flex: 1, backgroundColor: colors.accent },
   stage: {
     width: STAGE_WIDTH,
     height: STAGE_HEIGHT,
@@ -386,9 +387,13 @@ function TutorialSafeAreaSection({
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.content}>
         <View style={styles.topBar}>
-          <Text style={styles.stepCounter}>
+          <Animated.Text
+            key={stepIndex}
+            entering={stepIndex ? reveal : undefined}
+            style={styles.stepCounter}
+          >
             {t('tutorial.stepCounter', { current: stepIndex + 1, total: STEPS.length })}
-          </Text>
+          </Animated.Text>
           <GlassButton
             testID="tutorial.skip"
             title={t('tutorial.skip')}
@@ -403,10 +408,14 @@ function TutorialSafeAreaSection({
 
         <View style={styles.progressRow} accessible={false}>
           {STEPS.map((id, index) => (
-            <View
-              key={id}
-              style={[styles.progressSegment, index <= stepIndex && styles.progressSegmentActive]}
-            />
+            <View key={id} style={styles.progressSegment}>
+              {index <= stepIndex && (
+                <Animated.View
+                  entering={index ? reveal : undefined}
+                  style={styles.progressSegmentActive}
+                />
+              )}
+            </View>
           ))}
         </View>
 

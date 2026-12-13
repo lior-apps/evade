@@ -14,13 +14,8 @@
     },
     {
       "file": "02-menu.png",
-      "title": "Start offline now",
-      "sub": "No account to begin a run"
-    },
-    {
-      "file": "03-shop.png",
-      "title": "Spend your diamonds",
-      "sub": "Earn 1 diamond per 100 points"
+      "title": "Start a run offline",
+      "sub": "No account to begin"
     },
     {
       "file": "04-scores.png",
@@ -36,6 +31,11 @@
       "file": "06-instructions.png",
       "title": "Triangles move faster",
       "sub": "Learn each shape before you play"
+    },
+    {
+      "file": "03-shop.png",
+      "title": "Spend diamonds you earn",
+      "sub": "One diamond per 100 points"
     }
   ]
 }

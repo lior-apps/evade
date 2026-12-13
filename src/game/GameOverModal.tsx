@@ -1,11 +1,13 @@
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { themed } from '../const/colors';
 import type { EnemyTheme } from '../cosmetics/constants';
 import { Enemy } from '../entity/Enemy';
 import { ChromeText, GlassButton } from '../ui';
+import { reveal } from '../ui/motion';
 import { ShareIcon } from '../ui/ShareIcon';
 import { GAME } from './constants';
 import type { GameOverData } from './GameEngine';
@@ -66,7 +68,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               </View>
             )}
           </View>
-          <View style={styles.score}>
+          <Animated.View entering={reveal} style={styles.score}>
             <ChromeText testID="results.score" size={120}>
               {String(score)}
             </ChromeText>
@@ -75,7 +77,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             </Text>
             {isNewBest && <Text style={styles.newBest}>New best</Text>}
             {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} diamonds</Text>}
-          </View>
+          </Animated.View>
           <View style={{ gap: 16 }}>
             <GlassButton
               testID="results.share"
