@@ -118,8 +118,11 @@ def main():
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(bundle, destination / 'evade-release.aab')
         shutil.copy2(apk, destination / 'evade-release.apk')
+        machine = project / 'app-machine'
+        if not (machine / 'changelog.py').is_file():
+            machine = Path(os.environ.get('APP_MACHINE') or project.parent / 'app-machine')
         notes = subprocess.check_output(
-            ['python3', project.parent / 'app-machine/changelog.py', 'play', project, app['version']], text=True
+            ['python3', machine / 'changelog.py', 'play', project, app['version']], text=True
         )
         (destination / 'release-notes.txt').write_text(notes)
         proof = {'apk': str(destination / 'evade-release.apk'),
