@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.liorpolak.evade",
       "googleServicesFile": "./src/firebase/GoogleService-Info.plist",
-      "buildNumber": "14",
+      "buildNumber": "15",
       "infoPlist": {
         "NSUserTrackingUsageDescription": "Allow tracking to help measure ad performance. You can play without tracking.",
         "FirebaseAutomaticScreenReportingEnabled": false,
@@ -100,13 +100,13 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "googleServicesFile": "./src/firebase/google-services.json",
-      "versionCode": 14
+      "versionCode": 15
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      ["expo-asset", { "assets": ["./assets/changelog.json"] }],
+      "./plugins/withChangelog",
       [
         "react-native-google-mobile-ads",
         {

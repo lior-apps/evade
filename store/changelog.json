@@ -6,22 +6,32 @@
       "date": null,
       "platforms": {
         "ios": {
-          "build": 14,
+          "build": 15,
           "status": "unreleased"
         },
         "android": {
-          "versionCode": 14,
+          "versionCode": 15,
           "status": "unreleased"
         }
       },
       "highlights": {
         "en-US": [
-          "Sign in from the welcome screen.",
+          "Sign in with Google or skip this step.",
+          {
+            "text": "Sign in with Apple on the welcome screen.",
+            "platforms": [
+              "ios"
+            ]
+          },
           "Sync your progress across devices.",
           "Erase all app data from Settings.",
-          "Open the app’s page in iPhone Settings.",
+          {
+            "text": "Open the app’s page in iPhone Settings.",
+            "platforms": [
+              "ios"
+            ]
+          },
           "Hear clearer button names with a screen reader.",
-          "See short animations when you change a setting.",
           "Find account options together in Settings."
         ]
       },
@@ -34,11 +44,11 @@
       "date": null,
       "platforms": {
         "ios": {
-          "build": 13,
+          "build": 14,
           "status": "in_review"
         },
         "android": {
-          "versionCode": 13,
+          "versionCode": 14,
           "status": "unreleased"
         }
       },
@@ -46,7 +56,8 @@
         "en-US": [
           "Drag to dodge six shapes at three speeds.",
           "Spend shards on new looks for your player.",
-          "Choose System, Light or Dark in Settings."
+          "Choose System, Light or Dark in Settings.",
+          "Subtle animations show changes to your score and rank."
         ]
       },
       "fixes": {
