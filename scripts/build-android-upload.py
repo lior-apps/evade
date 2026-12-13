@@ -88,7 +88,9 @@ def main():
         assert b'androiddebug' not in subject and b'android debug' not in subject, 'Debug certificate rejected'
         key_size = re.search(rb'(\d+)-bit rsa key', subject)
         assert key_size and int(key_size[1]) >= 2048, 'Upload signing key must be RSA 2048 bits or stronger'
-        subprocess.run(['./gradlew', ':app:bundleRelease', ':app:assembleRelease', '--console=plain', '--stacktrace'],
+        # Every ABI for the store, stated here: ~/.gradle/gradle.properties makes other builds arm64 only (2026-12-13).
+        subprocess.run(['./gradlew', ':app:bundleRelease', ':app:assembleRelease', '--console=plain', '--stacktrace',
+                        '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64'],
                        cwd=project / 'android', env=env, check=True)
         bundle = project / 'android/app/build/outputs/bundle/release/app-release.aab'
         with zipfile.ZipFile(bundle) as archive:
