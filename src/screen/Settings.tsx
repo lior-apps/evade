@@ -478,8 +478,8 @@ const useStyles = themed((colors) => ({
   title: {
     flex: 1,
     color: colors.textPrimary,
+    fontFamily: 'HazardDisplay',
     fontSize: 19,
-    fontWeight: '600',
     textAlign: 'center',
   },
   balance: { width: 48 },

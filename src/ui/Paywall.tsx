@@ -258,7 +258,7 @@ const useStyles = themed((colors) => ({
   card: { backgroundColor: colors.backgroundPanel, borderRadius: 12, padding: 12, gap: 16 },
   scroll: { flexGrow: 0 },
   content: { gap: 16 },
-  title: { flexShrink: 1, color: colors.accent, fontSize: 20, fontWeight: '600' },
+  title: { flexShrink: 1, color: colors.accent, fontFamily: 'HazardDisplay', fontSize: 20 },
   badge: { color: colors.accent, fontSize: 14, lineHeight: 20 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   check: { width: 24 },

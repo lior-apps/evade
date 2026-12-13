@@ -104,6 +104,6 @@ const useStyles = themed((colors) => ({
     gap: 20,
   },
   body: { flexShrink: 1 },
-  title: { color: colors.textPrimary, fontSize: 22, fontWeight: '600' },
+  title: { color: colors.textPrimary, fontFamily: 'HazardDisplay', fontSize: 22 },
   text: { color: colors.textPrimary, fontSize: 16, lineHeight: 24 },
 }));
