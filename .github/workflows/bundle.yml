@@ -12,9 +12,9 @@ jobs:
           app-id: ${{ vars.APP_KIT_APP_ID }}
           private-key: ${{ secrets.APP_KIT_APP_KEY }}
           owner: lior-apps
-          repositories: app-kit
+          repositories: app-machine
       - uses: actions/checkout@v4
-      - name: app-kit submodule
+      - name: app-machine submodule
         env:
           KIT_TOKEN: ${{ steps.kit.outputs.token }}
         run: |
