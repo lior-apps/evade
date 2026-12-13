@@ -1,0 +1,33 @@
+{
+  "_doc": "Design tokens: the one set of values the store shots (app-machine frame_shots.py), the landing page (site_build.py -> app.design) and the app (ShellTheme / MaterialTheme) share. Faces are OFL; licences sit beside the files.",
+  "display": {
+    "family": "Barlow Condensed",
+    "file": "assets/fonts/BarlowCondensed-Bold.ttf",
+    "css": "\"Barlow Condensed\", \"Arial Narrow\", sans-serif"
+  },
+  "text": {
+    "family": "Archivo",
+    "file": "design/fonts/Archivo-Variable.ttf",
+    "css": "\"Archivo Variable\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "axes": {
+      "Weight": 500
+    }
+  },
+  "palette": {
+    "ground": "#0A0A0B",
+    "surface": "#151516",
+    "ink": "#EDEDE6",
+    "muted": "#A8A8A1",
+    "accent": "#FFD400",
+    "accentDark": "#FFD400",
+    "onAccent": "#0A0A0B",
+    "em": "#FFD400"
+  },
+  "shots": {
+    "upper": true,
+    "align": "left",
+    "motif": "hazards",
+    "motif_color": "#EDEDE6",
+    "outline": "#343431"
+  }
+}
