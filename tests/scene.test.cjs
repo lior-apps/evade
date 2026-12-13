@@ -46,6 +46,21 @@ test('scene adoption preserves Firebase startup, creates a scene window and is r
   // Debug keeps classic startReactNative-before-super for expo-dev-launcher; Release uses SceneDelegate.
   assert.ok(output.includes('expo-dev-launcher: startReactNative before super'));
   assert.ok(output.includes('Dev client already started React Native'));
+  // The Debug frame window must join the scene, or the dev build launches black.
+  assert.match(
+    output,
+    /appDelegate\.window\?\.windowScene = windowScene\n\s*appDelegate\.window\?\.makeKeyAndVisible\(\)\n\s*window = appDelegate\.window/,
+  );
+  const unadopted = output.replace(
+    / *\/\/ A frame-only window[^\n]*\n.*windowScene = windowScene\n.*makeKeyAndVisible\(\)\n/,
+    '',
+  );
+  assert.equal(unadopted.includes('windowScene = windowScene\n      appDelegate'), false);
+  assert.equal(
+    callbacks.delegate({ modResults: { language: 'swift', contents: unadopted } }).modResults
+      .contents,
+    output,
+  );
   assert.equal((output.match(/factory.startReactNative\(/g) ?? []).length, 2);
   assert.match(
     output.split('class SceneDelegate')[0],
