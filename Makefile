@@ -2,9 +2,16 @@
 .DEFAULT_GOAL := lint
 .PHONY: kit dupes bundle
 kit:
-	git submodule update --init -- app-kit
+	git submodule update --init -- app-machine
 dupes: kit
-	APP=evade zsh app-kit/lint/dupes.zsh
+	# The pinned scanner looks for Evade at APPS_ROOT/evade even in a worktree.
+	@set -e; root=$$(mktemp -d); trap 'rm -f "$$root"/*; rmdir "$$root"' EXIT; \
+	ln -s "$(CURDIR)" "$$root/evade"; \
+	for app in "$${APPS_ROOT:-$$HOME/Web/apps}"/*; do \
+		[ -d "$$app" ] && [ "$${app##*/}" != evade ] || continue; \
+		ln -s "$$app" "$$root/"; \
+	done; \
+	APP=evade APPS_ROOT="$$root" zsh app-machine/app-kit/lint/dupes.zsh
 bundle: kit
 	npx expo export --platform ios --platform android
 lint test dev-ios dev-android e2e-ios e2e-android: kit
