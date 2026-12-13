@@ -1,19 +1,4 @@
 {
-  "style": {
-    "bg": "#0A0A0B",
-    "ink": "#EDEDE6",
-    "em": "#FFD400",
-    "sub": "#A6A69F",
-    "upper": true,
-    "align": "left",
-    "font": [
-      "assets/fonts/BarlowCondensed-Bold.ttf",
-      null
-    ],
-    "motif": "hazards",
-    "motif_color": "#EDEDE6",
-    "outline": "#2A2A2B"
-  },
   "sets": {
     "en-US": "raw/en-US",
     "ipad-13": "raw/ipad-13",
