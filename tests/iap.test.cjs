@@ -1,3 +1,4 @@
+const { adapter } = require('./fixtures/adapter.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
@@ -62,7 +63,10 @@ function setup({
 function createImports(state, store, sdk, platform) {
   return {
     'react-native': { Platform: { OS: platform } },
-    'react-native-purchases': { default: sdk },
+    '@lior-apps/app-kit/react-native': adapter('react-native', (id) => {
+      assert.equal(id, 'react-native-purchases');
+      return { default: sdk };
+    }),
     zustand: require('zustand'),
     '../analytics/storeTransaction': {
       logStoreTransaction: (product, id) =>
