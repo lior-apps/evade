@@ -1,3 +1,4 @@
+import { type SyncRecord, syncMerge } from '@lior-apps/app-kit';
 import {
   collection,
   doc,
@@ -9,8 +10,8 @@ import {
   writeBatch,
 } from '@react-native-firebase/firestore';
 import { flushCommerce, useCommerceStore } from '../state/commerceStore';
-import { merge, readRecord } from './merge';
 import { applyProgress } from './progress';
+import { readRecord, storedRecord } from './records';
 
 export function startSync(uid: string, report: (message: string | null) => void) {
   const database = getFirestore();
@@ -30,7 +31,7 @@ export function startSync(uid: string, report: (message: string | null) => void)
     if (stopped) return;
     const snapshot: FirebaseFirestoreTypes.QuerySnapshot = await getDocsFromServer(records);
     if (stopped) return;
-    const result = merge(
+    const result = syncMerge(
       useCommerceStore.getState().records,
       snapshot.docs.map((d) => readRecord(d.data())),
     );
@@ -77,7 +78,7 @@ export async function deleteRemoteData(uid: string) {
 
 async function uploadRecords(
   records: FirebaseFirestoreTypes.CollectionReference,
-  entries: import('./merge').SyncRecord[],
+  entries: SyncRecord[],
   stopped: () => boolean,
 ) {
   for (const entry of entries) {
@@ -86,8 +87,8 @@ async function uploadRecords(
     await runTransaction(getFirestore(), async (tx) => {
       const current = await tx.get(reference);
       const remote = current.exists() ? [readRecord(current.data())] : [];
-      const winner = merge([entry], remote).merged[0];
-      if (winner && !stopped()) tx.set(reference, { ...winner });
+      const winner = syncMerge([entry], remote).merged[0];
+      if (winner && !stopped()) tx.set(reference, storedRecord(winner));
     });
   }
 }

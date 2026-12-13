@@ -1,10 +1,12 @@
 import { Platform } from 'react-native';
+// biome-ignore lint/style/noRestrictedImports: app-kit JS has no RevenueCat purchase or receipt adapter.
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 import { create } from 'zustand';
 import { trackIapCompleted, trackIapFailed, trackIapInitiated } from '../analytics';
 import { logStoreTransaction } from '../analytics/storeTransaction';
 import { useCommerceStore, waitForCommerce } from '../state/commerceStore';
 import { usePurchaseStore } from '../state/purchaseStore';
+import { warn } from '../utils/diagnostics';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { PRODUCT_CATALOG } from './catalog';
 import { IAP_PRODUCTS, SHARD_PACKS } from './constants';
@@ -41,14 +43,12 @@ class IAPManager {
       apiKey: Platform.OS === 'ios' ? REVENUECAT_KEYS.rcIosKey : REVENUECAT_KEYS.rcAndroidKey,
     });
     Purchases.addCustomerInfoUpdateListener((info) => {
-      void this.reconcile(info).catch((error: unknown) =>
-        console.warn('Purchase delivery failed', error),
-      );
+      void this.reconcile(info).catch((error: unknown) => warn('Purchase delivery failed', error));
     });
     try {
       await this.reconcile(await Purchases.getCustomerInfo());
     } catch (error) {
-      console.warn('RevenueCat customer info failed', error);
+      warn('RevenueCat customer info failed', error);
     }
     await this.loadPackages();
   }
@@ -61,18 +61,14 @@ class IAPManager {
             item.packageId === pack.identifier && item.productId === pack.product.identifier,
         ),
       );
-      console.info(
-        'RevenueCat packages',
-        this.packages.map((pack) => `${pack.identifier}: ${pack.product.priceString}`),
-      );
     } catch (error) {
-      console.warn('RevenueCat offerings failed', error);
+      warn('RevenueCat offerings failed', error);
     }
     useStoreProducts.setState((state) => ({ revision: state.revision + 1 }));
   }
   private reconcile(info: CustomerInfo): Promise<number> {
     this.reconciliation = this.reconciliation
-      .catch((error: unknown) => console.warn('Retrying purchase delivery', error))
+      .catch((error: unknown) => warn('Retrying purchase delivery', error))
       .then(async () => {
         await waitForCommerce();
         let credited = 0;

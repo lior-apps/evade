@@ -1,11 +1,20 @@
 .PHONY: lint test check e2e-android e2e-ios dev-ios dev-android
+.DEFAULT_GOAL := lint
+.PHONY: kit dupes bundle
+kit:
+	git submodule update --init -- app-kit
+dupes: kit
+	APP=evade zsh app-kit/lint/dupes.zsh
+bundle: kit
+	npx expo export --platform ios --platform android
+lint test dev-ios dev-android e2e-ios e2e-android: kit
 lint:
 	npm run lint
 	npm run typecheck
 	npm run knip
 test:
 	npm test
-check: lint test
+check: lint test dupes
 e2e-android:
 	sh scripts/e2e-android.sh
 e2e-ios:

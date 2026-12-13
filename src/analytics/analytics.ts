@@ -1,4 +1,5 @@
 import type { SpeedTier } from '../game/types';
+import { warn } from '../utils/diagnostics';
 import { debugProvider } from './debug';
 import { firebaseProvider } from './firebase';
 import { getOrCreateUserId } from './identity';
@@ -44,7 +45,7 @@ export async function initAnalytics(): Promise<void> {
     await setUserProperties({ build_variant: BUILD_VARIANT });
     await identify(await getOrCreateUserId());
   } catch (error) {
-    console.warn('[Analytics] Identity unavailable', error);
+    warn('[Analytics] Identity unavailable', error);
   }
 }
 

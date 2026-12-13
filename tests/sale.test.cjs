@@ -8,7 +8,7 @@ vm.runInNewContext(
   ts.transpileModule(readFileSync('src/config/sale.ts', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText,
-  { exports: exportsForTest },
+  { exports: exportsForTest, require },
 );
 const flags = {
   sale_label: 'Winter sale',

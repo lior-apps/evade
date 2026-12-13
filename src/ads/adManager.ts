@@ -9,6 +9,7 @@ import {
 } from '../analytics';
 import { getRemoteFlags, isUITest } from '../config/flags';
 import { getFlags } from '../state/featureFlagStore';
+import { warn } from '../utils/diagnostics';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
 
@@ -123,7 +124,7 @@ class AdManager {
           placement: 'preload',
           error: error instanceof Error ? error.message : 'Ad load failed',
         });
-        console.warn('Interstitial ad error:', error);
+        warn('Interstitial ad error:', error);
         this.isInterstitialLoaded = false;
       }),
     );
@@ -162,7 +163,7 @@ class AdManager {
             placement: 'preload',
             error: error instanceof Error ? error.message : 'Ad load failed',
           });
-        console.warn('Rewarded ad error:', error);
+        warn('Rewarded ad error:', error);
         this.isRewardedLoaded = false;
       }),
     );
@@ -280,7 +281,7 @@ class AdManager {
           placement,
           error: error instanceof Error ? error.message : 'Ad failed',
         });
-        console.warn('Failed to show rewarded:', error);
+        warn('Failed to show rewarded:', error);
         finish(false);
       });
     });

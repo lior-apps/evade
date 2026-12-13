@@ -2,11 +2,13 @@
 
 React Native and Expo arcade game for iPhone, iPad, Android phones and tablets.
 
-Run `npm install`, `npm start`, `npm run check` and `npm test`. The Apple button SDK imports `prop-types` without declaring it. Keep that runtime dependency and its narrow Knip exception. Native projects are generated with `npx expo prebuild --no-install`; install iOS pods before building. See AGENTS.md for development commands and DELIVERY.md for verified release evidence.
+Run `git submodule update --init -- app-kit`, `npm ci`, `npm start`, `npm run check` and `npm test`. The Apple button SDK imports `prop-types` without declaring it. Keep that runtime dependency and its narrow Knip exception. Native projects are generated with `npx expo prebuild --no-install`; install iOS pods before building. See AGENTS.md for development commands and DELIVERY.md for verified release evidence.
+
+Run `make bundle` to export iOS and Android bundles. CI needs `APP_KIT_READ_TOKEN` with read access to Evade and app-kit if the default workflow token cannot read the submodule.
 
 Version 1.2.0 adds optional Apple and Google accounts from Settings. Signed-out play uses the same local stores. Firebase Auth identifies accounts. Firestore documents live under `users/{uid}/evade/state/records/{encoded-record-id}`. No custom backend is deployed.
 
-`src/account/merge.ts` ports app-kit's pure merge to TypeScript. Hermes has no built-in WebAssembly runtime, and this Expo app has no Rust/UniFFI build pipeline. The tests port app-kit's examples and convergence properties, including Unicode ordering. Records have `id`, `updated_at` in milliseconds, `deleted` and an opaque JSON `payload`. Newer wins. At equal times, deletion wins, then the larger UTF-8 payload. Tombstones remain for offline devices.
+`syncMerge` from `@lior-apps/app-kit` merges records using `updated_at_ms` in memory. Hermes has no built-in WebAssembly runtime, and this Expo app has no Rust/UniFFI build pipeline. The tests port app-kit's examples and convergence properties, including Unicode ordering. Records have `id`, `updated_at` in milliseconds, `deleted` and an opaque JSON `payload`. Newer wins. At equal times, deletion wins, then the larger UTF-8 payload. Tombstones remain for offline devices.
 
 The commerce snapshot stores immutable shard credits and spends. Purchase credit IDs derive from RevenueCat transaction IDs. Each payment credits once across devices. The displayed balance is the sum of credits minus spends, including concurrent offline spending. An overspent balance remains negative until new credits cover it. Migration resolves historical purchase amounts from RevenueCat and offsets the device opening balance. Missing historical transactions pause cloud sync without discarding device data.
 

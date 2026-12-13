@@ -1,3 +1,4 @@
+import { warn } from '../utils/diagnostics';
 import { isWeb } from '../utils/environment';
 import { analyticsConfig } from './config';
 import type { AnalyticsProvider } from './provider';
@@ -9,6 +10,9 @@ type FirebaseAnalyticsWeb = ReturnType<typeof import('firebase/analytics').getAn
 let nativeAnalytics: FirebaseAnalyticsNative | null = null;
 let webAnalytics: FirebaseAnalyticsWeb | null = null;
 let webApp: ReturnType<typeof import('firebase/app').initializeApp> | null = null;
+
+// biome-ignore lint/style/noRestrictedImports: app-kit JS has no web analytics transport.
+const webSdk = () => import('firebase/analytics');
 
 async function getWebAnalytics(): Promise<FirebaseAnalyticsWeb | null> {
   if (!analyticsConfig.enabled) {
@@ -22,12 +26,12 @@ async function getWebAnalytics(): Promise<FirebaseAnalyticsWeb | null> {
   try {
     const { firebaseWebConfig, isFirebaseWebConfigured } = await import('../firebase/web');
     if (!isFirebaseWebConfigured()) {
-      console.warn('[Analytics] Firebase web config not set up');
+      warn('[Analytics] Firebase web config not set up');
       return null;
     }
 
     const { initializeApp, getApps } = await import('firebase/app');
-    const { getAnalytics } = await import('firebase/analytics');
+    const { getAnalytics } = await webSdk();
 
     // Initialize app if not already done
     if (getApps().length === 0) {
@@ -39,7 +43,7 @@ async function getWebAnalytics(): Promise<FirebaseAnalyticsWeb | null> {
     webAnalytics = getAnalytics(webApp ?? undefined);
     return webAnalytics;
   } catch (error) {
-    console.warn('[Analytics] Firebase web SDK not available:', error);
+    warn('[Analytics] Firebase web SDK not available:', error);
     return null;
   }
 }
@@ -61,7 +65,7 @@ async function getNativeAnalytics(): Promise<FirebaseAnalyticsNative | null> {
     nativeAnalytics = require('@react-native-firebase/analytics').default;
     return nativeAnalytics;
   } catch (error) {
-    console.warn('[Analytics] Firebase native SDK not available:', error);
+    warn('[Analytics] Firebase native SDK not available:', error);
     return null;
   }
 }
@@ -71,7 +75,7 @@ async function logEvent(eventName: string, params?: object): Promise<void> {
     if (isWeb) {
       const analytics = await getWebAnalytics();
       if (analytics) {
-        const { logEvent: firebaseLogEvent } = await import('firebase/analytics');
+        const { logEvent: firebaseLogEvent } = await webSdk();
         firebaseLogEvent(analytics, eventName, params);
       }
     } else {
@@ -81,7 +85,7 @@ async function logEvent(eventName: string, params?: object): Promise<void> {
       }
     }
   } catch (error) {
-    console.warn(`[Analytics] Failed to log ${eventName}:`, error);
+    warn(`[Analytics] Failed to log ${eventName}:`, error);
   }
 }
 
@@ -90,7 +94,7 @@ async function setUserProperty(name: string, value: string | null): Promise<void
     if (isWeb) {
       const analytics = await getWebAnalytics();
       if (analytics) {
-        const { setUserProperties } = await import('firebase/analytics');
+        const { setUserProperties } = await webSdk();
         setUserProperties(analytics, { [name]: value });
       }
     } else {
@@ -100,7 +104,7 @@ async function setUserProperty(name: string, value: string | null): Promise<void
       }
     }
   } catch (error) {
-    console.warn(`[Analytics] Failed to set user property ${name}:`, error);
+    warn(`[Analytics] Failed to set user property ${name}:`, error);
   }
 }
 
@@ -116,7 +120,7 @@ export const firebaseProvider: AnalyticsProvider = {
   async identify(userId, traits) {
     if (isWeb) {
       const analytics = await getWebAnalytics();
-      if (analytics) (await import('firebase/analytics')).setUserId(analytics, userId);
+      if (analytics) (await webSdk()).setUserId(analytics, userId);
     } else {
       const analytics = await getNativeAnalytics();
       if (analytics) await analytics().setUserId(userId);
@@ -129,7 +133,7 @@ export const firebaseProvider: AnalyticsProvider = {
   async reset() {
     if (isWeb) {
       const analytics = await getWebAnalytics();
-      if (analytics) (await import('firebase/analytics')).setUserId(analytics, null);
+      if (analytics) (await webSdk()).setUserId(analytics, null);
     } else {
       const analytics = await getNativeAnalytics();
       if (analytics) await analytics().resetAnalyticsData();

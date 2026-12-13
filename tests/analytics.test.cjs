@@ -10,7 +10,7 @@ test('fan-out isolates init, synchronous and asynchronous provider failures and 
     ts.transpileModule(readFileSync('src/analytics/provider.ts', 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
-    { exports, console: { warn() {} } },
+    { exports, require: () => ({ warn() {} }) },
   );
   const calls = [];
   const fanout = exports.createFanout([
@@ -62,6 +62,7 @@ test('native analytics stays idle when Firebase configuration is absent', async 
       exports,
       console,
       require: (name) => {
+        if (name === '../utils/diagnostics') return { warn() {} };
         loaded.push(name);
         if (name === '../utils/environment') return { isWeb: false, isExpoGo: false };
         if (name === './config') return { analyticsConfig: { enabled: true } };

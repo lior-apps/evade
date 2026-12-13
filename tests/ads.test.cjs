@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const ts = require('typescript');
 
 function sdkImports(imports, sdk) {
+  imports['../utils/diagnostics'] = { warn() {} };
   return (name) => (name.startsWith('react-native-google-mobile-ads/') ? sdk : imports[name]);
 }
 function runManager(exports, imports, sdk) {

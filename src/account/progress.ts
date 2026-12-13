@@ -1,9 +1,9 @@
+import type { SyncRecord } from '@lior-apps/app-kit';
 import { SOUNDTRACKS } from '../audio/soundtracks';
 import { useCommerceStore, waitForCommerce } from '../state/commerceStore';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { record } from './ledger';
-import type { SyncRecord } from './merge';
 
 const keys = [
   'handedness',
@@ -29,7 +29,7 @@ export async function startProgressTracking() {
         const tombstones = useCommerceStore
           .getState()
           .records.filter((r) => r.id.startsWith('score:'))
-          .map((r) => ({ ...r, deleted: true, updated_at: timestamp() }));
+          .map((r) => ({ ...r, deleted: true, updated_at_ms: timestamp() }));
         useCommerceStore.getState().mergeRecords(tombstones);
       }
       captureProgress();
@@ -53,10 +53,10 @@ async function hydrated(store: {
 function timestamp() {
   return useCommerceStore
     .getState()
-    .records.reduce((time, r) => Math.max(time, r.updated_at + 1), Date.now());
+    .records.reduce((time, r) => Math.max(time, r.updated_at_ms + 1), Date.now());
 }
-function put(id: string, value: unknown, updated_at = timestamp()) {
-  useCommerceStore.getState().mergeRecords([record(id, value, updated_at)]);
+function put(id: string, value: unknown, updated_at_ms = timestamp()) {
+  useCommerceStore.getState().mergeRecords([record(id, value, updated_at_ms)]);
 }
 function captureProgress() {
   const state = useCommerceStore.getState();

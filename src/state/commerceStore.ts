@@ -1,8 +1,9 @@
+import { type SyncRecord, syncMerge } from '@lior-apps/app-kit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create, type StoreApi } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { ledgerTotals, record, transaction } from '../account/ledger';
-import { merge, type SyncRecord } from '../account/merge';
+import { readRecord, storedRecord } from '../account/records';
 import { trackShardsChanged } from '../analytics';
 import type {
   BackgroundTheme,
@@ -13,6 +14,7 @@ import type {
   PlayerTrail,
 } from '../cosmetics/constants';
 import { type CosmeticCategory, getCosmeticItems } from '../cosmetics/constants';
+import { warn } from '../utils/diagnostics';
 
 interface EquippedCosmetics {
   playerColor: PlayerColorId;
@@ -84,17 +86,26 @@ const initial = (): CommerceData => ({
 });
 let writes: Promise<void> = Promise.resolve();
 let hydrationError: unknown;
-const storage = createJSONStorage<CommerceData>(() => ({
-  async getItem(key) {
-    return AsyncStorage.getItem(key);
+const storage = createJSONStorage<CommerceData>(
+  () => ({
+    async getItem(key) {
+      return AsyncStorage.getItem(key);
+    },
+    setItem(key, value) {
+      // One ordered whole-snapshot write keeps balance, receipts and unlocks together.
+      writes = writes.catch(reportPersistenceError).then(() => AsyncStorage.setItem(key, value));
+      return writes.catch(reportPersistenceError);
+    },
+    removeItem: () =>
+      Promise.reject(new Error('Commerce data cannot be cleared by progress reset')),
+  }),
+  {
+    reviver: (key, value) =>
+      key === 'records' && Array.isArray(value) ? value.map(readRecord) : value,
+    replacer: (key, value) =>
+      key === 'records' && Array.isArray(value) ? value.map(storedRecord) : value,
   },
-  setItem(key, value) {
-    // One ordered whole-snapshot write keeps balance, receipts and unlocks together.
-    writes = writes.catch(reportPersistenceError).then(() => AsyncStorage.setItem(key, value));
-    return writes.catch(reportPersistenceError);
-  },
-  removeItem: () => Promise.reject(new Error('Commerce data cannot be cleared by progress reset')),
-}));
+);
 export const flushCommerce = () => writes;
 const validAmount = (amount: number) => Number.isSafeInteger(amount) && amount > 0;
 export const useCommerceStore = create<CommerceState>()(
@@ -104,7 +115,7 @@ export const useCommerceStore = create<CommerceState>()(
       ready: false,
       mergeRecords(remote) {
         set((state) => {
-          const records = merge(state.records, remote).merged;
+          const records = syncMerge(state.records, remote).merged;
           return { records, ...ledgerTotals(records), ...restoreCosmetics(records) };
         });
       },
@@ -127,7 +138,7 @@ export const useCommerceStore = create<CommerceState>()(
         if (get().ready && get().isOwned(category, id))
           set((state) => ({
             equipped: { ...state.equipped, [category]: id },
-            records: merge(state.records, [
+            records: syncMerge(state.records, [
               record(`equipped:${category}`, id, nextTimestamp(state.records)),
             ]).merged,
           }));
@@ -202,7 +213,7 @@ function grantActions(
         const additions = duplicate
           ? []
           : [transaction(`tx:purchase:${grant.id}`, grant.shards, 'purchase', grant.id)];
-        const records = merge(state.records, additions).merged;
+        const records = syncMerge(state.records, additions).merged;
         return {
           records,
           ...ledgerTotals(records),
@@ -216,14 +227,14 @@ function grantActions(
 }
 
 function reportPersistenceError(error: unknown): void {
-  console.warn('Progress storage failed', error);
+  warn('Progress storage failed', error);
 }
 
 function uniqueId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 }
 function nextTimestamp(records: SyncRecord[]) {
-  return records.reduce((time, r) => Math.max(time, r.updated_at + 1), Date.now());
+  return records.reduce((time, r) => Math.max(time, r.updated_at_ms + 1), Date.now());
 }
 function withTransaction(state: CommerceData, entry: SyncRecord) {
   const records = [...state.records, entry];

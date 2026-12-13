@@ -1,20 +1,11 @@
 import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { create } from 'zustand';
 import { BUILD_INFO, formatVersionLine } from '../config/buildInfo';
-import { themed } from '../const/colors';
 import { useSettingsStore } from '../state/settingsStore';
 import { GlassButton } from './GlassButton';
+import { createPrompt, usePromptStyles } from './prompt';
 
-const useFeedbackSheet = create<{
-  visible: boolean;
-  open: () => void;
-  close: () => void;
-}>((set) => ({
-  visible: false,
-  open: () => set({ visible: true }),
-  close: () => set({ visible: false }),
-}));
+const useFeedbackSheet = createPrompt();
 
 function buildFeedbackMailto(): string {
   const versionLine = formatVersionLine();
@@ -28,7 +19,7 @@ export function openFeedbackSheet(): void {
 }
 
 export function ShakeFeedbackModal() {
-  const styles = useStyles();
+  const styles = usePromptStyles();
 
   const { visible, close } = useFeedbackSheet();
   const setShakeFeedbackEnabled = useSettingsStore((s) => s.setShakeFeedbackEnabled);
@@ -84,25 +75,3 @@ export function ShakeFeedbackModal() {
     </Modal>
   );
 }
-
-const useStyles = themed((colors) => ({
-  overlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.scrim,
-    padding: 24,
-  },
-  sheet: {
-    width: '100%',
-    maxWidth: 420,
-    maxHeight: '100%',
-    flexGrow: 0,
-    padding: 24,
-    backgroundColor: colors.backgroundDeep,
-    borderWidth: 1,
-    borderColor: colors.gridLines,
-  },
-  title: { color: colors.accent, fontSize: 28, fontFamily: 'HazardDisplay' },
-  body: { color: colors.textPrimary, fontSize: 16, lineHeight: 22 },
-}));

@@ -51,7 +51,11 @@ function setup({
     ts.transpileModule(readFileSync('src/iap/iapManager.ts', 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
-    { exports, require: (name) => imports[name], console },
+    {
+      exports,
+      require: (name) => (name === '../utils/diagnostics' ? { warn() {} } : imports[name]),
+      console,
+    },
   );
   return { ...state, manager: exports.iapManager, state };
 }

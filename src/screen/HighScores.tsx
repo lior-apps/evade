@@ -9,6 +9,7 @@ import { gameServicesAvailable, showLeaderboard } from '../services/gameServices
 import { useHighscoreStore } from '../state/highscoreStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
 import { reveal } from '../ui/motion';
+import { menuLayout } from './menuLayout';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -110,12 +111,7 @@ export const HighScoresScreen: React.FC<HighScoresProps> = (props) => {
 };
 
 const layout = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-  },
+  ...menuLayout,
   header: {
     flexDirection: 'row',
     gap: 12,
@@ -125,11 +121,6 @@ const layout = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 16,
     overflow: 'visible',
-  },
-  backButton: {
-    minWidth: 44,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
   },
   headerSpacer: {
     width: 44,

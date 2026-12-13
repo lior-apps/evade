@@ -1,3 +1,4 @@
+import { warn } from '../utils/diagnostics';
 export type AnalyticsProps = Record<string, string | number | boolean>;
 export interface AnalyticsProvider {
   name: string;
@@ -35,7 +36,7 @@ export function createFanout(providers: AnalyticsProvider[]) {
       .then(() => provider.init())
       .then(() => true)
       .catch((error) => {
-        console.warn(`[Analytics] ${provider.name} init failed`, error);
+        warn(`[Analytics] ${provider.name} init failed`, error);
         return false;
       });
     return { provider, ready, tail: Promise.resolve() };
@@ -48,7 +49,7 @@ export function createFanout(providers: AnalyticsProvider[]) {
           try {
             await invoke(state.provider, operation);
           } catch (error) {
-            console.warn(`[Analytics] ${state.provider.name} ${operation[0]} failed`, error);
+            warn(`[Analytics] ${state.provider.name} ${operation[0]} failed`, error);
           }
         });
         return state.tail;
