@@ -9,7 +9,13 @@ function load(file, imports = {}, extra = {}) {
     ts.transpileModule(readFileSync(file, 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText,
-    { exports, require: (name) => imports[name], console, __DEV__: true, ...extra },
+    {
+      exports,
+      require: (name) => (name === '../utils/diagnostics' ? { warn() {} } : imports[name]),
+      console,
+      __DEV__: true,
+      ...extra,
+    },
   );
   return exports;
 }
@@ -18,6 +24,7 @@ function setup({ settings = {}, apps = [{}], platform = 'ios', androidExtras = {
   let observer;
   let values = {};
   const flags = load('src/config/flags.ts', {
+    '@lior-apps/app-kit': require('@lior-apps/app-kit'),
     'react-native': {
       Platform: { OS: platform },
       Settings: { get: (key) => settings[key] },
@@ -52,31 +59,29 @@ function setup({ settings = {}, apps = [{}], platform = 'ios', androidExtras = {
 test('all shared defaults match the portfolio template', () => {
   const { flags } = setup();
   // Snapshot of the owner contract, no dependency on files outside this repository.
-  assert.equal(
-    JSON.stringify(flags.getRemoteFlags()),
-    JSON.stringify({
-      ff_accounts: true,
-      ads_banner_enabled: true,
-      ads_interstitial_enabled: true,
-      ads_interstitial_after_tasks: 3,
-      ads_interstitial_min_session: 2,
-      ads_interstitial_min_interval_s: 90,
-      ads_interstitial_daily_cap: 8,
-      ads_rewarded_enabled: true,
-      paywall_variant: 'a',
-      paywall_default_plan: 'yearly',
-      paywall_auto_after_tasks: 0,
-      rating_prompt_after_tasks: 5,
-      sale_label: '',
-      sale_percent: 0,
-      sale_ends: '',
-      sale_product: 'yearly',
-    }),
-  );
+  assert.deepEqual(JSON.parse(JSON.stringify(flags.getRemoteFlags())), {
+    ff_accounts: true,
+    ads_banner_enabled: true,
+    ads_interstitial_enabled: true,
+    interstitial_after_tasks: 3,
+    interstitial_min_session: 2,
+    interstitial_min_interval_s: 90,
+    interstitial_daily_cap: 8,
+    ads_rewarded_enabled: true,
+    paywall_variant: 'a',
+    paywall_default_plan: 'yearly',
+    paywall_auto_after_tasks: 0,
+    rating_prompt_after_tasks: 5,
+    sale_label: '',
+    sale_percent: 0,
+    sale_ends: '',
+    sale_product: 'yearly',
+    paywall_auto_second_after_tasks: 0,
+  });
 });
 test('untrusted numeric, boolean and enum values are clamped or defaulted', () => {
   const { flags } = setup();
-  const result = flags.sanitizeFlags({
+  flags.setFlagOverrides({
     ads_interstitial_daily_cap: 99,
     ads_interstitial_min_interval_s: -1,
     ads_interstitial_after_tasks: 0,
@@ -86,32 +91,32 @@ test('untrusted numeric, boolean and enum values are clamped or defaulted', () =
     paywall_variant: 'c',
     paywall_default_plan: 'weekly',
   });
-  assert.equal(result.ads_interstitial_daily_cap, 8);
-  assert.equal(result.ads_interstitial_min_interval_s, 60);
-  assert.equal(result.ads_interstitial_after_tasks, 1);
+  const result = flags.getRemoteFlags();
+  assert.equal(result.interstitial_daily_cap, 8);
+  assert.equal(result.interstitial_min_interval_s, 60);
+  assert.equal(result.interstitial_after_tasks, 0);
   assert.equal(result.rating_prompt_after_tasks, 5);
   assert.equal(result.ads_rewarded_enabled, false);
   assert.equal(result.ads_banner_enabled, true);
   assert.equal(result.paywall_variant, 'a');
   assert.equal(result.paywall_default_plan, 'yearly');
-  for (const value of [Infinity, NaN, null, '', true, {}])
-    assert.equal(
-      flags.sanitizeFlags({ ads_interstitial_daily_cap: value }).ads_interstitial_daily_cap,
-      8,
-    );
+  for (const value of [Infinity, NaN, null, '', true, {}]) {
+    flags.setFlagOverrides({ ads_interstitial_daily_cap: value });
+    assert.equal(flags.getRemoteFlags().interstitial_daily_cap, 8);
+  }
 });
 test('launch arguments take precedence over programmatic dev/test overrides', () => {
   const { flags } = setup({ settings: { 'rc.paywall_variant': 'b' } });
   flags.setFlagOverrides({ paywall_variant: 'a', ads_interstitial_daily_cap: 0 });
   assert.equal(flags.getRemoteFlags().paywall_variant, 'b');
-  assert.equal(flags.getRemoteFlags().ads_interstitial_daily_cap, 0);
+  assert.equal(flags.getRemoteFlags().interstitial_daily_cap, 0);
 });
 test('cached config activates before background fetch; realtime activates and cleanup unsubscribes', async () => {
   const { flags, calls, update } = setup();
   const stop = await flags.initializeFlags();
   assert.deepEqual(calls, ['defaults', 0, 'activate', 'listen', 'fetch']);
   await update();
-  assert.equal(flags.getRemoteFlags().ads_interstitial_daily_cap, 2);
+  assert.equal(flags.getRemoteFlags().interstitial_daily_cap, 2);
   stop();
   assert.equal(calls.at(-1), 'stop');
 });
@@ -123,19 +128,38 @@ test('UI tests and absent Firebase configuration skip all remote operations', as
   }
 });
 test('run interstitial policy enforces first completed run, interval, remote kill switch and daily cap', () => {
-  const { canShowRunAd, EMPTY_RUN_POLICY } = load('src/ads/runPolicy.ts');
-  const flags = setup().flags.getRemoteFlags();
+  const { flags } = setup();
+  const { useAdStore } = load(
+    'src/state/adStore.ts',
+    {
+      '@lior-apps/app-kit': require('@lior-apps/app-kit'),
+      '../config/flags': flags,
+      zustand: require('zustand'),
+      'zustand/middleware': require('zustand/middleware'),
+      '@react-native-async-storage/async-storage': {
+        default: { getItem: () => null, setItem() {} },
+      },
+    },
+    { Date: { now: () => Date.UTC(2026, 11, 11, 12) } },
+  );
+  const state = useAdStore.getState();
+  const policy = { ...state.policy, runs: 3, sessions: 2 };
+  const show = (changes = {}) => {
+    useAdStore.setState({ policy: { ...policy, ...changes } });
+    return state.shouldShowInterstitial();
+  };
   const now = Date.UTC(2026, 11, 11, 12);
-  const s = { ...EMPTY_RUN_POLICY, runs: 3, sessions: 2 };
-  assert.equal(canShowRunAd({ ...s, runs: 0 }, flags, now), false);
-  assert.equal(canShowRunAd(s, flags, now), true);
-  assert.equal(canShowRunAd({ ...s, sessions: 1 }, flags, now), false);
-  assert.equal(canShowRunAd(s, { ...flags, ads_interstitial_after_tasks: 4 }, now), false);
-  assert.equal(canShowRunAd(s, { ...flags, ads_interstitial_enabled: false }, now), false);
-  assert.equal(canShowRunAd({ ...s, lastShown: now - 89999 }, flags, now), false);
-  assert.equal(canShowRunAd({ ...s, lastShown: now - 90000 }, flags, now), true);
-  assert.equal(canShowRunAd({ ...s, day: '2026-12-11', shown: 8 }, flags, now), false);
-  assert.equal(canShowRunAd({ ...s, day: '2026-12-10', shown: 8 }, flags, now), true);
+  assert.equal(show({ runs: 0 }), false);
+  assert.equal(show(), true);
+  assert.equal(show({ sessions: 1 }), false);
+  assert.equal(show({ lastShown: now - 89999 }), false);
+  assert.equal(show({ lastShown: now - 90000 }), true);
+  assert.equal(show({ lastShown: now - 90000, shown: 8 }), false);
+  assert.equal(show({ lastShown: now - 86400000, shown: 8 }), true);
+  flags.setFlagOverrides({ ads_interstitial_after_tasks: 4 });
+  assert.equal(show(), false);
+  flags.setFlagOverrides({ ads_interstitial_enabled: false });
+  assert.equal(show(), false);
 });
 test('shared analytics uses exact portfolio names and parameter shapes', async () => {
   const events = [];
@@ -174,7 +198,7 @@ test('Android intent flags override remote and programmatic values with the same
   });
   flags.setFlagOverrides({ paywall_variant: 'a' });
   assert.equal(flags.getRemoteFlags().paywall_variant, 'b');
-  assert.equal(flags.getRemoteFlags().ads_interstitial_daily_cap, 8);
+  assert.equal(flags.getRemoteFlags().interstitial_daily_cap, 8);
 });
 test('Android uitest launch extra skips Firebase network operations', async () => {
   const { flags, calls } = setup({ platform: 'android', androidExtras: { uitest: true } });

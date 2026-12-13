@@ -1,0 +1,3 @@
+[submodule "app-kit"]
+	path = app-kit
+	url = git@github.com:lior-apps/app-kit.git

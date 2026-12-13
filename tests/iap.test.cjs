@@ -1,3 +1,4 @@
+const { adapter } = require('./fixtures/adapter.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
@@ -51,14 +52,21 @@ function setup({
     ts.transpileModule(readFileSync('src/iap/iapManager.ts', 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
-    { exports, require: (name) => imports[name], console },
+    {
+      exports,
+      require: (name) => (name === '../utils/diagnostics' ? { warn() {} } : imports[name]),
+      console,
+    },
   );
   return { ...state, manager: exports.iapManager, state };
 }
 function createImports(state, store, sdk, platform) {
   return {
     'react-native': { Platform: { OS: platform } },
-    'react-native-purchases': { default: sdk },
+    '@lior-apps/app-kit/react-native': adapter('react-native', (id) => {
+      assert.equal(id, 'react-native-purchases');
+      return { default: sdk };
+    }),
     zustand: require('zustand'),
     '../analytics/storeTransaction': {
       logStoreTransaction: (product, id) =>

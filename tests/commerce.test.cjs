@@ -16,6 +16,10 @@ test('duplicate concurrent grants and earned shards persist once with serialized
   await s.flushCommerce();
   const persisted = JSON.parse(s.saved.get('evade-commerce')).state;
   assert.equal(persisted.balance, 107);
+  for (const record of persisted.records) {
+    assert.equal(typeof record.updated_at, 'number');
+    assert.equal('updated_at_ms' in record, false);
+  }
   assert.deepEqual(persisted.processedGrants, ['grant-1']);
   assert.equal(s.maxActive(), 1);
 });
@@ -80,13 +84,15 @@ test('newer cosmetic tombstone removes the unlock and resets equipment without c
   const s = setup();
   await s.waitForCommerce();
   s.useCommerceStore.getState().mergeRecords([
-    { id: 'owned:playerColor:cyan', updated_at: 100, deleted: false, payload: 'true' },
-    { id: 'equipped:playerColor', updated_at: 100, deleted: false, payload: '"cyan"' },
+    { id: 'owned:playerColor:cyan', updated_at_ms: 100, deleted: false, payload: 'true' },
+    { id: 'equipped:playerColor', updated_at_ms: 100, deleted: false, payload: '"cyan"' },
   ]);
   assert.equal(s.useCommerceStore.getState().isOwned('playerColor', 'cyan'), true);
   s.useCommerceStore
     .getState()
-    .mergeRecords([{ id: 'owned:playerColor:cyan', updated_at: 200, deleted: true, payload: '' }]);
+    .mergeRecords([
+      { id: 'owned:playerColor:cyan', updated_at_ms: 200, deleted: true, payload: '' },
+    ]);
   assert.equal(s.useCommerceStore.getState().isOwned('playerColor', 'cyan'), false);
   assert.equal(s.useCommerceStore.getState().equipped.playerColor, 'green');
   assert.equal(s.useCommerceStore.getState().balance, 0);
@@ -98,7 +104,7 @@ test('a new cosmetic purchase beats a known ownership tombstone with a future cl
   const state = s.useCommerceStore.getState();
   state.addShards(500, 'score');
   state.mergeRecords([
-    { id: 'owned:playerColor:cyan', updated_at: Date.now() + 60000, deleted: true, payload: '' },
+    { id: 'owned:playerColor:cyan', updated_at_ms: Date.now() + 60000, deleted: true, payload: '' },
   ]);
   assert.equal(state.buyCosmetic('playerColor', 'cyan'), true);
   const next = s.useCommerceStore.getState();

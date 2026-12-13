@@ -8,6 +8,7 @@ export const getDebugEventLog = () =>
 function record(event: string, props: AnalyticsProps) {
   events.push({ id: ++sequence, event, props: { ...props }, timestamp: Date.now() });
   if (events.length > 50) events.shift();
+  // biome-ignore lint/suspicious/noConsole: explicit analytics console toggle in the Debug screen.
   if (getFlags().analyticsConsole) console.log(`[Analytics] ${event}`, props);
 }
 export const debugProvider: AnalyticsProvider = {

@@ -1,3 +1,4 @@
+const { adapter } = require('./fixtures/adapter.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
@@ -10,7 +11,7 @@ test('fan-out isolates init, synchronous and asynchronous provider failures and 
     ts.transpileModule(readFileSync('src/analytics/provider.ts', 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
-    { exports, console: { warn() {} } },
+    { exports, require: () => ({ warn() {} }) },
   );
   const calls = [];
   const fanout = exports.createFanout([
@@ -62,15 +63,23 @@ test('native analytics stays idle when Firebase configuration is absent', async 
       exports,
       console,
       require: (name) => {
+        if (name === '../utils/diagnostics') return { warn() {} };
         loaded.push(name);
         if (name === '../utils/environment') return { isWeb: false, isExpoGo: false };
         if (name === './config') return { analyticsConfig: { enabled: true } };
-        if (name === '@react-native-firebase/app') return { getApps: () => [] };
+        if (name === '../firebase/web' || name === '@lior-apps/app-kit/analytics-web') return {};
+        if (name === '@lior-apps/app-kit/analytics-react-native') {
+          return adapter('analytics-react-native', (id) => {
+            loaded.push(id);
+            return { getApps: () => [] };
+          });
+        }
         throw new Error(`Unexpected native SDK import: ${name}`);
       },
     },
   );
   await exports.firebaseProvider.init();
   await exports.firebaseProvider.track('task_complete', { task: 'run' });
+  assert.ok(loaded.includes('@react-native-firebase/app'));
   assert.equal(loaded.includes('@react-native-firebase/analytics'), false);
 });

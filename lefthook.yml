@@ -11,7 +11,9 @@ pre-commit:
 pre-push:
   commands:
     check:
-      run: make check
+      run: make lint test
+    dupes:
+      run: make dupes
 
 # Conventional Commits, same rule as telepa: <type>(scope)?: <lowercase subject>, header <= 100 chars.
 commit-msg:

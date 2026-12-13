@@ -17,7 +17,11 @@ test('Firestore uses only the Evade subtree and converges local and account tran
 test('Firestore transaction retains a remote update arriving after the initial read', async () => {
   const s = setup();
   await s.store.waitForCommerce();
-  s.store.useCommerceStore.getState().mergeRecords([entry('setting:musicEnabled', 1, 'false')]);
+  s.store.useCommerceStore
+    .getState()
+    .mergeRecords([
+      { id: 'setting:musicEnabled', updated_at_ms: 1, payload: 'false', deleted: false },
+    ]);
   s.changeBeforeWrite(() =>
     s.cloud.set(
       encodeURIComponent('setting:musicEnabled'),

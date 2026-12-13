@@ -1,11 +1,12 @@
+import { Purchases, type PurchaseUpdate } from '@lior-apps/app-kit/react-native';
 import { Platform } from 'react-native';
-import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 import { create } from 'zustand';
 import { trackIapCompleted, trackIapFailed, trackIapInitiated } from '../analytics';
 import { logStoreTransaction } from '../analytics/storeTransaction';
 import i18n from '../i18n';
 import { useCommerceStore, waitForCommerce } from '../state/commerceStore';
 import { usePurchaseStore } from '../state/purchaseStore';
+import { warn } from '../utils/diagnostics';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { PRODUCT_CATALOG } from './catalog';
 import { IAP_PRODUCTS, SHARD_PACKS } from './constants';
@@ -14,117 +15,94 @@ import { REVENUECAT_KEYS } from './keys';
 export const useStoreProducts = create<{ revision: number }>(() => ({ revision: 0 }));
 class IAPManager {
   private connection: Promise<void> | null = null;
-  private packages: PurchasesPackage[] = [];
+  private packages: Awaited<ReturnType<Purchases['offerings']>> = {};
+  private readonly purchases = new Purchases({
+    disabled: isWeb || isExpoGo || !['ios', 'android'].includes(Platform.OS),
+    apiKey: Platform.OS === 'ios' ? REVENUECAT_KEYS.rcIosKey : REVENUECAT_KEYS.rcAndroidKey,
+    catalog: Object.fromEntries(
+      Object.values(PRODUCT_CATALOG).map((item) => [item.packageId, item.productId]),
+    ),
+    onChange: (update) => this.reconcile(update),
+    onError: (error) => warn('Purchase delivery failed', error),
+  });
   private entitlementChecked = false;
   private requesting = false;
-  private reconciliation = Promise.resolve(0);
 
   async initialize(): Promise<void> {
-    if (isWeb || isExpoGo || !['ios', 'android'].includes(Platform.OS)) return;
+    if (!this.purchases.available) return;
     if (!this.connection) {
       this.connection = this.connect();
       return this.connection;
     }
     await this.connection;
-    if (!this.packages.length) await this.loadPackages();
+    if (!Object.keys(this.packages).length) await this.loadPackages();
   }
   async logIn(uid: string): Promise<void> {
     await this.initialize();
-    const { customerInfo } = await Purchases.logIn(uid);
-    await this.reconcile(customerInfo);
+    await this.purchases.identity(uid);
   }
   async logOut(): Promise<void> {
     await this.initialize();
-    if (!(await Purchases.isAnonymous())) await this.reconcile(await Purchases.logOut());
+    await this.purchases.identity(null);
   }
   private async connect(): Promise<void> {
-    Purchases.configure({
-      apiKey: Platform.OS === 'ios' ? REVENUECAT_KEYS.rcIosKey : REVENUECAT_KEYS.rcAndroidKey,
-    });
-    Purchases.addCustomerInfoUpdateListener((info) => {
-      void this.reconcile(info).catch((error: unknown) =>
-        console.warn('Purchase delivery failed', error),
-      );
-    });
+    await this.purchases.configure();
     try {
-      await this.reconcile(await Purchases.getCustomerInfo());
+      await this.purchases.customerInfo();
     } catch (error) {
-      console.warn('RevenueCat customer info failed', error);
+      warn('RevenueCat customer info failed', error);
     }
     await this.loadPackages();
   }
   private async loadPackages(): Promise<void> {
     try {
-      const offering = (await Purchases.getOfferings()).current;
-      this.packages = (offering?.availablePackages ?? []).filter((pack) =>
-        Object.values(PRODUCT_CATALOG).some(
-          (item) =>
-            item.packageId === pack.identifier && item.productId === pack.product.identifier,
-        ),
-      );
-      console.info(
-        'RevenueCat packages',
-        this.packages.map((pack) => `${pack.identifier}: ${pack.product.priceString}`),
-      );
+      this.packages = await this.purchases.offerings();
     } catch (error) {
-      console.warn('RevenueCat offerings failed', error);
+      warn('RevenueCat offerings failed', error);
     }
     useStoreProducts.setState((state) => ({ revision: state.revision + 1 }));
   }
-  private reconcile(info: CustomerInfo): Promise<number> {
-    this.reconciliation = this.reconciliation
-      .catch((error: unknown) => console.warn('Retrying purchase delivery', error))
-      .then(async () => {
-        await waitForCommerce();
-        let credited = 0;
-        usePurchaseStore.getState().setAdsRemoved(!!info.entitlements.active.remove_ads);
-        this.entitlementChecked = true;
-        for (const transaction of info.nonSubscriptionTransactions) {
-          const pack = SHARD_PACKS.find((item) => item.productId === transaction.productIdentifier);
-          if (!pack || !transaction.transactionIdentifier) continue;
-          const credit = await useCommerceStore.getState().applyPurchaseGrant({
-            id: transaction.transactionIdentifier,
-            shards: pack.shards,
-          });
-          if (credit > 0) {
-            credited += credit;
-            trackIapCompleted({ product_id: pack.productId, shards_granted: credit });
-            logStoreTransaction(pack.productId, transaction.transactionIdentifier);
-          }
-        }
-        return credited;
+  private async reconcile({ entitlement, transactions }: PurchaseUpdate): Promise<number> {
+    await waitForCommerce();
+    let credited = 0;
+    usePurchaseStore.getState().setAdsRemoved(entitlement.remove_ads);
+    this.entitlementChecked = true;
+    for (const transaction of transactions) {
+      const pack = SHARD_PACKS.find((item) => item.productId === transaction.productId);
+      if (!pack) continue;
+      const credit = await useCommerceStore.getState().applyPurchaseGrant({
+        id: transaction.id,
+        shards: pack.shards,
       });
-    return this.reconciliation;
+      if (credit > 0) {
+        credited += credit;
+        trackIapCompleted({ product_id: pack.productId, shards_granted: credit });
+        logStoreTransaction(pack.productId, transaction.id);
+      }
+    }
+    return credited;
   }
   private async purchase(productId: string): Promise<boolean | null> {
     await this.initialize();
-    const pack = this.packages.find(
-      (item) => item.product.identifier === productId && item.product.priceString,
-    );
-    if (!pack || this.requesting) return false;
+    const item = Object.values(PRODUCT_CATALOG).find((item) => item.productId === productId);
+    const price = this.getProductPrice(productId);
+    if (!item || !price || this.requesting) return false;
     this.requesting = true;
-    trackIapInitiated({ product_id: productId, price: pack.product.priceString });
+    trackIapInitiated({ product_id: productId, price });
     try {
-      const { customerInfo, transaction } = await Purchases.purchasePackage(pack);
-      await this.reconcile(customerInfo);
+      const result = await this.purchases.buy(item.packageId);
+      if (!result) return null;
       if (productId === IAP_PRODUCTS.REMOVE_ADS) {
-        if (!customerInfo.entitlements.active.remove_ads) return false;
-        logStoreTransaction(productId, transaction.transactionIdentifier);
+        if (!result.entitlement.remove_ads) return false;
+        if (result.transactionId) logStoreTransaction(productId, result.transactionId);
         trackIapCompleted({
           product_id: productId,
-          price: pack.product.priceString,
+          price,
           shards_granted: 0,
         });
       }
       return true;
     } catch (error) {
-      if (
-        error &&
-        typeof error === 'object' &&
-        'userCancelled' in error &&
-        error.userCancelled === true
-      )
-        return null;
       trackIapFailed({
         product_id: productId,
         error: error instanceof Error ? error.message : String(error),
@@ -144,9 +122,8 @@ class IAPManager {
     try {
       await this.initialize();
       if (!this.connection) return i18n.t('iap.restoreRequiresApp');
-      const info = await Purchases.restorePurchases();
-      const credited = await this.reconcile(info);
-      const restored = info.entitlements.active.remove_ads ? i18n.t('iap.adsRestored') : '';
+      const { credited, entitlement } = await this.purchases.restore();
+      const restored = entitlement.remove_ads ? i18n.t('iap.adsRestored') : '';
       if (credited) {
         return [restored, i18n.t('iap.diamondsCredited', { count: credited })]
           .filter(Boolean)
@@ -161,10 +138,7 @@ class IAPManager {
     return this.getProductPrice(IAP_PRODUCTS.REMOVE_ADS);
   }
   getProductPrice(productId: string): string | undefined {
-    return (
-      this.packages.find((pack) => pack.product.identifier === productId)?.product.priceString ||
-      undefined
-    );
+    return Object.values(this.packages).find((pack) => pack?.productId === productId)?.price;
   }
   canPurchaseShards(productId?: string): boolean {
     return SHARD_PACKS.some(

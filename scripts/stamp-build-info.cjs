@@ -38,6 +38,6 @@ export function formatVersionLine(): string {
 `;
 
 writeFileSync(path.join(root, 'src/config/buildInfo.ts'), out);
-console.log(
-  `Stamped src/config/buildInfo.ts: Evade ${version} (${buildNumber}) ${commit} ${buildDate}`,
+process.stdout.write(
+  `Stamped src/config/buildInfo.ts: Evade ${version} (${buildNumber}) ${commit} ${buildDate}\n`,
 );

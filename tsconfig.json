@@ -4,5 +4,5 @@
     "strict": true,
     "noUncheckedIndexedAccess": true
   },
-  "exclude": ["node_modules", ".worktrees", "build", "ios", "android"]
+  "exclude": ["app-kit", "node_modules", ".worktrees", "build", "ios", "android"]
 }
