@@ -3,7 +3,7 @@
   "display": {
     "family": "Barlow Condensed",
     "file": "assets/fonts/BarlowCondensed-Bold.ttf",
-    "css": "\"Barlow Condensed\", \"Arial Narrow\", sans-serif"
+    "css": "\"Barlow Condensed\", \"Arial Narrow\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
   },
   "text": {
     "family": "Archivo",
