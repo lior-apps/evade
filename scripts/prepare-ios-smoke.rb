@@ -6,7 +6,7 @@ app.build_configurations.each { |config| config.build_settings['DEVELOPMENT_TEAM
 test = project.targets.find { |target| target.name == 'EvadeSmoke' } || project.new_target(:ui_test_bundle, 'EvadeSmoke', :ios, '15.1')
 test.add_dependency(app) unless test.dependencies.any? { |dependency| dependency.target == app }
 group = project.main_group.find_subpath('EvadeSmoke', true)
-['Smoke.swift', 'Evade.storekit'].each do |name|
+['Smoke.swift', 'AccessibilityAudit.swift', 'Evade.storekit'].each do |name|
   ref = group.files.find { |file| file.path == "../tests/ios/#{name}" } || group.new_file("../tests/ios/#{name}")
   phase = name.end_with?('.swift') ? test.source_build_phase : test.resources_build_phase
   phase.add_file_reference(ref) unless phase.files_references.include?(ref)

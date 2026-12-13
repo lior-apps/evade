@@ -80,6 +80,19 @@ function createImports(state, store, sdk, platform) {
       },
     },
     '../utils/environment': { isWeb: false, isExpoGo: false },
+    '../i18n': {
+      default: {
+        t: (key, opts = {}) =>
+          ({
+            'iap.restoreRequiresApp': 'Restore purchases requires the iOS or Android app.',
+            'iap.adsRestored': 'Remove ads restored.',
+            'iap.diamondsCredited': `${opts.count} diamonds credited.`,
+            'iap.noneFound': 'No purchases found.',
+            'iap.restoreFailed':
+              'Could not restore purchases. Check your connection and store account, then try again.',
+          })[key] ?? key,
+      },
+    },
     './catalog': { PRODUCT_CATALOG: catalog },
     './constants': {
       IAP_PRODUCTS: { REMOVE_ADS: catalog.REMOVE_ADS.productId },
@@ -142,7 +155,7 @@ test('entitlements update on launch, purchase, listener revocation and Restore',
   assert.equal(s.state.owned, false);
   assert.equal(await s.manager.purchaseRemoveAds(), true);
   assert.equal(s.state.owned, true);
-  assert.match(await s.manager.restorePurchases(), /Remove Ads restored/);
+  assert.match(await s.manager.restorePurchases(), /Remove ads restored/);
 });
 test('unknown packages and transactions are ignored; absent products cannot start checkout', async () => {
   const s = setup({ noProducts: true, transactions: [transaction('foreign', 'foreign')] });

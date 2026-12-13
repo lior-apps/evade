@@ -1,0 +1,94 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- launchApp:
+    clearState: false
+    stopApp: true
+    arguments:
+      uitest: true
+      rc.rating_prompt_after_tasks: 0
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- runFlow:
+    when:
+      visible: Skip
+    commands:
+      - tapOn: Skip
+- runFlow:
+    when:
+      visible:
+        id: tracking.continue
+    commands:
+      - tapOn:
+          id: tracking.continue
+- extendedWaitUntil:
+    visible:
+      id: menu.play
+    timeout: 60000
+- takeScreenshot: menu
+- tapOn:
+    id: menu.settings
+- extendedWaitUntil:
+    visible:
+      id: settings.scroll
+    timeout: 10000
+- takeScreenshot: settings-top
+- scroll
+- takeScreenshot: settings-mid
+- scrollUntilVisible:
+    element:
+      id: settings.about
+    direction: DOWN
+- takeScreenshot: settings-bottom
+- scrollUntilVisible:
+    element:
+      id: settings.paywall
+    direction: UP
+- tapOn:
+    id: settings.paywall
+- extendedWaitUntil:
+    visible:
+      id: paywall.close
+    timeout: 8000
+- takeScreenshot: paywall
+- tapOn:
+    id: paywall.close
+- tapOn:
+    id: settings.back
+- tapOn:
+    id: menu.shop
+- takeScreenshot: shop
+- tapOn: Back
+- tapOn:
+    id: menu.scores
+- takeScreenshot: scores
+- tapOn: Back
+- tapOn:
+    id: menu.instructions
+- takeScreenshot: instructions
+- tapOn: Back
+- tapOn:
+    id: menu.play
+- extendedWaitUntil:
+    visible:
+      id: play.screen
+    timeout: 10000
+- takeScreenshot: play
+- tapOn:
+    point: 50%,50%
+- extendedWaitUntil:
+    visible:
+      id: results.menu
+    timeout: 20000
+- takeScreenshot: results
+- tapOn:
+    id: results.menu
+- assertVisible:
+    id: menu.play

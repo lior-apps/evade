@@ -7,12 +7,14 @@ interface NeonToggleProps {
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
 }
 export const NeonToggle: React.FC<NeonToggleProps> = ({
   value,
   onValueChange,
   disabled = false,
   accessibilityLabel,
+  accessibilityHint,
 }) => {
   const colors = useColors();
   return (
@@ -21,10 +23,11 @@ export const NeonToggle: React.FC<NeonToggleProps> = ({
       aria-checked={value}
       aria-disabled={disabled}
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
-      style={{ minHeight: 44, minWidth: 56, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}
+      style={{ minHeight: 48, minWidth: 56, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}
     >
       <View
         style={{

@@ -120,7 +120,7 @@ function MenuActions({
         maxFontSizeMultiplier={2}
         style={[styles.best, { marginBottom: bestGap }]}
       >
-        Best {bestScore}
+        {t('mainMenu.best', { score: bestScore })}
       </Animated.Text>
       <View style={styles.secondaryRow}>
         <View style={pair}>

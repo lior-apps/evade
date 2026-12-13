@@ -4,10 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import { decorative } from '../a11y/reduceMotion';
 
 interface ExplosionProps {
   x: number;
@@ -64,29 +66,38 @@ const Particle: React.FC<ParticleProps> = ({ data, color }) => {
 };
 
 export const Explosion: React.FC<ExplosionProps> = ({ x, y, color }) => {
-  // Generate asymmetric particle data once
+  const reducedMotion = useReducedMotion();
   const particles = useMemo<ParticleData[]>(() => {
+    if (reducedMotion) return [];
     return Array.from({ length: PARTICLE_COUNT }, () => {
-      // Random angle (full 360 degrees)
       const angle = Math.random() * Math.PI * 2;
-      // Varied sizes (small pieces of the player)
       const size = 4 + Math.random() * 12;
-      // Varied distances
       const distance = 60 + Math.random() * 120;
-      // Staggered start times for more organic feel
       const delay = Math.random() * 100;
-      // Varied durations
       const duration = ANIMATION_DURATION * (0.6 + Math.random() * 0.4);
-
       return { angle, size, distance, delay, duration };
     });
-  }, []);
+  }, [reducedMotion]);
 
   return (
-    <View style={[styles.container, { left: x, top: y }]}>
-      {particles.map((data) => (
-        <Particle key={`${data.angle}-${data.delay}`} data={data} color={color} />
-      ))}
+    <View {...decorative} style={[styles.container, { left: x, top: y }]}>
+      {reducedMotion ? (
+        <View
+          style={{
+            width: 16,
+            height: 16,
+            borderRadius: 8,
+            marginLeft: -8,
+            marginTop: -8,
+            backgroundColor: color,
+            opacity: 0.85,
+          }}
+        />
+      ) : (
+        particles.map((data) => (
+          <Particle key={`${data.angle}-${data.delay}`} data={data} color={color} />
+        ))
+      )}
     </View>
   );
 };

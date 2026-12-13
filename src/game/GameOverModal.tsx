@@ -73,22 +73,24 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               {String(score)}
             </ChromeText>
             <Text testID="results.best" style={styles.best}>
-              Best {Math.max(bestScore, score)}
+              {t('play.best', { score: Math.max(bestScore, score) })}
             </Text>
-            {isNewBest && <Text style={styles.newBest}>New best</Text>}
-            {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} diamonds</Text>}
+            {isNewBest && <Text style={styles.newBest}>{t('play.newBest')}</Text>}
+            {shardsEarned > 0 && (
+              <Text style={styles.shards}>{t('play.diamondsEarned', { count: shardsEarned })}</Text>
+            )}
           </Animated.View>
           <View style={{ gap: 16 }}>
             <GlassButton
               testID="results.share"
-              title="Share score"
+              title={t('play.shareScore')}
               icon={<ShareIcon />}
               disabled={busy || !fatalHazard}
               variant="secondary"
               onPress={() => {
                 if (!fatalHazard) return;
                 void shareScore(fatalHazard.score, fatalHazard.seconds).catch(() =>
-                  Alert.alert('Could not share your score.', 'Try again.'),
+                  Alert.alert(t('play.shareFailed')),
                 );
               }}
             />
