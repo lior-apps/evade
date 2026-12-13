@@ -7,7 +7,7 @@ appId: ${APP_ID}
     id: settings.paywall
 - extendedWaitUntil:
     visible:
-      id: 'paywall.purchase|store.retry'
+      id: 'paywall.buy|store.retry'
     timeout: 12000
 - runFlow:
     when:
@@ -20,7 +20,7 @@ appId: ${APP_ID}
           id: store.retry
       - extendedWaitUntil:
           visible:
-            id: 'paywall.purchase|store.retry'
+            id: 'paywall.buy|store.retry'
           timeout: 12000
 - assertVisible:
     id: paywall.restore

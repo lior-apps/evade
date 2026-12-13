@@ -225,12 +225,16 @@ final class ReviewTour: XCTestCase {
     XCTAssertFalse(app.buttons["settings.help.account"].exists)
     capture("settings")
     tap("settings.paywall", timeout: 20)
-    let removeAds = app.buttons["paywall.purchase"]
-    let hasRemoveAds = removeAds.waitForExistence(timeout: 10)
-    if hasRemoveAds {
-      XCTAssertNotNil(removeAds.label.rangeOfCharacter(from: .decimalDigits))
+    let yearly = app.buttons["plan.yearly"]
+    let hasPlans = yearly.waitForExistence(timeout: 10)
+    if hasPlans {
+      XCTAssertTrue(app.buttons["plan.monthly"].exists)
+      XCTAssertTrue(app.buttons["paywall.buy"].exists)
+      if app.buttons["paywall.more"].exists {
+        app.buttons["paywall.more"].tap()
+        XCTAssertTrue(app.buttons["paywall.removeAds"].waitForExistence(timeout: 5))
+      }
       capture("remove-ads-price")
-      help("paywall.help.ads")
       Thread.sleep(forTimeInterval: 3)
     } else {
       capture("remove-ads-price-unavailable")

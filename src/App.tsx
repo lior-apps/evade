@@ -402,7 +402,7 @@ function syncProperties() {
     platform: Platform.OS,
     handedness: settings.handedness,
     soundtrack: settings.soundtrack,
-    plan: usePurchaseStore.getState().adsRemoved ? 'removeads' : 'free',
+    plan: usePurchaseStore.getState().plan,
     has_removed_ads: usePurchaseStore.getState().adsRemoved,
     high_score_bucket: scoreBucket(best),
   });

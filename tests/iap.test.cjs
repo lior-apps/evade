@@ -81,11 +81,17 @@ function createImports(state, store, sdk, platform) {
     '../state/purchaseStore': {
       usePurchaseStore: {
         getState: () => ({
+          setEntitlement: ({ adsRemoved }) => {
+            state.owned = adsRemoved;
+          },
           setAdsRemoved: (value) => {
             state.owned = value;
           },
         }),
       },
+    },
+    '@lior-apps/app-kit': {
+      adsRemoved: (entitlement) => Boolean(entitlement.pro || entitlement.remove_ads),
     },
     '../utils/environment': { isWeb: false, isExpoGo: false },
     '../i18n': {
@@ -93,7 +99,8 @@ function createImports(state, store, sdk, platform) {
         t: (key, opts = {}) =>
           ({
             'iap.restoreRequiresApp': 'Restore purchases requires the iOS or Android app.',
-            'iap.adsRestored': 'Remove ads restored.',
+            'iap.adsRestored': 'Remove Ads restored.',
+            'iap.proRestored': 'Evade Pro restored.',
             'iap.diamondsCredited': `${opts.count} diamonds credited.`,
             'iap.noneFound': 'No purchases found.',
             'iap.restoreFailed':
@@ -101,9 +108,20 @@ function createImports(state, store, sdk, platform) {
           })[key] ?? key,
       },
     },
-    './catalog': { PRODUCT_CATALOG: catalog },
+    './catalog': {
+      PRODUCT_CATALOG: catalog,
+      PLAN_PRODUCTS: {
+        yearly: catalog.YEARLY,
+        monthly: catalog.MONTHLY,
+        removeAds: catalog.REMOVE_ADS,
+      },
+    },
     './constants': {
-      IAP_PRODUCTS: { REMOVE_ADS: catalog.REMOVE_ADS.productId },
+      IAP_PRODUCTS: {
+        YEARLY: catalog.YEARLY.productId,
+        MONTHLY: catalog.MONTHLY.productId,
+        REMOVE_ADS: catalog.REMOVE_ADS.productId,
+      },
       SHARD_PACKS: Object.values(catalog).filter((pack) => pack.shards > 0),
     },
     './keys': { REVENUECAT_KEYS: { rcIosKey: 'appl_public', rcAndroidKey: 'goog_public' } },
@@ -163,7 +181,7 @@ test('entitlements update on launch, purchase, listener revocation and Restore',
   assert.equal(s.state.owned, false);
   assert.equal(await s.manager.purchaseRemoveAds(), true);
   assert.equal(s.state.owned, true);
-  assert.match(await s.manager.restorePurchases(), /Remove ads restored/);
+  assert.match(await s.manager.restorePurchases(), /Remove Ads restored/);
 });
 test('unknown packages and transactions are ignored; absent products cannot start checkout', async () => {
   const s = setup({ noProducts: true, transactions: [transaction('foreign', 'foreign')] });

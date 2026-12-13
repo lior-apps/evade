@@ -1,7 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { trackPaywallView } from '../analytics';
@@ -9,11 +18,19 @@ import { BUILD_INFO } from '../config/buildInfo';
 import { getRemoteFlags } from '../config/flags';
 import { saleBadge } from '../config/sale';
 import { themed, useColors } from '../const/colors';
+import type { PlanKind } from '../iap/catalog';
 import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { GlassButton } from './GlassButton';
-import { HelpButton } from './HelpButton';
 import { PriceRecovery } from './PriceRecovery';
+
+/** Short Pro lines; "No ads" is appended because Evade shows ads. */
+const PAYWALL_FEATURES = [
+  'Diamond rewards every run',
+  'Shapes, colors and trails',
+  'Saved high scores',
+  'Cloud sync when signed in',
+] as const;
 
 export const usePaywall = create<{
   source: string | null;
@@ -30,18 +47,19 @@ export const usePaywall = create<{
 export function Paywall() {
   const styles = useStyles();
   const { source, close } = usePaywall();
-  const owned = usePurchaseStore((s) => s.adsRemoved);
+  const isPro = usePurchaseStore((s) => s.isPro);
   const [busy, setBusy] = useState(false);
   useStoreProducts();
-  useTrackPaywall(source, owned);
+  useTrackPaywall(source, isPro);
   return (
-    <Modal visible={!!source && !owned} transparent animationType="fade" onRequestClose={close}>
+    <Modal visible={!!source && !isPro} transparent animationType="fade" onRequestClose={close}>
       <SafeAreaView style={styles.overlay}>
         <View style={styles.sheet} accessibilityViewIsModal>
           <PaywallHeader close={close} />
           <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
             <Offer close={close} busy={busy} setBusy={setBusy} />
             <RestorePurchases busy={busy} setBusy={setBusy} />
+            <LegalCopy />
             <PolicyLinks />
           </ScrollView>
         </View>
@@ -50,12 +68,13 @@ export function Paywall() {
   );
 }
 
-function useTrackPaywall(source: string | null, owned: boolean) {
+function useTrackPaywall(source: string | null, isPro: boolean) {
   const variant = getRemoteFlags().paywall_variant;
-  const price = iapManager.getRemoveAdsPrice();
+  useStoreProducts((s) => s.revision);
+  const ready = iapManager.isAvailable();
   useEffect(() => {
-    if (source && price && !owned) trackPaywallView(source, variant);
-  }, [source, variant, price, owned]);
+    if (source && ready && !isPro) trackPaywallView(source, variant);
+  }, [source, variant, ready, isPro]);
 }
 
 function PaywallHeader({ close }: { close: () => void }) {
@@ -92,76 +111,218 @@ function Offer({
   busy: boolean;
   setBusy: (busy: boolean) => void;
 }) {
+  const flags = getRemoteFlags();
+  const defaultPlan: Extract<PlanKind, 'yearly' | 'monthly'> =
+    flags.paywall_default_plan === 'monthly' ? 'monthly' : 'yearly';
+  const [selected, setSelected] = useState<Extract<PlanKind, 'yearly' | 'monthly'>>(defaultPlan);
+  useStoreProducts((s) => s.revision);
+  const hasSubs = iapManager.hasSubscriptionPrices();
+  const hasRemove = !!iapManager.getRemoveAdsPrice();
+
+  useEffect(() => {
+    setSelected(defaultPlan);
+  }, [defaultPlan]);
+
+  if (!hasSubs && !hasRemove) {
+    return <PriceRecovery />;
+  }
+
+  return (
+    <>
+      <PlanSwitcher
+        selected={selected}
+        onSelect={setSelected}
+        stacked={flags.paywall_variant === 'b'}
+      />
+      <FeatureList />
+      <MoreOptions close={close} busy={busy} setBusy={setBusy} />
+      <ContinueButton selected={selected} close={close} busy={busy} setBusy={setBusy} />
+    </>
+  );
+}
+
+function PlanSwitcher({
+  selected,
+  onSelect,
+  stacked,
+}: {
+  selected: Extract<PlanKind, 'yearly' | 'monthly'>;
+  onSelect: (kind: Extract<PlanKind, 'yearly' | 'monthly'>) => void;
+  stacked: boolean;
+}) {
+  const { fontScale } = useWindowDimensions();
+  const styles = useStyles();
+  const wrap = stacked || fontScale >= 1.3;
+  return (
+    <View style={[styles.plans, wrap && styles.plansStacked]}>
+      <PlanCard kind="yearly" selected={selected === 'yearly'} onSelect={onSelect} />
+      <PlanCard kind="monthly" selected={selected === 'monthly'} onSelect={onSelect} />
+    </View>
+  );
+}
+
+function PlanCard({
+  kind,
+  selected,
+  onSelect,
+}: {
+  kind: Extract<PlanKind, 'yearly' | 'monthly'>;
+  selected: boolean;
+  onSelect: (kind: Extract<PlanKind, 'yearly' | 'monthly'>) => void;
+}) {
+  const { t } = useTranslation();
   const styles = useStyles();
   const flags = getRemoteFlags();
-  const badge = saleBadge(flags, 'removeads', new Date());
-  const price = iapManager.getRemoveAdsPrice();
+  const price = iapManager.getPlanPrice(kind);
+  const period = kind === 'yearly' ? t('paywall.perYear') : t('paywall.perMonth');
+  const badge = saleBadge(flags, kind, new Date());
+  const label = kind === 'yearly' ? t('paywall.yearly') : t('paywall.monthly');
+  const testID = kind === 'yearly' ? 'plan.yearly' : 'plan.monthly';
   return (
-    <View style={styles.card}>
-      {price && badge ? (
-        <Text testID="paywall.sale" style={styles.badge}>
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${label}. ${price ?? t('store.loading')} ${period}`}
+      onPress={() => onSelect(kind)}
+      style={[styles.planCard, selected && styles.planCardSelected]}
+    >
+      <Text maxFontSizeMultiplier={2} style={styles.planName}>
+        {label}
+      </Text>
+      {badge ? (
+        <Text testID={kind === 'yearly' ? 'paywall.sale' : undefined} style={styles.badge}>
           {badge}
         </Text>
       ) : null}
-      {price ? (
-        <>
-          <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
-          <PlanFact variant={flags.paywall_variant} />
-        </>
-      ) : (
-        <PriceRecovery />
-      )}
-    </View>
+      <Text maxFontSizeMultiplier={2} style={styles.planPrice}>
+        {price ? `${price} / ${period}` : t('paywall.unavailable')}
+      </Text>
+    </Pressable>
   );
 }
 
-function PlanFact({ variant }: { variant: string }) {
+function FeatureList() {
   const { t } = useTranslation();
   const styles = useStyles();
   const colors = useColors();
-  const text = variant === 'b' ? t('paywall.doesNotRenew') : t('paywall.oneTime');
-  const help = Platform.OS === 'ios' ? t('paywall.helpIos') : t('paywall.helpAndroid');
+  const lines = [...PAYWALL_FEATURES, t('paywall.noAds')];
   return (
-    <View style={styles.fact}>
-      <Ionicons
-        name="checkmark"
-        size={20}
-        color={colors.textPrimary}
-        style={styles.check}
-        allowFontScaling={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      />
-      <Text maxFontSizeMultiplier={2} style={styles.factText}>
-        {text}
-      </Text>
-      <HelpButton topic={t('paywall.helpTopic')} text={help} testID="paywall.help.ads" />
+    <View style={styles.features}>
+      {lines.map((line) => (
+        <View key={line} style={styles.fact} accessible accessibilityLabel={line}>
+          <Ionicons
+            name="checkmark"
+            size={20}
+            color={colors.accent}
+            style={styles.check}
+            allowFontScaling={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
+          <Text maxFontSizeMultiplier={2} style={styles.factText}>
+            {line}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }
 
-function RemoveAdsButton({
-  price,
+function MoreOptions({
   close,
   busy,
   setBusy,
 }: {
-  price: string;
   close: () => void;
   busy: boolean;
   setBusy: (busy: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const styles = useStyles();
+  const adsRemoved = usePurchaseStore((s) => s.adsRemoved);
+  const price = iapManager.getRemoveAdsPrice();
+  const [open, setOpen] = useState(false);
+  const flags = getRemoteFlags();
+  const badge = saleBadge(flags, 'removeads', new Date());
+
+  if (adsRemoved || !price) return null;
+
+  if (!open) {
+    return (
+      <GlassButton
+        testID="paywall.more"
+        title={t('paywall.moreOptions')}
+        variant="secondary"
+        onPress={() => setOpen(true)}
+      />
+    );
+  }
+
   return (
-    <GlassButton
-      testID="paywall.purchase"
-      title={t('paywall.buy', { price })}
+    <Pressable
+      testID="paywall.removeAds"
+      accessibilityRole="button"
+      accessibilityLabel={`${t('paywall.removeAds')}. ${price}. ${t('paywall.oneTime')}`}
       disabled={busy}
       onPress={() => {
         if (busy) return;
         setBusy(true);
         void iapManager
           .purchaseRemoveAds()
+          .then((ok) => {
+            if (ok) close();
+            else if (ok === false) Alert.alert(t('paywall.notCompleted'), t('paywall.tryAgain'));
+          })
+          .finally(() => setBusy(false));
+      }}
+      style={styles.removeAdsCard}
+    >
+      <Text maxFontSizeMultiplier={2} style={styles.planName}>
+        {t('paywall.removeAds')}
+      </Text>
+      {badge ? (
+        <Text testID="paywall.sale" style={styles.badge}>
+          {badge}
+        </Text>
+      ) : null}
+      <Text maxFontSizeMultiplier={2} style={styles.planPrice}>
+        {`${price} · ${t('paywall.oneTime')}`}
+      </Text>
+      <Text maxFontSizeMultiplier={2} style={styles.removeAdsNote}>
+        {t('paywall.removeAdsNote')}
+      </Text>
+    </Pressable>
+  );
+}
+
+function ContinueButton({
+  selected,
+  close,
+  busy,
+  setBusy,
+}: {
+  selected: Extract<PlanKind, 'yearly' | 'monthly'>;
+  close: () => void;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const price = iapManager.getPlanPrice(selected);
+  let title = t('paywall.continue');
+  if (price && selected === 'yearly') title = t('paywall.subscribeYearly', { price });
+  else if (price) title = t('paywall.subscribeMonthly', { price });
+  return (
+    <GlassButton
+      testID="paywall.buy"
+      accessibilityLabel={title}
+      title={title}
+      disabled={busy || !price}
+      onPress={() => {
+        if (busy || !price) return;
+        setBusy(true);
+        void iapManager
+          .purchasePlan(selected)
           .then((ok) => {
             if (ok) close();
             else if (ok === false) Alert.alert(t('paywall.notCompleted'), t('paywall.tryAgain'));
@@ -190,6 +351,16 @@ function RestorePurchases({ busy, setBusy }: { busy: boolean; setBusy: (busy: bo
           .finally(() => setBusy(false));
       }}
     />
+  );
+}
+
+function LegalCopy() {
+  const { t } = useTranslation();
+  const styles = useStyles();
+  return (
+    <Text maxFontSizeMultiplier={2} style={styles.legal}>
+      {t('paywall.legal')}
+    </Text>
   );
 }
 
@@ -238,7 +409,7 @@ function PolicyLink({ testID, label, url }: { testID: string; label: string; url
   );
 }
 
-const useStyles = themed((colors) => ({
+const useSheetStyles = themed((colors) => ({
   overlay: {
     flex: 1,
     justifyContent: 'center',
@@ -255,14 +426,10 @@ const useStyles = themed((colors) => ({
     backgroundColor: colors.backgroundDeep,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
-  card: { backgroundColor: colors.backgroundPanel, borderRadius: 12, padding: 12, gap: 16 },
   scroll: { flexGrow: 0 },
   content: { gap: 16 },
   title: { flexShrink: 1, color: colors.accent, fontSize: 20, fontWeight: '600' },
-  badge: { color: colors.accent, fontSize: 14, lineHeight: 20 },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  check: { width: 24 },
-  factText: { color: colors.textPrimary, flex: 1 },
+  legal: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
   policy: {
     minHeight: 44,
     minWidth: 44,
@@ -274,3 +441,45 @@ const useStyles = themed((colors) => ({
   },
   policyText: { color: colors.accent, fontSize: 16, flexShrink: 1 },
 }));
+
+const useOfferStyles = themed((colors) => ({
+  plans: { flexDirection: 'row', gap: 16 },
+  plansStacked: { flexDirection: 'column' },
+  planCard: {
+    flex: 1,
+    minHeight: 74,
+    minWidth: 44,
+    padding: 12,
+    gap: 6,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.gridLines,
+    backgroundColor: colors.backgroundPanel,
+  },
+  planCardSelected: {
+    borderWidth: 2,
+    borderColor: colors.accent,
+    backgroundColor: colors.backgroundPanel,
+  },
+  planName: { color: colors.textPrimary, fontSize: 17, fontWeight: '600' },
+  planPrice: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  badge: { color: colors.accent, fontSize: 12, fontWeight: '700' },
+  features: { gap: 8 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  check: { width: 24 },
+  factText: { color: colors.textPrimary, flex: 1, fontSize: 14 },
+  removeAdsCard: {
+    minHeight: 44,
+    padding: 14,
+    gap: 4,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.gridLines,
+    backgroundColor: colors.backgroundPanel,
+  },
+  removeAdsNote: { color: colors.textMuted, fontSize: 12 },
+}));
+
+function useStyles() {
+  return { ...useSheetStyles(), ...useOfferStyles() };
+}
