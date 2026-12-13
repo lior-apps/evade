@@ -1,5 +1,9 @@
 // Adapted from MIT YesterdaysLemon/expo-ios-scene-lifecycle-plugin; see SCENE_PLUGIN_LICENSE.
 // shortcut: SDK 54 needs this iOS 27 scene bridge; remove when upgrading to Expo SDK 58 scene support.
+//
+// Debug/dev-client needs the classic AppDelegate order (startReactNative → super) so
+// expo-dev-launcher can autoSetupPrepare then autoSetupStart with a keyWindow.
+// Release keeps UIScene-only startup in SceneDelegate (iOS 27 requirement).
 const { withAppDelegate, withInfoPlist } = require('expo/config-plugins');
 
 const sceneConfigurationMethod = `  public func application(
@@ -12,6 +16,17 @@ const sceneConfigurationMethod = `  public func application(
     return configuration
   }
 `;
+
+const debugStartupBlock = `#if DEBUG
+    // expo-dev-launcher: startReactNative before super (autoSetupPrepare), keyWindow during super (autoSetupStart).
+    // Release creates the scene window in SceneDelegate instead.
+    window = UIWindow(frame: UIScreen.main.bounds)
+    window?.makeKeyAndVisible()
+    factory.startReactNative(
+      withModuleName: "main",
+      in: window,
+      launchOptions: launchOptions)
+#endif`;
 
 const sceneDelegateClass = `class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
@@ -29,6 +44,17 @@ const sceneDelegateClass = `class SceneDelegate: UIResponder, UIWindowSceneDeleg
       let factory = appDelegate.reactNativeFactory else {
       return
     }
+
+#if DEBUG
+    // Dev client already started React Native in AppDelegate.didFinishLaunching.
+    if appDelegate.window != nil {
+      window = appDelegate.window
+      if !connectionOptions.urlContexts.isEmpty {
+        self.scene(scene, openURLContexts: connectionOptions.urlContexts)
+      }
+      return
+    }
+#endif
 
     let nextWindow = UIWindow(windowScene: windowScene)
     window = nextWindow
@@ -85,12 +111,68 @@ function addInfoPlistSceneManifest(config) {
   });
 }
 
+function ensureDebugDevLauncherStartup(contents) {
+  if (contents.includes('expo-dev-launcher: startReactNative before super')) {
+    return contents;
+  }
+
+  // Already scene-patched (Firebase kept, startReactNative removed from AppDelegate).
+  const firebaseOnlyPattern =
+    /(#if os\(iOS\) \|\| os\(tvOS\)\n)([\s\S]*?FirebaseApp\.configure\(\)\n(?:\/\/ @generated end[^\n]*\n)?)(#endif)/;
+
+  if (
+    firebaseOnlyPattern.test(contents) &&
+    !contents.includes('window = UIWindow(frame: UIScreen.main.bounds)')
+  ) {
+    return contents.replace(firebaseOnlyPattern, `$1$2${debugStartupBlock}\n$3`);
+  }
+
+  return contents;
+}
+
+function ensureSceneDelegateDebugGuard(contents) {
+  if (contents.includes('Dev client already started React Native')) {
+    return contents;
+  }
+
+  const insertAfterFactoryGuard =
+    /guard let appDelegate = UIApplication\.shared\.delegate as\? AppDelegate,\n\s*let factory = appDelegate\.reactNativeFactory else \{\n\s*return\n\s*\}\n\n\s*let nextWindow = UIWindow\(windowScene: windowScene\)/;
+
+  if (!insertAfterFactoryGuard.test(contents)) {
+    return contents;
+  }
+
+  return contents.replace(
+    insertAfterFactoryGuard,
+    `guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+      let factory = appDelegate.reactNativeFactory else {
+      return
+    }
+
+#if DEBUG
+    // Dev client already started React Native in AppDelegate.didFinishLaunching.
+    if appDelegate.window != nil {
+      window = appDelegate.window
+      if !connectionOptions.urlContexts.isEmpty {
+        self.scene(scene, openURLContexts: connectionOptions.urlContexts)
+      }
+      return
+    }
+#endif
+
+    let nextWindow = UIWindow(windowScene: windowScene)`,
+  );
+}
+
 function patchAppDelegate(contents) {
   if (contents.includes('class SceneDelegate: UIResponder, UIWindowSceneDelegate')) {
-    return contents.replace(
+    let next = contents.replace(
       'launchOptions: nil)',
       'launchOptions: connectionOptions.urlContexts.first.map { [UIApplication.LaunchOptionsKey.url: $0.url] })',
     );
+    next = ensureDebugDevLauncherStartup(next);
+    next = ensureSceneDelegateDebugGuard(next);
+    return next;
   }
 
   let nextContents = contents;
@@ -108,6 +190,7 @@ function patchAppDelegate(contents) {
     startupBlockPattern,
     `#if os(iOS) || os(tvOS)
 $1
+${debugStartupBlock}
 #endif`,
   );
 
