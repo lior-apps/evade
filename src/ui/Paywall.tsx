@@ -265,17 +265,15 @@ function MoreOptions({
       accessibilityRole="button"
       accessibilityLabel={`${t('paywall.removeAds')}. ${price}. ${t('paywall.oneTime')}`}
       disabled={busy}
-      onPress={() => {
-        if (busy) return;
-        setBusy(true);
-        void iapManager
-          .purchaseRemoveAds()
-          .then((ok) => {
-            if (ok) close();
-            else if (ok === false) Alert.alert(t('paywall.notCompleted'), t('paywall.tryAgain'));
-          })
-          .finally(() => setBusy(false));
-      }}
+      onPress={() =>
+        void runPurchase(
+          () => iapManager.purchaseRemoveAds(),
+          busy,
+          setBusy,
+          close,
+          () => Alert.alert(t('paywall.notCompleted'), t('paywall.tryAgain')),
+        )
+      }
       style={styles.removeAdsCard}
     >
       <Text maxFontSizeMultiplier={2} style={styles.planName}>
@@ -319,18 +317,35 @@ function ContinueButton({
       title={title}
       disabled={busy || !price}
       onPress={() => {
-        if (busy || !price) return;
-        setBusy(true);
-        void iapManager
-          .purchasePlan(selected)
-          .then((ok) => {
-            if (ok) close();
-            else if (ok === false) Alert.alert(t('paywall.notCompleted'), t('paywall.tryAgain'));
-          })
-          .finally(() => setBusy(false));
+        if (!price) return;
+        void runPurchase(
+          () => iapManager.purchasePlan(selected),
+          busy,
+          setBusy,
+          close,
+          () => Alert.alert(t('paywall.notCompleted'), t('paywall.tryAgain')),
+        );
       }}
     />
   );
+}
+
+async function runPurchase(
+  buy: () => Promise<boolean | null>,
+  busy: boolean,
+  setBusy: (busy: boolean) => void,
+  close: () => void,
+  failed: () => void,
+) {
+  if (busy) return;
+  setBusy(true);
+  try {
+    const ok = await buy();
+    if (ok) close();
+    else if (ok === false) failed();
+  } finally {
+    setBusy(false);
+  }
 }
 
 function RestorePurchases({ busy, setBusy }: { busy: boolean; setBusy: (busy: boolean) => void }) {
