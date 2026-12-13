@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
@@ -16,11 +17,11 @@ const useFeedbackSheet = create<{
   close: () => set({ visible: false }),
 }));
 
-function buildFeedbackMailto(): string {
+function buildFeedbackMailto(subject: string): string {
   const versionLine = formatVersionLine();
   const osInfo = `${Platform.OS} ${String(Platform.Version)}`;
   const body = `\n\n---\n${versionLine}\nDevice: ${osInfo}\n`;
-  return `mailto:${BUILD_INFO.supportEmail}?subject=${encodeURIComponent('Evade Feedback')}&body=${encodeURIComponent(body)}`;
+  return `mailto:${BUILD_INFO.supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export function openFeedbackSheet(): void {
@@ -28,8 +29,8 @@ export function openFeedbackSheet(): void {
 }
 
 export function ShakeFeedbackModal() {
+  const { t } = useTranslation();
   const styles = useStyles();
-
   const { visible, close } = useFeedbackSheet();
   const setShakeFeedbackEnabled = useSettingsStore((s) => s.setShakeFeedbackEnabled);
 
@@ -40,45 +41,54 @@ export function ShakeFeedbackModal() {
           style={styles.sheet}
           contentContainerStyle={{ gap: 16 }}
           testID="feedback.sheet"
+          accessibilityViewIsModal
         >
           <Text
+            accessibilityRole="header"
             numberOfLines={1}
             adjustsFontSizeToFit
             maxFontSizeMultiplier={2}
             style={styles.title}
           >
-            Send feedback?
+            {t('feedback.title')}
           </Text>
-          <Text style={styles.body}>
-            Open your mail app to send feedback to {BUILD_INFO.supportEmail}.
-          </Text>
+          <Text style={styles.body}>{t('feedback.body', { email: BUILD_INFO.supportEmail })}</Text>
           <GlassButton
             testID="feedback.send"
-            title="Send"
+            title={t('common.send')}
             onPress={() => {
-              void Linking.openURL(buildFeedbackMailto())
+              void Linking.openURL(buildFeedbackMailto(t('feedback.subject')))
                 .then(close)
                 .catch(() =>
-                  Alert.alert('Could not open Mail.', `Email ${BUILD_INFO.supportEmail}.`, [
-                    { text: 'Cancel', style: 'cancel' },
-                    {
-                      text: 'Copy email',
-                      onPress: () => Clipboard.setString(BUILD_INFO.supportEmail),
-                    },
-                  ]),
+                  Alert.alert(
+                    t('feedback.couldNotOpenMail'),
+                    t('feedback.emailInstead', { email: BUILD_INFO.supportEmail }),
+                    [
+                      { text: t('common.cancel'), style: 'cancel' },
+                      {
+                        text: t('common.copyEmail'),
+                        onPress: () => Clipboard.setString(BUILD_INFO.supportEmail),
+                      },
+                    ],
+                  ),
                 );
             }}
           />
           <GlassButton
             testID="feedback.disable"
-            title="Don't ask on shake"
+            title={t('feedback.dontAskOnShake')}
             variant="secondary"
             onPress={() => {
               setShakeFeedbackEnabled(false);
               close();
             }}
           />
-          <GlassButton testID="feedback.close" title="Close" variant="secondary" onPress={close} />
+          <GlassButton
+            testID="feedback.close"
+            title={t('common.close')}
+            variant="secondary"
+            onPress={close}
+          />
         </ScrollView>
       </SafeAreaView>
     </Modal>

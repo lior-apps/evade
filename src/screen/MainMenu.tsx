@@ -113,7 +113,7 @@ function MenuActions({
   return (
     <View style={[styles.bottom, { gap: bottomGap }, wide && styles.wideBottom]}>
       <Text maxFontSizeMultiplier={2} style={[styles.best, { marginBottom: bestGap }]}>
-        Best {bestScore}
+        {t('mainMenu.best', { score: bestScore })}
       </Text>
       <View style={styles.secondaryRow}>
         <View style={pair}>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Modal, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
@@ -17,8 +18,8 @@ export const useTrackingExplanation = create<{
 }));
 
 export function TrackingExplanationModal() {
+  const { t } = useTranslation();
   const styles = useStyles();
-
   const { visible, close } = useTrackingExplanation();
   const setTrackingExplained = useSettingsStore((s) => s.setTrackingExplained);
 
@@ -36,25 +37,28 @@ export function TrackingExplanationModal() {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleNotNow}>
       <SafeAreaView style={styles.overlay}>
-        <View style={styles.sheet} testID="tracking.explanation">
+        <View style={styles.sheet} testID="tracking.explanation" accessibilityViewIsModal>
           <Text
+            accessibilityRole="header"
             numberOfLines={1}
             adjustsFontSizeToFit
             maxFontSizeMultiplier={2}
             style={styles.title}
           >
-            Ad preferences
+            {t('common.adPreferences')}
           </Text>
           <ScrollView style={{ flexShrink: 1 }}>
-            <Text style={styles.body}>
-              Allow tracking to help measure ad performance. You can play without tracking.
-            </Text>
+            <Text style={styles.body}>{t('tracking.body')}</Text>
           </ScrollView>
-          <GlassButton testID="tracking.continue" title="Continue" onPress={handleContinue} />
+          <GlassButton
+            testID="tracking.continue"
+            title={t('common.continue')}
+            onPress={handleContinue}
+          />
           {Platform.OS === 'android' && (
             <GlassButton
               testID="tracking.notNow"
-              title="Not now"
+              title={t('common.notNow')}
               variant="secondary"
               onPress={handleNotNow}
             />
