@@ -23,6 +23,8 @@ const icons = {
   code: 'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16',
 };
 
+const switchSlop = { top: 8, bottom: 8, left: 8, right: 8 };
+
 export function Group({
   title,
   children,
@@ -33,18 +35,20 @@ export function Group({
   testID?: string;
 }) {
   const styles = useStyles();
-
   return (
     <View testID={testID}>
-      <Text accessibilityRole="header" style={styles.heading}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.heading}>
         {title}
       </Text>
       <View style={styles.group}>{children}</View>
     </View>
   );
 }
+
+type LinkKind = 'external' | 'internal';
+type IconName = keyof typeof icons | 'help' | 'share';
 type Props = {
-  icon: keyof typeof icons | 'help' | 'share';
+  icon: IconName;
   title: string;
   value?: string;
   testID?: string;
@@ -54,7 +58,9 @@ type Props = {
   onPress?: () => void;
   toggle?: boolean;
   onToggle?: (value: boolean) => void;
+  link?: LinkKind;
 };
+
 export function Row({
   icon,
   title,
@@ -66,82 +72,211 @@ export function Row({
   onPress,
   toggle,
   onToggle,
+  link,
 }: Props) {
   const styles = useStyles();
-  const colors = useColors();
-
-  const tint = danger ? colors.danger : colors.accent;
   const label = value ? `${title}, ${value}` : title;
-  const content = (
-    <>
-      <View style={[styles.icon, { backgroundColor: `${tint}20` }]}>
-        {icon === 'share' && <ShareIcon />}
-        {icon === 'help' && <Ionicons name="help-circle-outline" size={21} color={tint} />}
-        {icon !== 'share' && icon !== 'help' && (
-          <Svg width={19} height={19} viewBox="0 0 24 24">
-            <Path
-              d={icons[icon]}
-              stroke={tint}
-              strokeWidth={1.9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
-          </Svg>
-        )}
-      </View>
-      <View style={styles.labels}>
-        <Text maxFontSizeMultiplier={2} style={[styles.label, danger && { color: tint }]}>
-          {title}
-        </Text>
-        {value && (
-          <Text maxFontSizeMultiplier={2} style={styles.value}>
-            {value}
-          </Text>
-        )}
-      </View>
-      {onToggle && (
-        <Switch
-          accessibilityLabel={title}
-          value={toggle}
-          onValueChange={onToggle}
-          trackColor={{ true: colors.switchTrack }}
-        />
-      )}
-      {onPress && (
-        <Text allowFontScaling={false} style={styles.arrow}>
-          ›
-        </Text>
-      )}
-    </>
-  );
   return (
     <View style={styles.row}>
-      {onPress ? (
-        <Pressable
-          testID={testID}
-          accessibilityRole="button"
-          accessibilityLabel={icon === 'help' ? 'Help' : label}
-          disabled={disabled}
+      <RowMain
+        testID={testID}
+        disabled={disabled}
+        label={label}
+        link={link}
+        onPress={onPress}
+        labeled={!onToggle}
+      >
+        <RowIcon icon={icon} danger={danger} />
+        <RowTitle title={title} value={value} danger={danger} link={link} />
+        <RowTrailing
+          link={link}
+          danger={danger}
+          label={label}
+          toggle={toggle}
           onPress={onPress}
-          style={({ pressed }) => [styles.inner, (pressed || disabled) && { opacity: 0.95 }]}
-        >
-          {content}
-        </Pressable>
-      ) : (
-        <View style={styles.inner}>{content}</View>
-      )}
+          onToggle={onToggle}
+        />
+      </RowMain>
       {children}
     </View>
   );
 }
+
+function RowMain({
+  testID,
+  disabled,
+  label,
+  link,
+  onPress,
+  labeled,
+  children,
+}: {
+  testID?: string;
+  disabled?: boolean;
+  label: string;
+  link?: LinkKind;
+  onPress?: () => void;
+  labeled: boolean;
+  children: ReactNode;
+}) {
+  const styles = useStyles();
+  if (onPress) {
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole={link === 'external' ? 'link' : 'button'}
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: !!disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        style={({ pressed }) => [styles.inner, (pressed || disabled) && styles.dimmed]}
+      >
+        {children}
+      </Pressable>
+    );
+  }
+  if (!labeled) {
+    return (
+      <View testID={testID} style={styles.inner}>
+        {children}
+      </View>
+    );
+  }
+  return (
+    <View testID={testID} accessible accessibilityLabel={label} style={styles.inner}>
+      {children}
+    </View>
+  );
+}
+
+function RowIcon({ icon, danger }: { icon: IconName; danger?: boolean }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const tint = danger ? colors.danger : colors.accent;
+  return (
+    <View
+      style={[styles.icon, { backgroundColor: `${tint}20` }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <RowGlyph icon={icon} tint={tint} />
+    </View>
+  );
+}
+
+function RowGlyph({ icon, tint }: { icon: IconName; tint: string }) {
+  if (icon === 'share') return <ShareIcon />;
+  if (icon === 'help') {
+    return <Ionicons name="help-circle-outline" size={21} color={tint} allowFontScaling={false} />;
+  }
+  return (
+    <Svg width={19} height={19} viewBox="0 0 24 24">
+      <Path
+        d={icons[icon]}
+        stroke={tint}
+        strokeWidth={1.9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </Svg>
+  );
+}
+
+function RowTitle({
+  title,
+  value,
+  danger,
+  link,
+}: {
+  title: string;
+  value?: string;
+  danger?: boolean;
+  link?: LinkKind;
+}) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <View
+      style={styles.labels}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Text
+        maxFontSizeMultiplier={2}
+        style={[styles.label, { color: titleColor(colors, danger, link) }]}
+      >
+        {title}
+      </Text>
+      {value ? (
+        <Text maxFontSizeMultiplier={2} style={styles.value}>
+          {value}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function titleColor(colors: ReturnType<typeof useColors>, danger?: boolean, link?: LinkKind) {
+  if (danger) return colors.danger;
+  if (link) return colors.accent;
+  return colors.textPrimary;
+}
+
+function RowTrailing({
+  link,
+  danger,
+  label,
+  toggle,
+  onPress,
+  onToggle,
+}: {
+  link?: LinkKind;
+  danger?: boolean;
+  label: string;
+  toggle?: boolean;
+  onPress?: () => void;
+  onToggle?: (value: boolean) => void;
+}) {
+  const colors = useColors();
+  if (onToggle) {
+    return (
+      <Switch
+        accessibilityLabel={label}
+        value={!!toggle}
+        onValueChange={onToggle}
+        hitSlop={switchSlop}
+        trackColor={{ true: colors.switchTrack }}
+      />
+    );
+  }
+  if (!onPress && !link) return null;
+  const name = link === 'external' ? 'arrow-up-right-box-outline' : 'chevron-forward';
+  return (
+    <Ionicons
+      name={name}
+      size={20}
+      color={trailingColor(colors, danger, link)}
+      allowFontScaling={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+    />
+  );
+}
+
+function trailingColor(colors: ReturnType<typeof useColors>, danger?: boolean, link?: LinkKind) {
+  if (danger) return colors.danger;
+  if (link) return colors.accent;
+  return colors.textMuted;
+}
+
 const useStyles = themed((colors) => ({
   heading: {
     color: colors.textMuted,
     fontWeight: '600',
     fontSize: 14,
     marginLeft: 12,
-    marginBottom: 16,
+    marginBottom: 8,
   },
   group: {
     backgroundColor: colors.backgroundPanel,
@@ -157,16 +292,25 @@ const useStyles = themed((colors) => ({
     borderColor: colors.gridLines,
   },
   inner: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
     minHeight: Platform.OS === 'ios' ? 52 : 60,
     paddingVertical: 9,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  icon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  labels: { flex: 1 },
+  dimmed: { opacity: 0.95 },
+  icon: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  labels: { flex: 1, minWidth: 0 },
   label: { color: colors.textPrimary, fontSize: 16 },
   value: { color: colors.textMuted, fontSize: 14 },
-  arrow: { color: colors.textMuted, fontSize: 24 },
 }));
