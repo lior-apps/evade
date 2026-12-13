@@ -163,7 +163,12 @@ const layout = StyleSheet.create({
 const useStyles = themed((colors) => ({
   ...layout,
   container: { flex: 1, backgroundColor: colors.backgroundDeep },
-  emptyText: { fontSize: 20, fontWeight: 'bold', color: colors.textPrimary, marginBottom: 16 },
+  emptyText: {
+    fontSize: 20,
+    fontFamily: 'HazardDisplay',
+    color: colors.textPrimary,
+    marginBottom: 16,
+  },
   emptySubtext: { fontSize: 14, color: colors.textMuted },
   tableHeader: {
     flexDirection: 'row',
@@ -184,7 +189,7 @@ const useStyles = themed((colors) => ({
   },
   rankText: { color: colors.textPrimary, fontSize: 16, fontWeight: '600' },
   firstPlaceRank: { color: colors.accent, fontSize: 18, fontWeight: 'bold' },
-  scoreText: { fontSize: 18, fontWeight: 'bold', color: colors.accent },
+  scoreText: { fontSize: 18, fontFamily: 'HazardDisplay', color: colors.accent },
   dateText: { fontSize: 14, color: colors.textMuted },
 }));
 
