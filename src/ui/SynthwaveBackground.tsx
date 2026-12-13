@@ -5,11 +5,11 @@ import Animated, {
   cancelAnimation,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import { allowsLoop, decorative, useReduceMotion } from '../a11y/reduceMotion';
 import { themed } from '../const/colors';
 import { Enemy } from '../entity/Enemy';
 
@@ -30,15 +30,16 @@ export const SynthwaveBackground: React.FC<SynthwaveBackgroundProps> = ({
   const styles = useStyles();
 
   const drift = useSharedValue(0);
-  const reducedMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   useEffect(() => {
-    if (showHazards && !reducedMotion)
+    if (showHazards && allowsLoop(reduceMotion))
       drift.value = withRepeat(withTiming(24, { duration: 6500 }), -1, true);
+    else drift.value = 0;
     return () => cancelAnimation(drift);
-  }, [showHazards, drift, reducedMotion]);
+  }, [showHazards, drift, reduceMotion]);
   const motion = useAnimatedStyle(() => ({ transform: [{ translateY: drift.value }] }));
   return (
-    <View style={styles.background} pointerEvents="none" accessible={false} aria-hidden>
+    <View {...decorative} style={styles.background} pointerEvents="none" aria-hidden>
       {showHazards && (
         <Animated.View style={[StyleSheet.absoluteFill, motion]}>
           <View

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   InteractionManager,
@@ -11,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { announce } from '../a11y/reduceMotion';
 import { adManager } from '../ads/adManager';
 import { trackDiamondSheetOpened } from '../analytics';
 import { themed } from '../const/colors';
@@ -22,6 +24,7 @@ import { HelpButton } from './HelpButton';
 import { PriceRecovery } from './PriceRecovery';
 
 function useDiamondSheet() {
+  const { t } = useTranslation();
   useStoreProducts();
   const { balance, canWatchRewardedAd, recordRewardedAd } = useShardStore();
   const insets = useSafeAreaInsets();
@@ -36,7 +39,7 @@ function useDiamondSheet() {
     start?.();
   };
   useStoreAvailability(visible, setAdReady);
-  const buy = createDiamondCheckout(busy, setBusy);
+  const buy = createDiamondCheckout(busy, setBusy, t);
   const watchAd = () => {
     if (busy || !canWatchRewardedAd() || !adManager.isRewardedReady()) return;
     setBusy(true);
@@ -45,7 +48,12 @@ function useDiamondSheet() {
       void adManager
         .showRewarded(() => recordRewardedAd(), 'shards')
         .then((success) => {
-          if (!success) Alert.alert('Ad unavailable', 'Please try again later.');
+          if (!success) {
+            Alert.alert(t('diamonds.adUnavailable'), t('diamonds.adUnavailableMessage'));
+            announce(t('diamonds.adUnavailable'));
+          } else {
+            announce(t('diamonds.pack', { count: useShardStore.getState().balance }));
+          }
         })
         .finally(() => {
           setBusy(false);
@@ -70,16 +78,22 @@ function useDiamondSheet() {
     adReady,
   };
 }
-function createDiamondCheckout(busy: boolean, setBusy: (busy: boolean) => void) {
+function createDiamondCheckout(
+  busy: boolean,
+  setBusy: (busy: boolean) => void,
+  t: ReturnType<typeof useTranslation>['t'],
+) {
   return async (productId: string) => {
     if (busy) return;
     setBusy(true);
     try {
-      if ((await iapManager.purchaseShards(productId)) === false)
-        Alert.alert(
-          'Purchase unavailable',
-          'The purchase was not completed. Pending store purchases will retry when the app opens.',
-        );
+      const ok = await iapManager.purchaseShards(productId);
+      if (ok === false) {
+        Alert.alert(t('iap.unavailable'), t('iap.pending'));
+        announce(t('iap.unavailable'));
+      } else if (ok) {
+        announce(t('diamonds.pack', { count: useShardStore.getState().balance }));
+      }
     } finally {
       setBusy(false);
     }
@@ -104,16 +118,16 @@ function useStoreAvailability(
 }
 
 export function ShardBalance() {
+  const { t } = useTranslation();
   const styles = useStyles();
-
   const diamondSheet = useDiamondSheet();
   return (
     <>
       <Pressable
         testID="diamonds.open"
         accessibilityRole="button"
-        accessibilityLabel={`Diamonds: ${diamondSheet.balance}. Get more diamonds`}
-        accessibilityHint="Opens diamond purchases and rewarded ads"
+        accessibilityLabel={t('diamonds.balanceLabel', { count: diamondSheet.balance })}
+        accessibilityHint={t('diamonds.hint')}
         onPress={() => {
           trackDiamondSheetOpened();
           diamondSheet.setVisible(true);
@@ -139,13 +153,13 @@ export function ShardBalance() {
         <View style={styles.overlay}>
           <Pressable
             style={StyleSheet.absoluteFill}
-            accessibilityLabel="Dismiss diamonds sheet"
+            accessibilityLabel={t('diamonds.dismiss')}
             accessibilityRole="button"
             onPress={() => diamondSheet.setVisible(false)}
           />
           <View
             accessibilityViewIsModal
-            accessibilityLabel="Get diamonds"
+            accessibilityLabel={t('diamonds.getMore')}
             style={[styles.sheet, { paddingBottom: Math.max(16, diamondSheet.insets.bottom) }]}
           >
             <View style={styles.header}>
@@ -156,11 +170,11 @@ export function ShardBalance() {
                 accessibilityRole="header"
                 style={styles.title}
               >
-                Diamonds
+                {t('diamonds.title')}
               </Text>
               <GlassButton
-                title="Close"
-                accessibilityLabel="Close diamonds"
+                title={t('common.close')}
+                accessibilityLabel={t('diamonds.close')}
                 variant="secondary"
                 onPress={() => diamondSheet.setVisible(false)}
               />
@@ -207,6 +221,7 @@ function DiamondOffers({
   ReturnType<typeof useDiamondSheet>,
   'balance' | 'checkoutEnabled' | 'buy' | 'busy' | 'watchAd' | 'dailyLimit' | 'adReady'
 >) {
+  const { t } = useTranslation();
   const styles = useStyles();
 
   return (
@@ -227,8 +242,16 @@ function DiamondOffers({
         return (
           <GlassButton
             key={pack.productId}
-            title={`${pack.shards} diamonds${price ? ` · ${price}` : ''}`}
-            accessibilityLabel={`Buy ${pack.shards} diamonds${price ? ` for ${price}` : ''}`}
+            title={
+              price
+                ? t('diamonds.packPriced', { count: pack.shards, price })
+                : t('diamonds.pack', { count: pack.shards })
+            }
+            accessibilityLabel={
+              price
+                ? t('diamonds.buyPackPriced', { count: pack.shards, price })
+                : t('diamonds.buyPack', { count: pack.shards })
+            }
             onPress={() => void buy(pack.productId)}
             disabled={busy || !iapManager.canPurchaseShards(pack.productId)}
             variant="secondary"
@@ -237,17 +260,18 @@ function DiamondOffers({
         );
       })}
       {adReady && !dailyLimit && (
-        <GlassButton title="Watch ad · +10" onPress={watchAd} disabled={busy} style={styles.row} />
+        <GlassButton
+          title={t('diamonds.watchAd')}
+          onPress={watchAd}
+          disabled={busy}
+          style={styles.row}
+        />
       )}
-      {dailyLimit && <Text style={styles.notice}>Daily ad limit reached.</Text>}
+      {dailyLimit && <Text style={styles.notice}>{t('diamonds.dailyLimit')}</Text>}
       {checkoutEnabled && (
         <HelpButton
-          topic="Diamonds"
-          text={
-            Platform.OS === 'ios'
-              ? 'Your diamond balance is saved on this device. Spend diamonds in the Shop to unlock cosmetics.'
-              : "Sign in from Settings to sync diamonds across devices. Keep this device's data when signed out."
-          }
+          topic={t('diamonds.helpTopic')}
+          text={Platform.OS === 'ios' ? t('diamonds.helpIos') : t('diamonds.helpAndroid')}
           testID="diamonds.help.purchases"
         />
       )}

@@ -116,7 +116,7 @@ export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
               </View>
             ) : (
               <GlassButton
-                title={t('continue.watchAd', 'Watch Ad to Continue')}
+                title={t('continue.watchAd')}
                 onPress={handleWatchAd}
                 variant="primary"
                 disabled={!adManager.isRewardedReady()}

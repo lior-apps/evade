@@ -5,10 +5,12 @@ import Animated, {
   Easing,
   type SharedValue,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import { decorative } from '../a11y/reduceMotion';
 import { themed } from '../const/colors';
 
 interface Star {
@@ -20,12 +22,15 @@ interface Star {
   duration: number;
 }
 
-const StarParticle: React.FC<{ star: Star }> = ({ star }) => {
+const StarParticle: React.FC<{ star: Star; animate: boolean }> = ({ star, animate }) => {
   const styles = useStyles();
-
-  const opacity = useSharedValue(star.opacity * 0.3);
+  const opacity = useSharedValue(animate ? star.opacity * 0.3 : star.opacity);
 
   useEffect(() => {
+    if (!animate) {
+      opacity.value = star.opacity;
+      return;
+    }
     opacity.value = withRepeat(
       withTiming(star.opacity, {
         duration: star.duration,
@@ -34,7 +39,7 @@ const StarParticle: React.FC<{ star: Star }> = ({ star }) => {
       -1,
       true,
     );
-  }, [opacity, star.duration, star.opacity]);
+  }, [animate, opacity, star.duration, star.opacity]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
@@ -42,6 +47,7 @@ const StarParticle: React.FC<{ star: Star }> = ({ star }) => {
 
   return (
     <Animated.View
+      {...decorative}
       style={[
         styles.star,
         {
@@ -65,7 +71,7 @@ interface StarFieldProps {
 
 export const StarField: React.FC<StarFieldProps> = ({ count = 50, parallaxX, parallaxY }) => {
   const styles = useStyles();
-
+  const reducedMotion = useReducedMotion();
   const { width, height } = useWindowDimensions();
 
   const stars = useMemo(() => {
@@ -79,18 +85,19 @@ export const StarField: React.FC<StarFieldProps> = ({ count = 50, parallaxX, par
     }));
   }, [count, width, height]);
 
-  // Stars move opposite to tilt at 0.3x speed (distant = slow, inverted)
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: -(parallaxX?.value ?? 0) * 0.3 },
-      { translateY: -(parallaxY?.value ?? 0) * 0.3 },
-    ],
+    transform: reducedMotion
+      ? []
+      : [
+          { translateX: -(parallaxX?.value ?? 0) * 0.3 },
+          { translateY: -(parallaxY?.value ?? 0) * 0.3 },
+        ],
   }));
 
   return (
-    <Animated.View style={[styles.container, animatedStyle]} pointerEvents="none">
+    <Animated.View style={[styles.container, animatedStyle]} pointerEvents="none" {...decorative}>
       {stars.map((star) => (
-        <StarParticle key={star.id} star={star} />
+        <StarParticle key={star.id} star={star} animate={!reducedMotion} />
       ))}
     </Animated.View>
   );

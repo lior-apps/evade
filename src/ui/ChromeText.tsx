@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Text, type TextStyle } from 'react-native';
+import { type AccessibilityRole, Text, type TextStyle } from 'react-native';
 import { useColors } from '../const/colors';
 
 interface ChromeTextProps {
@@ -7,14 +7,28 @@ interface ChromeTextProps {
   children: string;
   size?: number;
   style?: TextStyle;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  accessibilityRole?: AccessibilityRole;
 }
 
-export const ChromeText: React.FC<ChromeTextProps> = ({ children, size = 48, style, testID }) => {
+export const ChromeText: React.FC<ChromeTextProps> = ({
+  children,
+  size = 48,
+  style,
+  testID,
+  accessibilityLabel,
+  accessibilityHint,
+  accessibilityRole,
+}) => {
   const colors = useColors();
   return (
     <Text
       testID={testID}
-      maxFontSizeMultiplier={size >= 44 ? 1.25 : 1.8}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityRole={accessibilityRole}
+      maxFontSizeMultiplier={size >= 80 ? 1.5 : 2}
       numberOfLines={1}
       adjustsFontSizeToFit
       minimumFontScale={0.25}

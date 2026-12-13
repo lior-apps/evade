@@ -3,6 +3,7 @@ import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-nativ
 import { create } from 'zustand';
 import { trackIapCompleted, trackIapFailed, trackIapInitiated } from '../analytics';
 import { logStoreTransaction } from '../analytics/storeTransaction';
+import i18n from '../i18n';
 import { useCommerceStore, waitForCommerce } from '../state/commerceStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { isExpoGo, isWeb } from '../utils/environment';
@@ -142,14 +143,18 @@ class IAPManager {
   async restorePurchases(): Promise<string> {
     try {
       await this.initialize();
-      if (!this.connection) return 'Restore Purchases requires the iOS or Android app.';
+      if (!this.connection) return i18n.t('iap.restoreRequiresApp');
       const info = await Purchases.restorePurchases();
       const credited = await this.reconcile(info);
-      const restored = info.entitlements.active.remove_ads ? 'Remove Ads restored.' : '';
-      if (credited) return [restored, `${credited} diamonds credited.`].filter(Boolean).join('\n');
-      return restored || 'No purchases found.';
+      const restored = info.entitlements.active.remove_ads ? i18n.t('iap.adsRestored') : '';
+      if (credited) {
+        return [restored, i18n.t('iap.diamondsCredited', { count: credited })]
+          .filter(Boolean)
+          .join('\n');
+      }
+      return restored || i18n.t('iap.noneFound');
     } catch {
-      return 'Could not restore purchases. Check your connection and store account, then try again.';
+      return i18n.t('iap.restoreFailed');
     }
   }
   getRemoveAdsPrice(): string | undefined {

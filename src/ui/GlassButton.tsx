@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useState } from 'react';
-import { Pressable, Text, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, type ViewStyle } from 'react-native';
 import { themed } from '../const/colors';
 
 interface GlassButtonProps {
@@ -13,6 +13,7 @@ interface GlassButtonProps {
   style?: ViewStyle;
   disabled?: boolean;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
 }
 
 export const GlassButton: React.FC<GlassButtonProps> = ({
@@ -25,6 +26,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   style,
   disabled = false,
   accessibilityLabel,
+  accessibilityHint,
 }) => {
   const styles = useStyles();
 
@@ -40,6 +42,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       onPress={onPress}
       disabled={disabled}
@@ -56,7 +59,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
     >
       {icon}
       <Text
-        maxFontSizeMultiplier={size === 'large' ? 1.6 : 2}
+        maxFontSizeMultiplier={2}
         style={[
           styles.text,
           size === 'large' && styles.largeText,
@@ -74,7 +77,8 @@ const useStyles = themed((colors) => ({
   highlight: { outlineWidth: 2, outlineColor: colors.textPrimary, outlineStyle: 'solid' },
   withIcon: { flexDirection: 'row', gap: 12 },
   button: {
-    minHeight: 44,
+    minHeight: Platform.OS === 'android' ? 48 : 44,
+    minWidth: Platform.OS === 'android' ? 48 : 44,
     paddingHorizontal: 16,
     paddingVertical: 12,
     alignItems: 'center',

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import i18n from '../i18n';
 export const useStoreProducts = create<{ revision: number }>(() => ({ revision: 0 }));
 export const iapManager = {
   async initialize(): Promise<void> {},
@@ -11,7 +12,7 @@ export const iapManager = {
     return false;
   },
   async restorePurchases(): Promise<string> {
-    return 'Restore Purchases requires the iOS or Android app.';
+    return i18n.t('iap.restoreRequiresApp');
   },
   getRemoveAdsPrice(): string {
     return '';

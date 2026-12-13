@@ -4,12 +4,39 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function sheet(platform, adReady = true) {
+const diamondCopy = {
+  'diamonds.watchAd': 'Watch ad · +10',
+  'diamonds.balanceLabel': 'Diamonds',
+  'diamonds.hint': 'Hint',
+  'diamonds.dismiss': 'Dismiss diamonds sheet',
+  'diamonds.getMore': 'Get diamonds',
+  'diamonds.title': 'Diamonds',
+  'diamonds.close': 'Close diamonds',
+  'diamonds.dailyLimit': 'Daily ad limit reached.',
+  'diamonds.helpTopic': 'Diamonds',
+  'diamonds.helpIos': 'ios',
+  'diamonds.helpAndroid': 'android',
+  'common.close': 'Close',
+};
+
+const storeCopy = {
+  'store.loading': 'Loading prices.',
+  'store.loadFailed': 'Could not load prices. Check your connection and try again.',
+  'common.retry': 'Retry',
+};
+
+function i18n(map) {
+  return { useTranslation: () => ({ t: (key) => map[key] ?? key }) };
+}
+
+function sheetImports(platform, events, adReady) {
   let stateIndex = 0;
-  const events = [];
-  const node = (type, props) => ({ type, props });
-  const imports = {
-    'react/jsx-runtime': { jsx: node, jsxs: node, Fragment: 'Fragment' },
+  return {
+    'react/jsx-runtime': {
+      jsx: (type, props) => ({ type, props }),
+      jsxs: (type, props) => ({ type, props }),
+      Fragment: 'Fragment',
+    },
     react: {
       useState: (value) => [++stateIndex === 3 ? adReady : value, () => {}],
       useRef: (value) => ({ current: value }),
@@ -26,7 +53,9 @@ function sheet(platform, adReady = true) {
       InteractionManager: { runAfterInteractions: (callback) => callback() },
       Alert: { alert() {} },
     },
+    'react-i18next': i18n(diamondCopy),
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ bottom: 0 }) },
+    '../a11y/reduceMotion': { announce() {} },
     '../ads/adManager': {
       adManager: {
         isRewardedReady: () => true,
@@ -36,35 +65,48 @@ function sheet(platform, adReady = true) {
         },
       },
     },
+    '../analytics': { trackDiamondSheetOpened() {} },
     '../const/colors': { themed: (make) => () => make({}), useColors: () => ({}) },
     '../iap/constants': { SHARD_PACKS: [] },
     '../iap/iapManager': { useStoreProducts() {}, iapManager: { canPurchaseShards: () => false } },
     '../state/shardStore': {
-      useShardStore: () => ({ balance: 0, canWatchRewardedAd: () => true, recordRewardedAd() {} }),
+      useShardStore: Object.assign(
+        () => ({ balance: 0, canWatchRewardedAd: () => true, recordRewardedAd() {} }),
+        { getState: () => ({ balance: 0 }) },
+      ),
     },
     './PriceRecovery': { PriceRecovery: 'PriceRecovery' },
     './GlassButton': { GlassButton: 'GlassButton' },
+    './HelpButton': { HelpButton: 'HelpButton' },
   };
+}
+
+function sheet(platform, adReady = true) {
+  const events = [];
   const exports = {};
   const source = ts.transpileModule(readFileSync('src/ui/ShardBalance.tsx', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
-  vm.runInNewContext(source, { exports, require: (name) => imports[name] });
+  vm.runInNewContext(source, {
+    exports,
+    require: (name) => sheetImports(platform, events, adReady)[name],
+  });
   const root = exports.ShardBalance();
-  function find(predicate, current) {
-    if (!current || typeof current !== 'object') return;
-    if (typeof current.type === 'function') return find(predicate, current.type(current.props));
-    if (predicate(current)) return current;
-    for (const child of [current.props?.children].flat(Infinity)) {
-      const result = find(predicate, child);
-      if (result) return result;
-    }
-  }
   return {
     events,
     modal: find((item) => item.type === 'Modal', root).props,
     watch: find((item) => item.props?.title === 'Watch ad · +10', root)?.props,
   };
+}
+
+function find(predicate, current) {
+  if (!current || typeof current !== 'object') return;
+  if (typeof current.type === 'function') return find(predicate, current.type(current.props));
+  if (predicate(current)) return current;
+  for (const child of [current.props?.children].flat(Infinity)) {
+    const result = find(predicate, child);
+    if (result) return result;
+  }
 }
 
 test('iOS rewarded presentation waits for Modal dismissal and ordinary dismissal never starts an ad', async () => {
@@ -92,6 +134,19 @@ test('rewarded action is hidden until an ad is ready', () => {
 });
 
 test('store errors and the eight-second timeout both surface Retry', async () => {
+  const harness = priceRecoveryHarness();
+  assert.match(harness.render(), /Loading/);
+  harness.timeout();
+  const retry = harness.render()[1];
+  assert.equal(retry.title, 'Retry');
+  retry.onPress();
+  assert.match(harness.render(), /Loading/);
+  await new Promise(setImmediate);
+  assert.equal(harness.render()[1].title, 'Retry');
+  assert.equal(harness.calls, 2);
+});
+
+function priceRecoveryHarness() {
   let timeout;
   let finished = -1;
   let attempt = 0;
@@ -119,6 +174,7 @@ test('store errors and the eight-second timeout both surface Retry', async () =>
       },
     },
     'react-native': { Text: 'Text' },
+    'react-i18next': i18n(storeCopy),
     '../const/colors': { themed: (make) => () => make({}), useColors: () => ({}) },
     './GlassButton': { GlassButton: 'GlassButton' },
     '../iap/iapManager': {
@@ -140,14 +196,11 @@ test('store errors and the eight-second timeout both surface Retry', async () =>
       timeout = callback;
     },
   });
-  const render = () => exports.PriceRecovery().children;
-  assert.match(render(), /Loading/);
-  timeout();
-  const retry = render()[1];
-  assert.equal(retry.title, 'Retry');
-  retry.onPress();
-  assert.match(render(), /Loading/);
-  await new Promise(setImmediate);
-  assert.equal(render()[1].title, 'Retry');
-  assert.equal(calls, 2);
-});
+  return {
+    get calls() {
+      return calls;
+    },
+    timeout: () => timeout(),
+    render: () => exports.PriceRecovery().children,
+  };
+}
