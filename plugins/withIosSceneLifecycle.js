@@ -28,6 +28,11 @@ const debugStartupBlock = `#if DEBUG
       launchOptions: launchOptions)
 #endif`;
 
+const adoptDevWindow = `      // A frame-only window is invisible under UIScene: adopt it into this scene or launch is black.
+      appDelegate.window?.windowScene = windowScene
+      appDelegate.window?.makeKeyAndVisible()
+`;
+
 const sceneDelegateClass = `class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
 
@@ -48,7 +53,7 @@ const sceneDelegateClass = `class SceneDelegate: UIResponder, UIWindowSceneDeleg
 #if DEBUG
     // Dev client already started React Native in AppDelegate.didFinishLaunching.
     if appDelegate.window != nil {
-      window = appDelegate.window
+${adoptDevWindow}      window = appDelegate.window
       if !connectionOptions.urlContexts.isEmpty {
         self.scene(scene, openURLContexts: connectionOptions.urlContexts)
       }
@@ -152,7 +157,7 @@ function ensureSceneDelegateDebugGuard(contents) {
 #if DEBUG
     // Dev client already started React Native in AppDelegate.didFinishLaunching.
     if appDelegate.window != nil {
-      window = appDelegate.window
+${adoptDevWindow}      window = appDelegate.window
       if !connectionOptions.urlContexts.isEmpty {
         self.scene(scene, openURLContexts: connectionOptions.urlContexts)
       }
@@ -164,6 +169,15 @@ function ensureSceneDelegateDebugGuard(contents) {
   );
 }
 
+// Scene patches from before the black-screen fix kept the dev window off the scene.
+function ensureDevWindowAdopted(contents) {
+  if (contents.includes('appDelegate.window?.windowScene = windowScene')) return contents;
+  return contents.replace(
+    '      window = appDelegate.window\n',
+    `${adoptDevWindow}      window = appDelegate.window\n`,
+  );
+}
+
 function patchAppDelegate(contents) {
   if (contents.includes('class SceneDelegate: UIResponder, UIWindowSceneDelegate')) {
     let next = contents.replace(
@@ -172,7 +186,7 @@ function patchAppDelegate(contents) {
     );
     next = ensureDebugDevLauncherStartup(next);
     next = ensureSceneDelegateDebugGuard(next);
-    return next;
+    return ensureDevWindowAdopted(next);
   }
 
   let nextContents = contents;
