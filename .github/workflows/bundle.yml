@@ -6,16 +6,24 @@ jobs:
   bundle:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/create-github-app-token@v2
+        id: kit
         with:
-          token: ${{ secrets.APP_KIT_READ_TOKEN || github.token }}
-          submodules: true
-          persist-credentials: false
+          app-id: ${{ vars.APP_KIT_APP_ID }}
+          private-key: ${{ secrets.APP_KIT_APP_KEY }}
+          owner: lior-apps
+          repositories: app-kit
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: git submodule update --init -- app-kit
+      - name: app-kit submodule
+        env:
+          KIT_TOKEN: ${{ steps.kit.outputs.token }}
+        run: |
+          git config --global url."https://x-access-token:${KIT_TOKEN}@github.com/".insteadOf "git@github.com:"
+          git submodule update --init
       - run: npm ci
       - run: npm run check
       - run: make bundle
