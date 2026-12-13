@@ -1,4 +1,4 @@
 {
-  "extends": ["./app-kit/lint/biome.json"],
-  "files": { "includes": ["**", "!!app-kit", "!!package-lock.json", "!!ios", "!!android"] }
+  "extends": ["./app-machine/app-kit/lint/biome.json"],
+  "files": { "includes": ["**", "!!app-machine", "!!package-lock.json", "!!ios", "!!android"] }
 }

@@ -2,9 +2,9 @@
 
 React Native and Expo arcade game for iPhone, iPad, Android phones and tablets.
 
-Run `git submodule update --init -- app-kit`, `npm ci`, `npm start`, `npm run check` and `npm test`. The Apple button SDK imports `prop-types` without declaring it. Keep that runtime dependency and its narrow Knip exception. Native projects are generated with `npx expo prebuild --no-install`; install iOS pods before building. See AGENTS.md for development commands and DELIVERY.md for verified release evidence.
+Run `git submodule update --init -- app-machine`, `npm ci`, `npm start`, `npm run check` and `npm test`. The Apple button SDK imports `prop-types` without declaring it. Keep that runtime dependency and its narrow Knip exception. Native projects are generated with `npx expo prebuild --no-install`; install iOS pods before building. See AGENTS.md for development commands and DELIVERY.md for verified release evidence.
 
-Run `make bundle` to export iOS and Android bundles. CI needs `APP_KIT_READ_TOKEN` with read access to Evade and app-kit if the default workflow token cannot read the submodule.
+Run `make bundle` to export iOS and Android bundles. CI uses the GitHub App configured with `APP_KIT_APP_ID` and `APP_KIT_APP_KEY` to read the private app-machine submodule. The shared npm package lives in `app-machine/app-kit/js`.
 
 Version 1.2.0 adds optional Apple and Google accounts from Settings. Signed-out play uses the same local stores. Firebase Auth identifies accounts. Firestore documents live under `users/{uid}/evade/state/records/{encoded-record-id}`. No custom backend is deployed.
 
