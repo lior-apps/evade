@@ -2,40 +2,6 @@
   "app": "evade",
   "releases": [
     {
-      "version": "1.1.0",
-      "date": null,
-      "platforms": {
-        "ios": {
-          "build": 15,
-          "status": "unreleased"
-        },
-        "android": {
-          "versionCode": 16,
-          "status": "unreleased"
-        }
-      },
-      "highlights": {
-        "en-US": [
-          "Sign in with Google or skip this step.",
-          {
-            "text": "Sign in with Apple on the welcome screen.",
-            "platforms": ["ios"]
-          },
-          "Sync your progress across devices.",
-          "Erase all app data from Settings.",
-          {
-            "text": "Open the app\u2019s page in iPhone Settings.",
-            "platforms": ["ios"]
-          },
-          "Hear clearer button names with a screen reader.",
-          "Find account options together in Settings."
-        ]
-      },
-      "fixes": {
-        "en-US": []
-      }
-    },
-    {
       "version": "1.0.0",
       "date": null,
       "platforms": {
