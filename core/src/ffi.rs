@@ -7,6 +7,7 @@ use app_kit::flags::Flags;
 use app_kit::products::ProductIds;
 
 use crate::evade::{self, SaleFields, ShardPack};
+use crate::migrate::{self, AppData};
 
 #[uniffi::export]
 fn evade_product_ids() -> ProductIds {
@@ -36,4 +37,14 @@ fn evade_sale_fields(raw: HashMap<String, String>) -> SaleFields {
 #[uniffi::export]
 fn evade_sale_badge(sale: SaleFields, product: String, today: String) -> Option<String> {
     evade::sale_badge(&sale, &product, &today)
+}
+
+#[uniffi::export]
+fn evade_data_from_json(json: String) -> AppData {
+    migrate::data_from_json(&json)
+}
+
+#[uniffi::export]
+fn evade_data_to_json(data: AppData) -> String {
+    migrate::data_to_json(&data)
 }
