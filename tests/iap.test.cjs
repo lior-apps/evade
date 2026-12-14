@@ -272,3 +272,21 @@ test('restore only reports new diamond credits', async () => {
   assert.equal(await s.manager.restorePurchases(), '100 diamonds credited.');
   assert.equal(await s.manager.restorePurchases(), 'No purchases found.');
 });
+
+test('the catalog and StoreKit config hold only the products App Store Connect sells', () => {
+  const products = Object.values(catalog);
+  assert.deepEqual(products.map((product) => product.productId).sort(), [
+    'com.liorpolak.evade.diamonds100',
+    'com.liorpolak.evade.diamonds1500',
+    'com.liorpolak.evade.diamonds500',
+    'com.liorpolak.evade.removeads',
+  ]);
+  assert.ok(products.every((product) => !product.productId.includes('.pro.')));
+  assert.doesNotMatch(readFileSync('src/iap/constants.ts', 'utf8'), /YEARLY|MONTHLY/);
+  const storeKit = JSON.parse(readFileSync('tests/ios/Evade.storekit', 'utf8'));
+  assert.deepEqual(storeKit.subscriptionGroups, []);
+  assert.deepEqual(
+    storeKit.products.map((product) => product.productID).sort(),
+    products.map((product) => product.productId).sort(),
+  );
+});

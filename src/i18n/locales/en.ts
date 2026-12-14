@@ -117,9 +117,12 @@ export default {
 
   paywall: {
     title: 'Remove ads',
-    buy: 'Remove ads · {{price}}',
+    noAds: 'No ads between runs',
     oneTime: 'One-time purchase',
-    doesNotRenew: 'This purchase does not renew.',
+    restores: 'Restores on a new install',
+    buy: 'Remove ads · {{price}}',
+    legal:
+      'Remove ads is a one-time purchase. The store charges your account once and the purchase does not renew. Tap Restore purchases to bring it back on a new install.',
     helpTopic: 'Remove ads',
     helpIos: 'A one-time purchase removes ads. On a new install, tap Restore purchases.',
     helpAndroid:
