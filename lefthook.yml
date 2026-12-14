@@ -19,4 +19,4 @@ pre-push:
 commit-msg:
   commands:
     commitlint:
-      run: npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 commitlint --edit {1}
+      run: npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config app-machine/commitlint.config.mjs --edit {1}

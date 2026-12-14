@@ -1,0 +1,41 @@
+# Reusable: lint every commit on a pull request with the shared Conventional Commits config.
+name: commitlint
+on:
+  workflow_call:
+  pull_request:
+
+jobs:
+  commitlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint PR commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -f commitlint.config.mjs ]]; then
+            cfg=commitlint.config.mjs
+          elif [[ -f app-machine/commitlint.config.mjs ]]; then
+            cfg=app-machine/commitlint.config.mjs
+          else
+            # Same rules as app-machine/commitlint.config.mjs when the shared file is not in the tree yet.
+            cfg=$RUNNER_TEMP/commitlint.config.mjs
+            printf '%s\n' \
+              'export default {' \
+              '  extends: ["@commitlint/config-conventional"],' \
+              '  rules: {' \
+              '    "type-enum": [2, "always", ["feat","fix","chore","docs","refactor","test","ci","build","perf","style","revert"]],' \
+              '    "header-max-length": [2, "always", 100],' \
+              '  },' \
+              '};' > "$cfg"
+          fi
+          npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 \
+            commitlint --config "$cfg" --from "$BASE" --to "$HEAD" --verbose
