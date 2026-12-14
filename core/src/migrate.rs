@@ -34,6 +34,8 @@ pub struct MigrationResult {
     pub data: AppData,
     pub monetization: MonetizationState,
     pub ran: bool,
+    /// Present-but-unparseable legacy keys. Migration stays incomplete so the next launch retries.
+    pub warnings: Vec<String>,
 }
 
 /// Detect legacy: no native file yet (`native_exists == false`) and at least one commerce/settings blob.
@@ -53,47 +55,60 @@ pub fn unwrap_zustand(json: &str) -> Option<Value> {
 }
 
 /// Build [`AppData`] + kit monetization from legacy keys. Idempotent when `migration_v1_done` is already set.
+///
+/// A present legacy key that fails to parse leaves that slice untouched, records a warning, and does
+/// **not** set `migration_v1_done` so the next launch retries. Monetization is rebuilt from legacy
+/// only when this call actually migrates (`ran: true`).
 #[must_use]
 pub fn migrate(legacy: &LegacyKeys, native: Option<&AppData>, flags: Flags) -> MigrationResult {
     if let Some(existing) = native.filter(|data| data.migration_v1_done) {
         return MigrationResult {
             data: existing.clone(),
-            monetization: monetization_from_legacy(legacy, &flags),
+            monetization: MonetizationState::new(flags),
             ran: false,
+            warnings: Vec::new(),
         };
     }
     let mut data = native.cloned().unwrap_or_default();
-    if let Some(commerce) = legacy
-        .commerce
-        .as_ref()
-        .and_then(|json| CommerceState::from_persist_json(json).ok())
-    {
-        data.commerce = commerce;
+    let warnings = apply_legacy_slices(legacy, &mut data);
+    if warnings.is_empty() {
+        data.migration_v1_done = true;
     }
-    if let Some(settings) = legacy
-        .settings
-        .as_ref()
-        .and_then(|json| settings_from_legacy(json))
-    {
-        data.settings = settings;
+    MigrationResult {
+        monetization: monetization_from_legacy(legacy, &flags),
+        data,
+        ran: true,
+        warnings,
     }
-    if let Some(scores) = legacy
-        .highscores
-        .as_ref()
-        .and_then(|json| highscores_from_legacy(json))
-    {
-        data.highscores = scores;
+}
+
+fn apply_legacy_slices(legacy: &LegacyKeys, data: &mut AppData) -> Vec<String> {
+    let mut warnings = Vec::new();
+    if let Some(json) = &legacy.commerce {
+        match CommerceState::from_persist_json(json) {
+            Ok(commerce) => data.commerce = commerce,
+            Err(err) => warnings.push(format!("evade-commerce: {err}")),
+        }
+    }
+    if let Some(json) = &legacy.settings {
+        if let Some(settings) = settings_from_legacy(json) {
+            data.settings = settings;
+        } else {
+            warnings.push("evade-settings: parse failed".into());
+        }
+    }
+    if let Some(json) = &legacy.highscores {
+        if let Some(scores) = highscores_from_legacy(json) {
+            data.highscores = scores;
+        } else {
+            warnings.push("evade-highscores: parse failed".into());
+        }
     }
     if data.highscores.is_empty() {
         data.highscores = scores_from_records(&data.commerce.records);
     }
     data.settings = crate::progress::apply_settings(&data.commerce.records, &data.settings);
-    data.migration_v1_done = true;
-    MigrationResult {
-        monetization: monetization_from_legacy(legacy, &flags),
-        data,
-        ran: true,
-    }
+    warnings
 }
 
 fn settings_from_legacy(json: &str) -> Option<Settings> {
@@ -112,14 +127,22 @@ fn settings_from_legacy(json: &str) -> Option<Settings> {
     })
 }
 
+/// One bad row is skipped; a corrupt outer blob returns `None` (migration parse failure).
 fn highscores_from_legacy(json: &str) -> Option<Vec<HighscoreEntry>> {
     let state = unwrap_zustand(json)?;
     let rows = state.get("scores")?.as_array()?;
     let mut scores = Vec::new();
     for row in rows {
-        let score = row.get("score")?.as_i64().filter(|n| *n >= 0)?;
-        let date = row.get("date")?.as_str().filter(|d| !d.is_empty())?.to_owned();
-        scores.push(HighscoreEntry { score, date });
+        let Some(score) = row.get("score").and_then(Value::as_i64).filter(|n| *n >= 0) else {
+            continue;
+        };
+        let Some(date) = row.get("date").and_then(Value::as_str).filter(|d| !d.is_empty()) else {
+            continue;
+        };
+        scores.push(HighscoreEntry {
+            score,
+            date: date.to_owned(),
+        });
     }
     scores.sort_by_key(|entry| std::cmp::Reverse(entry.score));
     scores.truncate(crate::progress::MAX_SCORES);
@@ -204,6 +227,7 @@ mod migrate_tests {
     fn empty_install_gives_defaults() {
         let result = migrate(&LegacyKeys::default(), None, evade::default_flags());
         assert!(result.ran);
+        assert_eq!(result.warnings, Vec::<String>::new());
         assert_eq!(result.data.commerce.balance, 0);
         assert_eq!(result.data.settings.handedness, "right");
         assert_eq!(result.data.highscores, []);
@@ -252,16 +276,75 @@ mod migrate_tests {
     }
 
     #[test]
-    fn second_launch_is_idempotent() {
+    fn second_launch_is_idempotent_and_skips_legacy_monetization() {
         let legacy = LegacyKeys {
+            settings: Some(
+                r#"{"state":{"handedness":"left","appearance":"dark","musicEnabled":true,"soundtrack":"level-1","sfxEnabled":true,"hapticsEnabled":true,"hasSeenTutorial":false,"shakeFeedbackEnabled":true,"trackingExplained":false,"trackingDeferred":false},"version":0}"#.into(),
+            ),
+            purchases: Some(r#"{"state":{"adsRemoved":true},"version":0}"#.into()),
+            run_ad_policy: Some(
+                r#"{"state":{"policy":{"sessions":9,"runs":9,"shown":4,"lastShown":2000000}},"version":0}"#.into(),
+            ),
+            ..LegacyKeys::default()
+        };
+        let first = migrate(&legacy, None, evade::default_flags());
+        assert!(first.monetization.entitlement.remove_ads);
+        let second = migrate(&legacy, Some(&first.data), evade::default_flags());
+        assert!(!second.ran);
+        assert_eq!(second.warnings, Vec::<String>::new());
+        assert_eq!(second.data.settings.handedness, "left");
+        assert!(!second.monetization.entitlement.remove_ads);
+        assert_eq!(second.monetization.session, 0);
+        assert_eq!(second.monetization.interstitials_shown_s, Vec::<i64>::new());
+    }
+
+    #[test]
+    fn parse_failure_keeps_legacy_and_does_not_mark_done() {
+        let legacy = LegacyKeys {
+            commerce: Some("{not-json".into()),
             settings: Some(
                 r#"{"state":{"handedness":"left","appearance":"dark","musicEnabled":true,"soundtrack":"level-1","sfxEnabled":true,"hapticsEnabled":true,"hasSeenTutorial":false,"shakeFeedbackEnabled":true,"trackingExplained":false,"trackingDeferred":false},"version":0}"#.into(),
             ),
             ..LegacyKeys::default()
         };
         let first = migrate(&legacy, None, evade::default_flags());
-        let second = migrate(&legacy, Some(&first.data), evade::default_flags());
-        assert!(!second.ran);
-        assert_eq!(second.data.settings.handedness, "left");
+        assert!(first.ran);
+        assert!(!first.data.migration_v1_done);
+        assert_eq!(first.data.commerce.balance, 0);
+        assert_eq!(first.data.settings.handedness, "left");
+        assert!(first.warnings.iter().any(|w| w.starts_with("evade-commerce:")));
+
+        let fixed = LegacyKeys {
+            commerce: Some(
+                r#"{"state":{"records":[],"balance":42,"totalEarned":42,"totalSpent":0,"processedGrants":["g"],"owned":{"playerColor":["green","cyan"],"playerShape":["circle"],"playerTrail":["none"],"playerGlow":["none"],"enemyTheme":["classic"],"backgroundTheme":["dark"]},"equipped":{"playerColor":"cyan","playerShape":"circle","playerTrail":"none","playerGlow":"none","enemyTheme":"classic","backgroundTheme":"dark"}},"version":0}"#.into(),
+            ),
+            settings: legacy.settings.clone(),
+            ..LegacyKeys::default()
+        };
+        let second = migrate(&fixed, Some(&first.data), evade::default_flags());
+        assert!(second.data.migration_v1_done);
+        assert_eq!(second.data.commerce.balance, 42);
+        assert!(second.data.commerce.processed_grants.contains(&"g".into()));
+        assert!(
+            second
+                .data
+                .commerce
+                .is_owned(crate::cosmetics::CosmeticCategory::PlayerColor, "cyan")
+        );
+    }
+
+    #[test]
+    fn one_bad_highscore_row_is_skipped() {
+        let legacy = LegacyKeys {
+            highscores: Some(
+                r#"{"state":{"scores":[{"score":99,"date":"2026-01-01T00:00:00.000Z"},{"score":-1,"date":"bad"},{"date":"no-score"},{"score":50,"date":"2026-01-02T00:00:00.000Z"}]},"version":0}"#.into(),
+            ),
+            ..LegacyKeys::default()
+        };
+        let result = migrate(&legacy, None, evade::default_flags());
+        assert!(result.data.migration_v1_done);
+        assert_eq!(result.warnings, Vec::<String>::new());
+        assert_eq!(result.data.highscores.len(), 2);
+        assert_eq!(result.data.highscores.first().map(|s| s.score), Some(99));
     }
 }

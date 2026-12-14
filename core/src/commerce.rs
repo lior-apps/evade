@@ -200,9 +200,13 @@ impl CommerceState {
         Ok(true)
     }
 
-    pub fn equip_item(&mut self, category: CosmeticCategory, id: &str, now_ms: u64) -> bool {
+    /// Equip an owned cosmetic. Returns `Ok(false)` when the item is not owned.
+    ///
+    /// # Errors
+    /// When ledger refresh fails after the equip record is merged.
+    pub fn equip_item(&mut self, category: CosmeticCategory, id: &str, now_ms: u64) -> Result<bool, String> {
         if !self.is_owned(category, id) {
-            return false;
+            return Ok(false);
         }
         let stamp = next_timestamp(&self.records, now_ms);
         let additions = vec![value_record(
@@ -211,8 +215,8 @@ impl CommerceState {
             stamp,
         )];
         self.records = sync::merge(self.records.clone(), additions).merged;
-        let _ = self.refresh_from_records();
-        true
+        self.refresh_from_records()?;
+        Ok(true)
     }
 
     #[must_use]
@@ -271,6 +275,10 @@ impl CommerceState {
 
     /// Load a Zustand `evade-commerce` blob (or bare state).
     ///
+    /// Records drive ledger totals and cosmetics when present. Local snapshot fields
+    /// (`balance` / `totalEarned` / `totalSpent` / `owned` / `equipped` / `processedGrants`)
+    /// gap-fill exactly like today's JS hydrate when records are empty or incomplete.
+    ///
     /// # Errors
     /// When JSON or sync records are invalid.
     pub fn from_persist_json(json: &str) -> Result<Self, String> {
@@ -282,6 +290,7 @@ impl CommerceState {
                 commerce.records.push(crate::records::from_wire(row)?);
             }
         }
+        let snapshot = PersistSnapshot::from_state(state);
         commerce.last_rewarded_ad_date = state
             .get("lastRewardedAdDate")
             .and_then(Value::as_str)
@@ -292,7 +301,57 @@ impl CommerceState {
             .and_then(|n| u32::try_from(n).ok())
             .unwrap_or(0);
         commerce.refresh_from_records()?;
+        commerce.gap_fill_from_snapshot(&snapshot);
         Ok(commerce)
+    }
+
+    /// Keep JSON balance/grants/cosmetics when records alone would drop them (JS hydrate parity).
+    fn gap_fill_from_snapshot(&mut self, snapshot: &PersistSnapshot) {
+        if self.balance == 0 {
+            if let Some(balance) = snapshot.balance {
+                self.balance = balance;
+            }
+            if let Some(earned) = snapshot.total_earned {
+                self.total_earned = earned;
+            }
+            if let Some(spent) = snapshot.total_spent {
+                self.total_spent = spent;
+            }
+        }
+        for grant in &snapshot.processed_grants {
+            if !self.processed_grants.iter().any(|id| id == grant) {
+                self.processed_grants.push(grant.clone());
+            }
+        }
+        if let Some(owned) = &snapshot.owned {
+            merge_owned(&mut self.owned, owned);
+        }
+        if let Some(equipped) = &snapshot.equipped {
+            apply_equipped_gap(&mut self.equipped, &self.owned, equipped);
+        }
+    }
+}
+
+/// Local Zustand snapshot fields used to gap-fill after a records refresh.
+struct PersistSnapshot {
+    balance: Option<i64>,
+    total_earned: Option<i64>,
+    total_spent: Option<i64>,
+    processed_grants: Vec<String>,
+    owned: Option<OwnedCosmetics>,
+    equipped: Option<EquippedCosmetics>,
+}
+
+impl PersistSnapshot {
+    fn from_state(state: &Value) -> Self {
+        Self {
+            balance: i64_field(state, "balance"),
+            total_earned: i64_field(state, "totalEarned"),
+            total_spent: i64_field(state, "totalSpent"),
+            processed_grants: string_list(state.get("processedGrants")),
+            owned: owned_from_value(state.get("owned")),
+            equipped: equipped_from_value(state.get("equipped")),
+        }
     }
 }
 
@@ -350,6 +409,94 @@ fn next_timestamp(records: &[Record], now_ms: u64) -> u64 {
 
 fn valid_amount(amount: i64) -> bool {
     amount > 0 && amount <= 9_007_199_254_740_991
+}
+
+fn i64_field(value: &Value, key: &str) -> Option<i64> {
+    value.get(key).and_then(Value::as_i64)
+}
+
+fn string_list(value: Option<&Value>) -> Vec<String> {
+    value
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect()
+}
+
+fn owned_from_value(value: Option<&Value>) -> Option<OwnedCosmetics> {
+    let map = value?.as_object()?;
+    Some(OwnedCosmetics {
+        player_color: string_list(map.get("playerColor")),
+        player_shape: string_list(map.get("playerShape")),
+        player_trail: string_list(map.get("playerTrail")),
+        player_glow: string_list(map.get("playerGlow")),
+        enemy_theme: string_list(map.get("enemyTheme")),
+        background_theme: string_list(map.get("backgroundTheme")),
+    })
+}
+
+fn equipped_from_value(value: Option<&Value>) -> Option<EquippedCosmetics> {
+    let map = value?.as_object()?;
+    Some(EquippedCosmetics {
+        player_color: map
+            .get("playerColor")
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| cosmetics::default_owned(CosmeticCategory::PlayerColor))
+            .to_owned(),
+        player_shape: map
+            .get("playerShape")
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| cosmetics::default_owned(CosmeticCategory::PlayerShape))
+            .to_owned(),
+        player_trail: map
+            .get("playerTrail")
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| cosmetics::default_owned(CosmeticCategory::PlayerTrail))
+            .to_owned(),
+        player_glow: map
+            .get("playerGlow")
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| cosmetics::default_owned(CosmeticCategory::PlayerGlow))
+            .to_owned(),
+        enemy_theme: map
+            .get("enemyTheme")
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| cosmetics::default_owned(CosmeticCategory::EnemyTheme))
+            .to_owned(),
+        background_theme: map
+            .get("backgroundTheme")
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| cosmetics::default_owned(CosmeticCategory::BackgroundTheme))
+            .to_owned(),
+    })
+}
+
+fn merge_owned(target: &mut OwnedCosmetics, extra: &OwnedCosmetics) {
+    for category in CosmeticCategory::ALL {
+        let mut set: BTreeSet<String> = target.list(category).iter().cloned().collect();
+        for id in extra.list(category) {
+            set.insert(id.clone());
+        }
+        *target.list_mut(category) = set.into_iter().collect();
+    }
+}
+
+fn apply_equipped_gap(equipped: &mut EquippedCosmetics, owned: &OwnedCosmetics, from: &EquippedCosmetics) {
+    for category in CosmeticCategory::ALL {
+        let value = match category {
+            CosmeticCategory::PlayerColor => &from.player_color,
+            CosmeticCategory::PlayerShape => &from.player_shape,
+            CosmeticCategory::PlayerTrail => &from.player_trail,
+            CosmeticCategory::PlayerGlow => &from.player_glow,
+            CosmeticCategory::EnemyTheme => &from.enemy_theme,
+            CosmeticCategory::BackgroundTheme => &from.background_theme,
+        };
+        if owned.list(category).iter().any(|id| id == value) {
+            set_equipped(equipped, category, value.clone());
+        }
+    }
 }
 
 #[cfg(test)]
@@ -441,5 +588,39 @@ mod tests {
         assert!(!json.contains("updated_at_ms"));
         let restored = CommerceState::from_persist_json(&json);
         assert_eq!(restored.map(|s| s.balance), Ok(7));
+    }
+
+    #[test]
+    fn gap_fill_keeps_json_balance_grants_and_cosmetics_without_records() {
+        let json = r#"{"state":{"records":[],"balance":250,"totalEarned":300,"totalSpent":50,"processedGrants":["pay-1"],"owned":{"playerColor":["green","cyan"],"playerShape":["circle"],"playerTrail":["none"],"playerGlow":["none"],"enemyTheme":["classic"],"backgroundTheme":["dark"]},"equipped":{"playerColor":"cyan","playerShape":"circle","playerTrail":"none","playerGlow":"none","enemyTheme":"classic","backgroundTheme":"dark"}},"version":0}"#;
+        let parsed = CommerceState::from_persist_json(json);
+        assert!(parsed.is_ok());
+        let mut state = parsed.unwrap_or_default();
+        assert_eq!(state.balance, 250);
+        assert_eq!(state.total_earned, 300);
+        assert_eq!(state.total_spent, 50);
+        assert_eq!(state.processed_grants, vec!["pay-1".to_owned()]);
+        assert!(state.is_owned(CosmeticCategory::PlayerColor, "cyan"));
+        assert_eq!(state.equipped.player_color, "cyan");
+        assert_eq!(state.apply_purchase_grant("pay-1", 100), Ok(0));
+    }
+
+    #[test]
+    fn equip_item_surfaces_ledger_ok() {
+        let mut state = CommerceState::default();
+        assert!(
+            state
+                .merge_records(vec![live("owned:playerColor:cyan", 1, "true")])
+                .is_ok()
+        );
+        assert_eq!(
+            state.equip_item(CosmeticCategory::PlayerColor, "cyan", 2),
+            Ok(true)
+        );
+        assert_eq!(state.equipped.player_color, "cyan");
+        assert_eq!(
+            state.equip_item(CosmeticCategory::PlayerColor, "gold", 3),
+            Ok(false)
+        );
     }
 }

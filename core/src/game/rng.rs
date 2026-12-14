@@ -16,9 +16,9 @@ impl Rng {
         self.state
     }
 
-    /// `0.0..1.0`
+    /// Half-open `[0.0, 1.0)`, matching `Math.random()`'s range.
     pub fn next_f64(&mut self) -> f64 {
-        f64::from(self.next_u32()) / f64::from(u32::MAX)
+        f64::from(self.next_u32()) / (f64::from(u32::MAX) + 1.0)
     }
 
     pub fn gen_range_usize(&mut self, len: usize) -> usize {
@@ -32,5 +32,20 @@ impl Rng {
 impl Default for Rng {
     fn default() -> Self {
         Self::new(0xE2ADE_u32)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn next_f64_stays_in_half_open_unit_interval() {
+        let mut rng = Rng::new(1);
+        for _ in 0..10_000 {
+            let value = rng.next_f64();
+            assert!((0.0..1.0).contains(&value));
+        }
+        assert!(f64::from(u32::MAX) / (f64::from(u32::MAX) + 1.0) < 1.0);
     }
 }
