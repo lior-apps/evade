@@ -1,0 +1,85 @@
+package com.liorpolak.evade.ui
+
+import androidx.activity.ComponentActivity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import com.liorpolak.appkit.AppScaffold
+import com.liorpolak.appkit.AppTab
+import com.liorpolak.appkit.PaywallContent
+import com.liorpolak.appkit.rememberAppNavigator
+import com.liorpolak.evade.AppGraph
+import com.liorpolak.evade.UiIds
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object MenuKey : NavKey
+
+@Serializable
+data object ShopKey : NavKey
+
+@Serializable
+data object SettingsKey : NavKey
+
+@Serializable
+data object ScoresKey : NavKey
+
+@Serializable
+data object InstructionsKey : NavKey
+
+@Serializable
+data object PlayKey : NavKey
+
+private val menuTab = AppTab(MenuKey, "Menu", Icons.Outlined.SportsEsports, UiIds.MENU_PLAY)
+
+private val paywall =
+    PaywallContent(
+        benefits =
+            listOf(
+                "Uninterrupted arcade runs",
+                "No interstitial breaks after a run",
+                "Keep the hazard field clear of ads",
+            ),
+    )
+
+@Composable
+fun RootScreen(
+    graph: AppGraph,
+    @Suppress("UNUSED_PARAMETER") activity: ComponentActivity,
+    openPlay: Boolean = false,
+    openSettings: Boolean = false,
+) {
+    val navigator = rememberAppNavigator(listOf(menuTab))
+    LaunchedEffect(openPlay, openSettings) {
+        when {
+            openPlay -> navigator.open(PlayKey)
+            openSettings -> navigator.open(SettingsKey)
+        }
+    }
+    // Single-tab scaffold (Evade is stack-based like iOS NavigationStack).
+    AppScaffold(
+        graph.shell,
+        navigator,
+        paywall,
+        bannerOn = { false },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
+    ) { key ->
+        NavEntry(key) {
+            when (key) {
+                MenuKey -> MainMenuScreen(graph, navigator)
+                ShopKey -> ShopScreen(graph, navigator)
+                SettingsKey -> SettingsScreen(graph, navigator)
+                ScoresKey -> HighScoresScreen(graph, navigator)
+                InstructionsKey -> InstructionsScreen(navigator)
+                PlayKey -> PlayScreen(graph, navigator)
+                else -> MainMenuScreen(graph, navigator)
+            }
+        }
+    }
+}

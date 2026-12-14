@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- UniFFI bindings from `make core-android` are build output, never edited. -->
+    <issue id="all">
+        <ignore path="src/main/uniffi/**" />
+    </issue>
+    <!-- Versions are pinned by the app-machine build contract and bumped there on purpose, not on every new release. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+</lint>

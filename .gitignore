@@ -48,6 +48,16 @@ ios-native/*.xcodeproj/
 ios-native/Evade.xcodeproj/
 core/target/
 
+# Native Compose shell; UniFFI + Gradle output
+android-native/app/src/main/jniLibs/
+android-native/app/src/main/uniffi/
+android-native/app/build/
+android-native/build/
+android-native/.gradle/
+android-native/local.properties
+android-native/app/google-services.json
+android-native/.kotlin/
+
 # worktrees
 .worktrees/
 
