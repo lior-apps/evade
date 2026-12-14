@@ -39,7 +39,6 @@ import com.liorpolak.appkit.SettingsGroup
 import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
 import com.liorpolak.evade.UiIds
-import com.liorpolak.evade.purchaseConsumablePackage
 import kotlinx.coroutines.launch
 import uniffi.evade_core.CosmeticCategory
 import uniffi.evade_core.CosmeticItem
@@ -102,7 +101,12 @@ fun ShopScreen(
                                 val host = activity ?: return@clickable
                                 scope.launch {
                                     busyPack = pack.packageId
-                                    val grantId = purchaseConsumablePackage(host, pack.packageId, pack.productId)
+                                    val grantId =
+                                        graph.shell.purchases.purchasePackage(
+                                            host,
+                                            pack.packageId,
+                                            pack.productId,
+                                        )
                                     busyPack = null
                                     if (grantId == null) {
                                         message = graph.shell.purchases.message ?: "Purchase not completed. Try again."

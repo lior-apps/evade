@@ -16,6 +16,10 @@ struct Persistence {
     var nativeExists: Bool { FileManager.default.fileExists(atPath: url.path) }
 
     func load() -> AppData {
+        // AsInstalled / Maestro: plant Expo 1.0.0 AsyncStorage shape, then migrate once.
+        if CommandLine.arguments.contains("-seed-legacy-fixtures") {
+            LegacyStore.seedMigratorFixtures()
+        }
         let existing = nativeExists ? (try? String(contentsOf: url, encoding: .utf8)) : nil
         let legacy = LegacyStore.read()
         let flags = evadeDefaultFlags()

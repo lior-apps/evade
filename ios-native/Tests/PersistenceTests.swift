@@ -1,7 +1,7 @@
 @testable import Evade
 import XCTest
 
-/// Hosted unit tests. Tonight's gate is compile-only; these assert migrator wiring without a live AsyncStorage dump.
+/// Hosted unit tests for migrator wiring and AsInstalled seed fixtures.
 final class PersistenceTests: XCTestCase {
     func testDataRoundTrip() {
         let empty = evadeDataFromJson(json: "")
@@ -15,5 +15,19 @@ final class PersistenceTests: XCTestCase {
         let ids = evadeProductIds()
         XCTAssertEqual(ids.removeAds, "com.liorpolak.evade.removeads")
         XCTAssertEqual(evadeShardPacks().count, 3)
+    }
+
+    func testSeededLegacyFixturesMigrateBalanceScoresAndCosmetics() {
+        LegacyStore.seedMigratorFixtures()
+        let legacy = LegacyStore.read()
+        XCTAssertNotNil(legacy.commerce)
+        XCTAssertNotNil(legacy.settings)
+        XCTAssertNotNil(legacy.highscores)
+        let result = evadeMigrate(legacy: legacy, nativeJson: nil, flags: evadeDefaultFlags())
+        XCTAssertEqual(result.data.commerce.balance, 100)
+        XCTAssertEqual(result.data.settings.handedness, "left")
+        XCTAssertEqual(result.data.highscores.first?.score, 42)
+        XCTAssertTrue(result.data.commerce.owned.playerColor.contains("cyan"))
+        XCTAssertTrue(result.data.migrationV1Done)
     }
 }

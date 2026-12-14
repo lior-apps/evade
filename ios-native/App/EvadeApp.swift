@@ -38,6 +38,7 @@ struct EvadeApp: App {
         let defaults = evadeDefaultFlags()
         let monetization = Monetization(flags: RemoteFlags.resolve(defaults: defaults))
         let offline = LaunchFlags.offline
+        let seedLegacy = CommandLine.arguments.contains("-seed-legacy-fixtures")
         let purchases = Purchases(
             ids: evadeProductIds(),
             appName: Self.identity.name,
@@ -49,10 +50,11 @@ struct EvadeApp: App {
         let ads = Ads(monetization: monetization, disabled: offline)
         monetization.start(purchases: purchases, defaults: defaults)
         let googleClientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String ?? ""
-        let auth: AccountAuthServing = offline
+        // AsInstalled seeds use OfflineAccountAuth so signed-in chrome does not need Firebase.
+        let auth: AccountAuthServing = (offline || seedLegacy)
             ? OfflineAccountAuth()
             : FirebaseAccountAuth(googleClientID: googleClientID)
-        let remote: AccountRemoteServing = offline
+        let remote: AccountRemoteServing = (offline || seedLegacy)
             ? OfflineAccountRemote()
             : FirebaseAccountRemote(collections: sync.collections)
         let accounts = Accounts(
