@@ -1,3 +1,10 @@
-appId: com.liorpolak.evade.dev
+appId: ${APP_ID}
 ---
-- tapOn: "Open"
+# iOS Simulator may show an "Open" confirmation after a deep link; Android usually does not.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true

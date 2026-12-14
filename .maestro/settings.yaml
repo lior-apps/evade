@@ -14,9 +14,10 @@ appId: ${APP_ID}
 - takeScreenshot: settings-preferences
 - tapOn:
     id: settings.help.handedness
-    text: Help
-- assertVisible: Done
-- tapOn: Done
+- assertVisible:
+    id: help.done
+- tapOn:
+    id: help.done
 - scrollUntilVisible:
     element:
       id: settings.restore

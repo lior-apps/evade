@@ -28,9 +28,20 @@ appId: ${APP_ID}
     direction: UP
 - tapOn:
     id: settings.tutorial
-- takeScreenshot: store-06-tutorial
-- tapOn:
-    id: tutorial.skip
+- runFlow:
+    when:
+      visible:
+        id: tutorial.skip
+    commands:
+      - takeScreenshot: store-06-tutorial
+      - tapOn:
+          id: tutorial.skip
+- runFlow:
+    when:
+      notVisible:
+        id: tutorial.skip
+    commands:
+      - takeScreenshot: store-06-tutorial
 - tapOn:
     id: settings.back
     optional: true

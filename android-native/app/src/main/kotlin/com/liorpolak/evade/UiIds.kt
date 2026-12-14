@@ -23,6 +23,13 @@ object UiIds {
         id: String,
     ): String = "shop.cosmetic.$category.$id"
 
+    const val SETTINGS_SCROLL = "settings.scroll"
+    const val SETTINGS_BACK = "settings.back"
+    const val SETTINGS_PAYWALL = "settings.paywall"
+    const val SETTINGS_TUTORIAL = "settings.tutorial"
+    const val SETTINGS_ABOUT = "settings.about"
+    const val SETTINGS_ABOUT_LICENSES = "settings.about.licenses"
+    const val SETTINGS_HELP_HANDEDNESS = "settings.help.handedness"
     const val SETTINGS_APPEARANCE = "settings.appearance"
     const val SETTINGS_HANDEDNESS = "settings.handedness"
     const val SETTINGS_MUSIC = "settings.music"
@@ -31,6 +38,7 @@ object UiIds {
     const val SETTINGS_HAPTICS = "settings.haptics"
     const val SETTINGS_RESET = "settings.reset"
 
+    const val PLAY_SCREEN = "play.screen"
     const val PLAY_EXIT = "play.exit"
     const val PLAY_SCORE = "play.score"
     const val PLAY_CONTINUE_COUNTDOWN = "play.continueCountdown"
@@ -42,6 +50,17 @@ object UiIds {
     const val PLAY_SHARE = "play.share"
     const val PLAY_RETRY = "play.retry"
     const val PLAY_MENU = "play.menu"
+
+    /** Expo Maestro results screen ids (aliases of the play.* game-over controls). */
+    const val RESULTS_SCORE = "results.score"
+    const val RESULTS_BEST = "results.best"
+    const val RESULTS_SHARE = "results.share"
+    const val RESULTS_MENU = "results.menu"
+
+    const val INSTRUCTIONS_HELP_CONTROLS = "instructions.help.controlsText"
+    const val INSTRUCTIONS_HELP_ENLARGE = "instructions.help.enlarge"
+    const val INSTRUCTIONS_HELP_SHIELD = "instructions.help.shield"
+    const val INSTRUCTIONS_HELP_TIPS = "instructions.help.tips"
 
     fun scoresRow(index: Int): String = "scores.row.$index"
 }

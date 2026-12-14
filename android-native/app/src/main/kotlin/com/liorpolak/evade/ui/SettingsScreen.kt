@@ -3,7 +3,9 @@ package com.liorpolak.evade.ui
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,8 +21,11 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Handshake
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,10 +44,9 @@ import androidx.compose.ui.unit.dp
 import com.liorpolak.appkit.AccountSettings
 import com.liorpolak.appkit.AppInfo
 import com.liorpolak.appkit.AppNavigator
-import com.liorpolak.appkit.PlanSettings
+import com.liorpolak.appkit.HelpButton
 import com.liorpolak.appkit.PrivacyChoicesSetting
 import com.liorpolak.appkit.PurchasesSettings
-import com.liorpolak.appkit.ReplayTutorialSetting
 import com.liorpolak.appkit.SectionTitle
 import com.liorpolak.appkit.Setting
 import com.liorpolak.appkit.SettingsGroup
@@ -68,12 +72,16 @@ fun SettingsScreen(
     var appearanceOpen by remember { mutableStateOf(false) }
     var handOpen by remember { mutableStateOf(false) }
     var trackOpen by remember { mutableStateOf(false) }
+    var licensesOpen by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("Settings") },
             navigationIcon = {
-                IconButton(onClick = navigator::back) {
+                IconButton(
+                    onClick = navigator::back,
+                    modifier = Modifier.testId(UiIds.SETTINGS_BACK),
+                ) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
                 }
             },
@@ -81,11 +89,29 @@ fun SettingsScreen(
         Column(
             Modifier
                 .weight(1f)
+                .testId(UiIds.SETTINGS_SCROLL)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
-            PlanSettings(shell.purchases, shell.app.name) {
-                shell.monetization.paywall = "settings"
+            // Expo Maestro uses settings.paywall; kit PlanSettings uses settings.unlock.
+            SettingsGroup("Plan") {
+                val adsRemoved = shell.purchases.adsRemoved
+                Setting(
+                    if (adsRemoved) "Ads removed" else "Free",
+                    Icons.Outlined.WorkspacePremium,
+                    value = if (adsRemoved) "Ads removed." else null,
+                    end =
+                        if (!adsRemoved) {
+                            {
+                                Button(
+                                    onClick = { shell.monetization.paywall = "settings" },
+                                    modifier = Modifier.testId(UiIds.SETTINGS_PAYWALL),
+                                ) { Text("Remove ads") }
+                            }
+                        } else {
+                            null
+                        },
+                )
             }
             graph.accounts?.let { AccountSettings(it) }
             SettingsGroup("Preferences") {
@@ -108,14 +134,23 @@ fun SettingsScreen(
                         )
                     }
                 }
-                Setting(
-                    "Handedness",
-                    Icons.Outlined.Handshake,
-                    Modifier
-                        .testId(UiIds.SETTINGS_HANDEDNESS)
-                        .clickable { handOpen = true },
-                    value = model.handedness.replaceFirstChar { it.uppercase() },
-                )
+                Row(Modifier.fillMaxWidth()) {
+                    Setting(
+                        "Handedness",
+                        Icons.Outlined.Handshake,
+                        Modifier
+                            .weight(1f)
+                            .testId(UiIds.SETTINGS_HANDEDNESS)
+                            .clickable { handOpen = true },
+                        value = model.handedness.replaceFirstChar { it.uppercase() },
+                    )
+                    HelpButton(
+                        "Handedness",
+                        "Right-handed puts primary controls on the right; left-handed mirrors them.",
+                        Modifier.testId(UiIds.SETTINGS_HELP_HANDEDNESS),
+                        description = "Help",
+                    )
+                }
                 DropdownMenu(expanded = handOpen, onDismissRequest = { handOpen = false }) {
                     listOf("right", "left").forEach { wire ->
                         DropdownMenuItem(
@@ -164,7 +199,12 @@ fun SettingsScreen(
                     model.hapticsEnabled,
                     Modifier.testId(UiIds.SETTINGS_HAPTICS),
                 ) { model.hapticsEnabled = it }
-                ReplayTutorialSetting(shell.tutorial)
+                Setting(
+                    "Replay tutorial",
+                    Icons.Outlined.Replay,
+                    Modifier.testId(UiIds.SETTINGS_TUTORIAL),
+                    action = { shell.tutorial.replay() },
+                )
             }
             SettingsGroup("Privacy") {
                 PrivacyChoicesSetting(shell.ads)
@@ -179,7 +219,7 @@ fun SettingsScreen(
                     .testId(UiIds.SETTINGS_RESET)
                     .clickable { confirmReset = true },
             )
-            AboutSection(shell.app)
+            AboutSection(shell.app) { licensesOpen = true }
         }
     }
     if (confirmReset) {
@@ -196,13 +236,30 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
         )
     }
+    if (licensesOpen) {
+        AlertDialog(
+            onDismissRequest = { licensesOpen = false },
+            title = { Text("Open-source licenses") },
+            text = { Text("Third-party notices ship with the release build.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { licensesOpen = false },
+                    modifier = Modifier.testId(TestTags.HELP_DONE),
+                ) { Text("Done") }
+            },
+        )
+    }
 }
 
 @Composable
-private fun AboutSection(app: AppInfo) {
+private fun AboutSection(
+    app: AppInfo,
+    openLicenses: () -> Unit,
+) {
     val activity = LocalActivity.current ?: return
     SettingsGroup("About") {
-        Setting(app.buildLine, Icons.Outlined.Code, Modifier.testId(TestTags.SETTINGS_BUILD))
+        // Marker for Maestro scrollUntilVisible(settings.about).
+        Setting(app.buildLine, Icons.Outlined.Code, Modifier.testId(UiIds.SETTINGS_ABOUT))
         Setting("© ${Year.now().value} Lior Polak", Icons.Outlined.Copyright, Modifier.testId(TestTags.SETTINGS_COPYRIGHT))
         Setting(app.supportEmail, Icons.Outlined.Email, Modifier.testId(TestTags.SETTINGS_SUPPORT_EMAIL), link = true) {
             openLink(activity, "mailto:${app.supportEmail}?subject=${app.name}%20support")
@@ -213,6 +270,11 @@ private fun AboutSection(app: AppInfo) {
         Setting("Privacy policy", Icons.Outlined.Lock, Modifier.testId(TestTags.SETTINGS_PRIVACY), link = true) {
             openLink(activity, app.privacyUrl)
         }
+        Setting(
+            "Open-source licenses",
+            Icons.Outlined.Code,
+            Modifier.testId(UiIds.SETTINGS_ABOUT_LICENSES),
+        ) { openLicenses() }
     }
 }
 

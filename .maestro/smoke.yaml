@@ -5,8 +5,15 @@ tags:
 - launchApp:
     clearState: false
     arguments:
-      uitest: true
-      rc.rating_prompt_after_tasks: 0
+      uitest: "1"
+      rc.rating_prompt_after_tasks: "0"
+- runFlow:
+    when:
+      visible:
+        id: tutorial.skip
+    commands:
+      - tapOn:
+          id: tutorial.skip
 - extendedWaitUntil:
     visible:
       id: menu.play

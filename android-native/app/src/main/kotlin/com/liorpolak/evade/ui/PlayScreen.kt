@@ -86,6 +86,7 @@ fun PlayScreen(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .testId(UiIds.PLAY_SCREEN)
                 .onSizeChanged { session.ensureArcade(it.width.toDouble(), it.height.toDouble()) }
                 .pointerInput(Unit) {
                     detectDragGestures(
@@ -193,8 +194,9 @@ fun PlayScreen(
             title = { Text("Game over") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("$score", color = Accent, fontSize = 64.sp, modifier = Modifier.testId(UiIds.PLAY_FINAL_SCORE))
-                    Text("Best $best", modifier = Modifier.testId(UiIds.PLAY_BEST))
+                    // Expo Maestro still uses results.*; native iOS uses play.*.
+                    Text("$score", color = Accent, fontSize = 64.sp, modifier = Modifier.testId(UiIds.RESULTS_SCORE))
+                    Text("Best $best", modifier = Modifier.testId(UiIds.RESULTS_BEST))
                     if (diamonds > 0) {
                         Text("+$diamonds diamonds", color = Accent, modifier = Modifier.testId(UiIds.PLAY_DIAMONDS_EARNED))
                     }
@@ -210,7 +212,7 @@ fun PlayScreen(
                                     .putExtra(Intent.EXTRA_TEXT, "I scored $score in Evade.")
                             activity.startActivity(Intent.createChooser(send, "Share score"))
                         },
-                        modifier = Modifier.testId(UiIds.PLAY_SHARE),
+                        modifier = Modifier.testId(UiIds.RESULTS_SHARE),
                     ) { Text("Share score") }
                     Button(onClick = session::retry, modifier = Modifier.testId(UiIds.PLAY_RETRY)) { Text("Retry") }
                     TextButton(
@@ -218,7 +220,7 @@ fun PlayScreen(
                             session.leave()
                             navigator.back()
                         },
-                        modifier = Modifier.testId(UiIds.PLAY_MENU),
+                        modifier = Modifier.testId(UiIds.RESULTS_MENU),
                     ) { Text("Menu") }
                 }
             },

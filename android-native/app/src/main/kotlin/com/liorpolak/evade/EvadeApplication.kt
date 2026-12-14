@@ -25,12 +25,19 @@ class EvadeApplication : Application() {
         super.onCreate()
     }
 
-    fun graph(options: LaunchOptions): AppGraph = current ?: AppGraph(this, options).also { current = it }
+    fun graph(options: LaunchOptions): AppGraph {
+        // Maestro may relaunch with a different fixture; rebuild when options change.
+        val stamp = options.fingerprint()
+        val existing = current
+        if (existing != null && existing.optionsFingerprint == stamp) return existing
+        return AppGraph(this, options, stamp).also { current = it }
+    }
 }
 
 class AppGraph(
     context: EvadeApplication,
     private val options: LaunchOptions,
+    val optionsFingerprint: String,
 ) {
     val shell = AppShell(context, shellConfig(options.uiTest), options)
     val model = AppModel(Persistence.standard(context))
@@ -40,21 +47,32 @@ class AppGraph(
 
     fun ensureAccounts(activity: Activity) {
         if (accounts != null) return
-        if (options.uiTest) return
+        val auth =
+            if (options.uiTest) {
+                OfflineAccountAuth(fixtureSignedIn = accountFixtureSignedIn)
+            } else {
+                FirebaseAccountAuth(activity, BuildConfig.GOOGLE_WEB_CLIENT_ID)
+            }
+        val remote =
+            if (options.uiTest) {
+                OfflineAccountRemote()
+            } else {
+                FirebaseAccountRemote(accountSync.collections)
+            }
         val created =
             Accounts(
                 AccountsConfig(
                     slug = "evade",
                     source = accountSync,
-                    auth = FirebaseAccountAuth(activity, BuildConfig.GOOGLE_WEB_CLIENT_ID),
-                    remote = FirebaseAccountRemote(accountSync.collections),
+                    auth = auth,
+                    remote = remote,
                     purchases = shell.purchases,
                     scope = shell.scope,
                 ),
             )
         val raw = shell.flags.raw.toMutableMap()
         shell.flags.value("ff_accounts")?.let { raw.putIfAbsent("ff_accounts", it) }
-        created.enabled = evadeFfAccounts(HashMap(raw))
+        created.enabled = if (options.uiTest) true else evadeFfAccounts(HashMap(raw))
         accountSync.attach(created)
         created.start()
         accounts = created
@@ -99,3 +117,14 @@ private fun shellConfig(uiTest: Boolean) =
             },
         appFlagDefaults = mapOf("ff_accounts" to "true"),
     )
+
+private fun LaunchOptions.fingerprint(): String =
+    listOf(
+        uiTest,
+        pro,
+        keepData,
+        resetPacing,
+        tutorial,
+        accountFixtureSignedIn,
+        remoteOverrides.toSortedMap().toString(),
+    ).joinToString("|")
