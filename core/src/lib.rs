@@ -6,6 +6,7 @@
 pub mod commerce;
 pub mod cosmetics;
 pub mod evade;
+pub mod game;
 pub mod ledger;
 pub mod migrate;
 pub mod progress;
