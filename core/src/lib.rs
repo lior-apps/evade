@@ -1,0 +1,8 @@
+//! Evade's rules, shared by the iOS and Android apps: the shard ledger and commerce state, cosmetics, progress
+//! records, the `AsyncStorage` migrator and the arcade simulation. Pure: the platform reads input, stores files,
+//! plays audio and draws; time and ids arrive as arguments.
+#![forbid(unsafe_code)]
+
+mod ffi;
+
+uniffi::setup_scaffolding!();

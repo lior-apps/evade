@@ -8,6 +8,12 @@ pre-commit:
       run: gitleaks git --pre-commit --staged --redact
     check:
       run: npm run check
+    rustfmt:
+      glob: "core/**/*.rs"
+      run: cargo fmt --manifest-path core/Cargo.toml --check
+    clippy:
+      glob: "core/**/*.rs"
+      run: cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
 pre-push:
   commands:
     check:
