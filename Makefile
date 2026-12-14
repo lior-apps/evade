@@ -28,17 +28,58 @@ e2e-android:
 e2e-ios:
 	sh scripts/e2e-ios.sh
 
-# Rust core (contract: ~/Web/apps/app-machine/CROSS_PLATFORM.md). Native shells come in later slices.
-core-fmt core-lint core-test core-check: kit
+# Rust core + native iOS shell (contract: ~/Web/apps/app-machine/CROSS_PLATFORM.md).
+CORE := core
+LIB := evade_core
+IOS_DIR := ios-native
+IOS_GEN := $(IOS_DIR)/Generated
+IOS_FW := $(IOS_DIR)/Frameworks/EvadeCore.xcframework
+XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system
+export CARGO_BUILD_JOBS := 4
+
+.PHONY: core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios
+core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios: kit
 core-fmt:
-	cargo fmt --manifest-path core/Cargo.toml
+	cargo fmt --manifest-path $(CORE)/Cargo.toml
 core-lint:
-	cargo fmt --manifest-path core/Cargo.toml --check
-	cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+	cargo fmt --manifest-path $(CORE)/Cargo.toml --check
+	cargo clippy --manifest-path $(CORE)/Cargo.toml --all-targets -- -D warnings
 core-test:
-	cargo test --manifest-path core/Cargo.toml
+	cargo test --manifest-path $(CORE)/Cargo.toml
 core-check: core-lint core-test
-	cargo deny --manifest-path core/Cargo.toml check
+	cargo deny --manifest-path $(CORE)/Cargo.toml check
+
+# Static libraries for device and Apple-silicon simulator; Swift bindings for evade_core only (AppKitCore ships app_kit).
+core-ios:
+	cargo build --manifest-path $(CORE)/Cargo.toml --release --lib --target aarch64-apple-ios
+	cargo build --manifest-path $(CORE)/Cargo.toml --release --lib --target aarch64-apple-ios-sim
+	cargo build --manifest-path $(CORE)/Cargo.toml --release --features bindgen --lib
+	rm -rf $(IOS_GEN) $(IOS_FW) $(CORE)/target/swift-headers
+	cd $(CORE) && cargo run --release --features bindgen --bin uniffi-bindgen -- \
+		generate --crate $(LIB) --no-format --library target/release/lib$(LIB).dylib --language swift --out-dir $(abspath $(IOS_GEN))
+	perl -pi -e 'print "import AppKitCore\n" if $$. == 1' $(IOS_GEN)/$(LIB).swift
+	mkdir -p $(CORE)/target/swift-headers
+	mv $(IOS_GEN)/*.h $(CORE)/target/swift-headers/
+	for m in $(IOS_GEN)/*.modulemap; do cat "$$m"; echo; done > $(CORE)/target/swift-headers/module.modulemap
+	rm $(IOS_GEN)/*.modulemap
+	xcodebuild -create-xcframework \
+		-library $(CORE)/target/aarch64-apple-ios/release/lib$(LIB).a -headers $(CORE)/target/swift-headers \
+		-library $(CORE)/target/aarch64-apple-ios-sim/release/lib$(LIB).a -headers $(CORE)/target/swift-headers \
+		-output $(IOS_FW)
+
+ios-project: core-ios
+	cd $(IOS_DIR) && xcodegen generate
+
+lint-swift:
+	swiftformat --config $(IOS_DIR)/.swiftformat --lint $(IOS_DIR)/App $(IOS_DIR)/Tests
+	swiftlint lint --strict --config $(IOS_DIR)/.swiftlint.yml $(IOS_DIR)
+
+# Compile-only for the iOS Simulator SDK. Does not boot a simulator.
+build-ios: ios-project
+	cd $(IOS_DIR) && xcodebuild build -project Evade.xcodeproj -scheme Evade \
+		-sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+		CODE_SIGNING_ALLOWED=NO $(XCODE_FLAGS)
+
 
 # Side-by-side Debug install (bundle/application id ends in .dev).
 # Optional ASC API key for headless provisioning:

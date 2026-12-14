@@ -1,0 +1,17 @@
+--swiftversion 6.0
+--indent 4
+--maxwidth 140
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--closingparen balanced
+--commas inline
+--semicolons never
+--stripunusedargs closure-only
+--self remove
+--importgrouping alpha
+--header strip
+--exclude Generated,build,Evade.xcodeproj
+--disable redundantSendable
+# swiftlint's opening_brace wants `{` on the condition's last line.
+--disable wrapMultilineStatementBraces

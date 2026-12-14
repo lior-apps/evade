@@ -1,0 +1,5 @@
+parent_config: ../app-machine/app-kit/lint/swiftlint.yml
+excluded:
+  - Generated
+  - build
+  - Evade.xcodeproj

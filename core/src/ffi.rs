@@ -7,7 +7,7 @@ use app_kit::flags::Flags;
 use app_kit::products::ProductIds;
 
 use crate::evade::{self, SaleFields, ShardPack};
-use crate::migrate::{self, AppData};
+use crate::migrate::{self, AppData, LegacyKeys, MigrationResult};
 
 #[uniffi::export]
 fn evade_product_ids() -> ProductIds {
@@ -47,4 +47,18 @@ fn evade_data_from_json(json: String) -> AppData {
 #[uniffi::export]
 fn evade_data_to_json(data: AppData) -> String {
     migrate::data_to_json(&data)
+}
+
+#[uniffi::export]
+fn evade_should_migrate(native_exists: bool, legacy: LegacyKeys) -> bool {
+    migrate::should_migrate(native_exists, &legacy)
+}
+
+#[uniffi::export]
+fn evade_migrate(legacy: LegacyKeys, native_json: Option<String>, flags: Flags) -> MigrationResult {
+    let native = native_json
+        .as_deref()
+        .filter(|json| !json.is_empty())
+        .map(migrate::data_from_json);
+    migrate::migrate(&legacy, native.as_ref(), flags)
 }
