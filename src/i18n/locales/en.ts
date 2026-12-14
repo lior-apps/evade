@@ -66,11 +66,7 @@ export default {
     title: 'Settings',
     plan: 'Plan',
     free: 'Free',
-    seePro: 'See Pro',
     seePlans: 'See plans',
-    proYearly: 'Pro Yearly',
-    proMonthly: 'Pro Monthly',
-    manageSubscription: 'Manage subscription',
     preferences: 'Preferences',
     privacy: 'Privacy',
     support: 'Support',
@@ -120,22 +116,17 @@ export default {
   },
 
   paywall: {
-    title: 'Evade Pro',
-    yearly: 'Yearly',
-    monthly: 'Monthly',
-    perYear: 'year',
-    perMonth: 'month',
-    continue: 'Continue',
-    subscribeYearly: 'Subscribe for {{price}} a year',
-    subscribeMonthly: 'Subscribe for {{price}} a month',
-    moreOptions: 'More options',
-    removeAds: 'Remove Ads',
-    removeAdsNote: 'Diamonds and cosmetics stay free to earn.',
-    noAds: 'No ads',
+    title: 'Remove ads',
+    noAds: 'No ads between runs',
     oneTime: 'One-time purchase',
+    restores: 'Restores on a new install',
+    buy: 'Remove ads · {{price}}',
     legal:
-      'Yearly and Monthly renew automatically until you cancel. Payment is charged to your store account when you confirm. A free trial converts to the paid plan when it ends. Cancel at least 24 hours before renewal in your store account settings. Remove Ads is a one-time purchase.',
-    unavailable: 'Unavailable',
+      'Remove ads is a one-time purchase. The store charges your account once and the purchase does not renew. Tap Restore purchases to bring it back on a new install.',
+    helpTopic: 'Remove ads',
+    helpIos: 'A one-time purchase removes ads. On a new install, tap Restore purchases.',
+    helpAndroid:
+      'A one-time purchase removes ads. Sign in from Settings to keep progress across devices.',
     notCompleted: 'Purchase not completed',
     tryAgain: 'Try again.',
   },
@@ -279,8 +270,7 @@ export default {
 
   iap: {
     restoreRequiresApp: 'Restore purchases requires the iOS or Android app.',
-    adsRestored: 'Remove Ads restored.',
-    proRestored: 'Evade Pro restored.',
+    adsRestored: 'Remove ads restored.',
     diamondsCredited: '{{count}} diamonds credited.',
     noneFound: 'No purchases found.',
     restoreFailed:

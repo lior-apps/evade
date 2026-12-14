@@ -81,17 +81,11 @@ function createImports(state, store, sdk, platform) {
     '../state/purchaseStore': {
       usePurchaseStore: {
         getState: () => ({
-          setEntitlement: ({ adsRemoved }) => {
-            state.owned = adsRemoved;
-          },
           setAdsRemoved: (value) => {
             state.owned = value;
           },
         }),
       },
-    },
-    '@lior-apps/app-kit': {
-      adsRemoved: (entitlement) => Boolean(entitlement.pro || entitlement.remove_ads),
     },
     '../utils/environment': { isWeb: false, isExpoGo: false },
     '../i18n': {
@@ -99,8 +93,7 @@ function createImports(state, store, sdk, platform) {
         t: (key, opts = {}) =>
           ({
             'iap.restoreRequiresApp': 'Restore purchases requires the iOS or Android app.',
-            'iap.adsRestored': 'Remove Ads restored.',
-            'iap.proRestored': 'Evade Pro restored.',
+            'iap.adsRestored': 'Remove ads restored.',
             'iap.diamondsCredited': `${opts.count} diamonds credited.`,
             'iap.noneFound': 'No purchases found.',
             'iap.restoreFailed':
@@ -108,20 +101,9 @@ function createImports(state, store, sdk, platform) {
           })[key] ?? key,
       },
     },
-    './catalog': {
-      PRODUCT_CATALOG: catalog,
-      PLAN_PRODUCTS: {
-        yearly: catalog.YEARLY,
-        monthly: catalog.MONTHLY,
-        removeAds: catalog.REMOVE_ADS,
-      },
-    },
+    './catalog': { PRODUCT_CATALOG: catalog },
     './constants': {
-      IAP_PRODUCTS: {
-        YEARLY: catalog.YEARLY.productId,
-        MONTHLY: catalog.MONTHLY.productId,
-        REMOVE_ADS: catalog.REMOVE_ADS.productId,
-      },
+      IAP_PRODUCTS: { REMOVE_ADS: catalog.REMOVE_ADS.productId },
       SHARD_PACKS: Object.values(catalog).filter((pack) => pack.shards > 0),
     },
     './keys': { REVENUECAT_KEYS: { rcIosKey: 'appl_public', rcAndroidKey: 'goog_public' } },
@@ -181,7 +163,7 @@ test('entitlements update on launch, purchase, listener revocation and Restore',
   assert.equal(s.state.owned, false);
   assert.equal(await s.manager.purchaseRemoveAds(), true);
   assert.equal(s.state.owned, true);
-  assert.match(await s.manager.restorePurchases(), /Remove Ads restored/);
+  assert.match(await s.manager.restorePurchases(), /Remove ads restored/);
 });
 test('unknown packages and transactions are ignored; absent products cannot start checkout', async () => {
   const s = setup({ noProducts: true, transactions: [transaction('foreign', 'foreign')] });
@@ -289,4 +271,22 @@ test('restore only reports new diamond credits', async () => {
   s.info.nonSubscriptionTransactions.push(transaction());
   assert.equal(await s.manager.restorePurchases(), '100 diamonds credited.');
   assert.equal(await s.manager.restorePurchases(), 'No purchases found.');
+});
+
+test('the catalog and StoreKit config hold only the products App Store Connect sells', () => {
+  const products = Object.values(catalog);
+  assert.deepEqual(products.map((product) => product.productId).sort(), [
+    'com.liorpolak.evade.diamonds100',
+    'com.liorpolak.evade.diamonds1500',
+    'com.liorpolak.evade.diamonds500',
+    'com.liorpolak.evade.removeads',
+  ]);
+  assert.ok(products.every((product) => !product.productId.includes('.pro.')));
+  assert.doesNotMatch(readFileSync('src/iap/constants.ts', 'utf8'), /YEARLY|MONTHLY/);
+  const storeKit = JSON.parse(readFileSync('tests/ios/Evade.storekit', 'utf8'));
+  assert.deepEqual(storeKit.subscriptionGroups, []);
+  assert.deepEqual(
+    storeKit.products.map((product) => product.productID).sort(),
+    products.map((product) => product.productId).sort(),
+  );
 });

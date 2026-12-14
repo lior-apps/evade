@@ -99,34 +99,30 @@ function SettingsHeader({ onBack }: { onBack: () => void }) {
 function PlanSection() {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
-  const isPro = usePurchaseStore((state) => state.isPro);
-  const plan = usePurchaseStore((state) => state.plan);
-  const adsRemoved = usePurchaseStore((state) => state.adsRemoved);
-  let title = t('settings.free');
-  if (isPro) title = plan === 'pro_monthly' ? t('settings.proMonthly') : t('settings.proYearly');
-  else if (adsRemoved) title = t('settings.adsRemoved');
+  const owned = usePurchaseStore((state) => state.adsRemoved);
+  const title = owned ? t('settings.adsRemoved') : t('settings.free');
   const stacked = fontScale >= 1.3;
   return (
     <Group title={t('settings.plan')}>
-      {stacked && !isPro ? (
+      {stacked && !owned ? (
         <View>
           <Row icon="plan" title={title} />
-          <SeeProButton stacked />
+          <RemoveAdsButton stacked />
         </View>
       ) : (
         <Row icon="plan" title={title}>
-          {!isPro && <SeeProButton />}
+          {!owned && <RemoveAdsButton />}
         </Row>
       )}
     </Group>
   );
 }
 
-function SeeProButton({ stacked }: { stacked?: boolean } = { stacked: false }) {
+function RemoveAdsButton({ stacked }: { stacked?: boolean } = { stacked: false }) {
   const { t } = useTranslation();
   const styles = useStyles();
   if (isWeb) return null;
-  const label = t('settings.seePro');
+  const label = t('settings.removeAds');
   return (
     <Pressable
       testID="settings.paywall"
