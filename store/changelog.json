@@ -6,26 +6,24 @@
       "date": null,
       "platforms": {
         "ios": {
-          "build": 15,
+          "build": 16,
           "status": "unreleased"
         },
         "android": {
-          "versionCode": 16,
+          "versionCode": 17,
           "status": "unreleased"
         }
       },
       "highlights": {
         "en-US": [
-          "Drag to dodge six shapes at three speeds.",
-          "Spend diamonds on new looks for your player.",
-          "Choose System, Light or Dark in Settings.",
-          "Subtle animations show changes to your score and rank.",
-          "Buy Remove Ads from a clearer paywall.",
-          "Menus and store screens share a fresh look."
+          "Native rewrite keeps your scores, diamonds and cosmetics.",
+          "Remove ads with a one-time purchase from Settings or the shop.",
+          "Sign in to keep progress on all your devices.",
+          "Dodge on iPhone and iPad with the same arcade feel."
         ]
       },
       "fixes": {
-        "en-US": ["Fix the blank screen that could appear on launch."]
+        "en-US": []
       }
     }
   ]
