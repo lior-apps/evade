@@ -105,7 +105,8 @@ ANDROID_GEN := $(ANDROID_DIR)/app/src/main/uniffi
 export ANDROID_NDK_HOME ?= $(HOME)/Library/Android/sdk/ndk/30.0.16248370
 export ANDROID_SERIAL ?= $(shell adb devices 2>/dev/null | awk 'NR>1 && $$2=="device" && $$1 ~ /^emulator/ {print $$1; exit}')
 JAVA_HOME_ANDROID := $(shell echo $${JAVA_HOME:-/opt/homebrew/opt/openjdk@21})
-GRADLE_CMD = JAVA_HOME=$(JAVA_HOME_ANDROID) ./gradlew --console=plain --max-workers=4
+# Env assignment must precede `nice`; otherwise nice treats JAVA_HOME=… as the command.
+GRADLE = cd $(ANDROID_DIR) && JAVA_HOME=$(JAVA_HOME_ANDROID) nice ./gradlew --console=plain --max-workers=4
 GOOGLE_SERVICES := $(HOME)/Web/apps/app-machine/google/evade/google-services.json
 
 .PHONY: core-android android-firebase lint-kotlin test-android assemble-android-debug e2e-android-native
@@ -124,18 +125,18 @@ android-firebase: kit
 lint-kotlin: android-firebase core-android
 	cd $(ANDROID_DIR) && ktlint "app/src/**/*.kt" "!app/src/main/uniffi/**" "*.kts" "app/*.kts"
 	cd $(ANDROID_DIR) && detekt --input app/src --excludes "**/uniffi/**" --config detekt.yml --build-upon-default-config --all-rules
-	cd $(ANDROID_DIR) && nice $(GRADLE_CMD) lintDebug
+	$(GRADLE) lintDebug
 
 test-android: android-firebase core-android
-	cd $(ANDROID_DIR) && nice $(GRADLE_CMD) testDebugUnitTest
+	$(GRADLE) testDebugUnitTest
 
 assemble-android-debug: android-firebase core-android
-	cd $(ANDROID_DIR) && nice $(GRADLE_CMD) assembleDebug
+	$(GRADLE) assembleDebug
 
 # Maestro only when an idle emulator is already attached (never boot one; never use a physical device).
 e2e-android-native: android-firebase core-android
 	@test -n "$(ANDROID_SERIAL)" || { echo "No idle Android emulator attached — skip Maestro"; exit 0; }
-	cd $(ANDROID_DIR) && nice $(GRADLE_CMD) installDebug
+	$(GRADLE) installDebug
 	rm -rf $(ANDROID_DIR)/build/maestro
 	maestro --device $(ANDROID_SERIAL) test -e APP_ID=com.liorpolak.evade -e PLATFORM=android \
 		--test-output-dir $(ANDROID_DIR)/build/maestro .maestro 2>/dev/null || \
