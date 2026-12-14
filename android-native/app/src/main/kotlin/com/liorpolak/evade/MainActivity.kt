@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
                 .orEmpty()
         val app = application as? EvadeApplication ?: return
         val graph = app.graph(parseLaunchOptions(strings, BuildConfig.DEBUG)).also { graph = it }
+        graph.ensureAccounts(this)
         setContent {
             EvadeTheme(graph.model.appearance) {
                 RootScreen(graph, this, openPlay, openSettings)

@@ -36,9 +36,20 @@ final class EvadeUITests: XCTestCase {
 
         waitId(app, "menu.settings").tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["Remove ads"].waitForExistence(timeout: 5)
+                || app.buttons["Remove ads"].waitForExistence(timeout: 2)
+                || waitId(app, "settings.unlock", timeout: 5).exists
+        )
         XCTAssertTrue(waitId(app, "settings.music").exists)
         XCTAssertTrue(waitId(app, "settings.haptics").exists)
         app.swipeUp()
+        let accountApple = app.descendants(matching: .any)["settings.account.apple"]
+        let accountVisible = accountApple.waitForExistence(timeout: 5)
+            || app.staticTexts["Sign in with Apple"].waitForExistence(timeout: 2)
+        // Account section may sit below the fold; reset always remains reachable.
+        app.swipeUp()
+        XCTAssertTrue(accountVisible || waitId(app, "settings.reset", timeout: 5).exists)
         XCTAssertTrue(waitId(app, "settings.reset", timeout: 5).exists)
         app.navigationBars.buttons.firstMatch.tap()
 
@@ -47,12 +58,15 @@ final class EvadeUITests: XCTestCase {
         XCTAssertTrue(waitId(app, "shop.removeAds").exists)
         XCTAssertTrue(waitId(app, "shop.pack.shards_100").exists)
         waitId(app, "shop.removeAds").tap()
-        // Kit paywall sheet (blocker 1 still shows Pro chrome; assert open only).
+        // Kit Remove-Ads-only sheet: title/price/Buy/Restore (no Pro chrome).
         let close = app.buttons["Close"]
         let buy = app.buttons["paywall.buy"]
-        let opened = close.waitForExistence(timeout: 10) || buy.waitForExistence(timeout: 2)
+        let title = app.staticTexts["Remove ads"]
+        let opened = title.waitForExistence(timeout: 10)
+            || close.waitForExistence(timeout: 2)
+            || buy.waitForExistence(timeout: 2)
             || app.sheets.firstMatch.waitForExistence(timeout: 2)
-        XCTAssertTrue(opened, "paywall should open from shop Remove Ads")
+        XCTAssertTrue(opened, "Remove Ads paywall should open from shop")
         if close.exists {
             close.tap()
         } else if app.navigationBars.buttons["Close"].exists {

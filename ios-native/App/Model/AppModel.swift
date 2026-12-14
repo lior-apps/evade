@@ -9,6 +9,7 @@ import Observation
 final class AppModel {
     private(set) var data: AppData
     private let persistence: Persistence
+    private var accountSync: EvadeAccountSync?
 
     var appearance: Appearance {
         didSet {
@@ -24,6 +25,10 @@ final class AppModel {
         appearance = Appearance.from(wire: loaded.settings.appearance)
     }
 
+    func bindAccountSync(_ sync: EvadeAccountSync) {
+        accountSync = sync
+    }
+
     var balance: Int64 { data.commerce.balance }
     var bestScore: Int64 { data.highscores.first?.score ?? 0 }
 
@@ -31,7 +36,7 @@ final class AppModel {
         get { data.settings.handedness }
         set {
             data.settings.handedness = newValue
-            persist()
+            putSetting("handedness")
         }
     }
 
@@ -39,7 +44,7 @@ final class AppModel {
         get { data.settings.musicEnabled }
         set {
             data.settings.musicEnabled = newValue
-            persist()
+            putSetting("musicEnabled")
         }
     }
 
@@ -47,7 +52,7 @@ final class AppModel {
         get { data.settings.soundtrack }
         set {
             data.settings.soundtrack = newValue
-            persist()
+            putSetting("soundtrack")
         }
     }
 
@@ -55,7 +60,7 @@ final class AppModel {
         get { data.settings.sfxEnabled }
         set {
             data.settings.sfxEnabled = newValue
-            persist()
+            putSetting("sfxEnabled")
         }
     }
 
@@ -63,7 +68,7 @@ final class AppModel {
         get { data.settings.hapticsEnabled }
         set {
             data.settings.hapticsEnabled = newValue
-            persist()
+            putSetting("hapticsEnabled")
         }
     }
 
@@ -75,6 +80,7 @@ final class AppModel {
 
     func replace(_ data: AppData) {
         self.data = data
+        appearance = Appearance.from(wire: data.settings.appearance)
         persist()
     }
 
@@ -83,15 +89,22 @@ final class AppModel {
     func applyPurchaseGrant(id: String, shards: Int64) -> Int64 {
         let result = evadeApplyPurchaseGrant(data: data, grantId: id, shards: shards)
         replace(result.data)
+        accountSync?.noteLocalChange()
         return result.credited
     }
 
-    /// Credit diamonds earned from a finished run.
+    /// Credit diamonds earned from a finished run and mirror the score into sync records.
     @discardableResult
-    func grantScoreShards(score: Int64, txId: String) -> Int64 {
+    func grantScoreShards(score: Int64, txId: String, dateISO: String) -> Int64 {
+        let now = UInt64(Date().timeIntervalSince1970 * 1000)
+        replace(evadePutScore(data: data, score: score, dateIso: dateISO, nowMs: now))
         let amount = evadeShardsFromScore(score: score)
-        guard amount > 0 else { return 0 }
+        guard amount > 0 else {
+            accountSync?.noteLocalChange()
+            return 0
+        }
         replace(evadeAddShards(data: data, amount: amount, source: "score", txId: txId))
+        accountSync?.noteLocalChange()
         return amount
     }
 
@@ -100,12 +113,14 @@ final class AppModel {
         let tx = "tx:cosmetic:\(category)-\(id)-\(now)"
         let result = evadeBuyCosmetic(data: data, category: category, id: id, txId: tx, nowMs: now)
         replace(result.data)
+        if result.bought { accountSync?.noteLocalChange() }
         return result.bought
     }
 
     func equipCosmetic(category: CosmeticCategory, id: String) {
         let now = UInt64(Date().timeIntervalSince1970 * 1000)
         replace(evadeEquipCosmetic(data: data, category: category, id: id, nowMs: now))
+        accountSync?.noteLocalChange()
     }
 
     func isOwned(category: CosmeticCategory, id: String) -> Bool {
@@ -130,6 +145,13 @@ final class AppModel {
         next.commerce = keptCommerce
         appearance = Appearance.from(wire: next.settings.appearance)
         replace(next)
+        accountSync?.noteLocalChange()
+    }
+
+    private func putSetting(_ key: String) {
+        let now = UInt64(Date().timeIntervalSince1970 * 1000)
+        replace(evadePutSetting(data: data, key: key, nowMs: now))
+        accountSync?.noteLocalChange()
     }
 
     private func ownedList(_ category: CosmeticCategory) -> [String] {

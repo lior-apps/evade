@@ -134,3 +134,70 @@ fn evade_reset_progress(mut data: AppData) -> AppData {
     data.settings = Settings::default();
     data
 }
+
+/// Ensure settings and high scores exist as sync records before a Firestore pass.
+#[uniffi::export]
+fn evade_capture_progress(mut data: AppData, now_ms: u64) -> AppData {
+    let additions =
+        crate::progress::capture_progress(&data.commerce.records, &data.settings, &data.highscores, now_ms);
+    if additions.is_empty() {
+        return data;
+    }
+    let _ = data.commerce.merge_records(additions);
+    data
+}
+
+/// Merge remote sync records (kit `to_apply_locally`), then refresh settings and high scores.
+#[uniffi::export]
+fn evade_apply_sync_records(mut data: AppData, remote: Vec<app_kit::sync::Record>) -> AppData {
+    let _ = data.commerce.merge_records(remote);
+    data.settings = crate::progress::apply_settings(&data.commerce.records, &data.settings);
+    data.highscores = crate::progress::scores_from_records(&data.commerce.records);
+    data
+}
+
+/// Write or replace one `setting:*` record from the live settings value.
+#[uniffi::export]
+fn evade_put_setting(mut data: AppData, key: String, now_ms: u64) -> AppData {
+    if !crate::progress::SETTING_KEYS.contains(&key.as_str()) {
+        return data;
+    }
+    let value = match key.as_str() {
+        "handedness" => serde_json::Value::String(data.settings.handedness.clone()),
+        "soundtrack" => serde_json::Value::String(data.settings.soundtrack.clone()),
+        "musicEnabled" => serde_json::Value::Bool(data.settings.music_enabled),
+        "sfxEnabled" => serde_json::Value::Bool(data.settings.sfx_enabled),
+        "hapticsEnabled" => serde_json::Value::Bool(data.settings.haptics_enabled),
+        "hasSeenTutorial" => serde_json::Value::Bool(data.settings.has_seen_tutorial),
+        _ => return data,
+    };
+    let stamp = next_stamp(&data.commerce.records, now_ms);
+    let _ = data
+        .commerce
+        .merge_records(vec![crate::progress::setting_record(&key, &value, stamp)]);
+    data
+}
+
+/// Append a `score:*` record for a finished run.
+#[uniffi::export]
+fn evade_put_score(mut data: AppData, score: i64, date_iso: String, now_ms: u64) -> AppData {
+    let entry = crate::progress::HighscoreEntry {
+        score,
+        date: date_iso,
+    };
+    data.highscores = crate::progress::add_score(&data.highscores, entry.score, &entry.date);
+    let stamp = next_stamp(&data.commerce.records, now_ms);
+    let _ = data
+        .commerce
+        .merge_records(vec![crate::progress::score_record(&entry, stamp)]);
+    data
+}
+
+fn next_stamp(records: &[app_kit::sync::Record], now_ms: u64) -> u64 {
+    records
+        .iter()
+        .map(|r| r.updated_at_ms.saturating_add(1))
+        .max()
+        .unwrap_or(0)
+        .max(now_ms)
+}

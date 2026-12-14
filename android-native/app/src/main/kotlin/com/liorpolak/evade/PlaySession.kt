@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 import uniffi.evade_core.Arcade
 import uniffi.evade_core.GameState
 import uniffi.evade_core.Handedness
-import uniffi.evade_core.HighscoreEntry
 import java.time.Instant
 
 /** Owns the arcade tick, continue/game-over flags and score recording for PlayScreen. */
@@ -34,7 +33,6 @@ class PlaySession(
         const val CONTINUE_SECONDS = 5
         const val DEFAULT_WIDTH = 390.0
         const val DEFAULT_HEIGHT = 844.0
-        const val MAX_SCORES = 10
         const val VIBRATE_MS = 40L
         const val SECOND_MS = 1000L
     }
@@ -216,12 +214,7 @@ class PlaySession(
             return
         }
         val date = Instant.now().toString()
-        val entry = HighscoreEntry(score, date)
-        var data = model.data
-        val scores = (listOf(entry) + data.highscores).sortedByDescending { it.score }.take(MAX_SCORES)
-        data = data.copy(highscores = scores)
-        model.replace(data)
-        diamondsEarned = model.grantScoreShards(score, "tx:score:$date:$score")
+        diamondsEarned = model.grantScoreShards(score, "tx:score:$date:$score", date)
     }
 
     private fun vibrate() {

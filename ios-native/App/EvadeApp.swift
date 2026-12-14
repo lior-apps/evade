@@ -12,6 +12,7 @@ struct EvadeApp: App {
     @State private var monetization: Monetization
     @State private var ads: Ads
     @State private var tutorial: Tutorial
+    @State private var accounts: Accounts
 
     static let identity = AppIdentity(name: "Evade", slug: "evade", appStoreID: "6846003344")
 
@@ -28,9 +29,12 @@ struct EvadeApp: App {
         "Allow tracking to help measure ad performance. You can play without tracking."
 
     init() {
+        // LaunchFlags.prepare configures Firebase when GoogleService-Info.plist is bundled.
         LaunchFlags.prepare()
         let tutorial = Tutorial(app: "evade")
         let model = AppModel()
+        let sync = EvadeAccountSync(model: model)
+        model.bindAccountSync(sync)
         let defaults = evadeDefaultFlags()
         let monetization = Monetization(flags: RemoteFlags.resolve(defaults: defaults))
         let offline = LaunchFlags.offline
@@ -44,6 +48,23 @@ struct EvadeApp: App {
         )
         let ads = Ads(monetization: monetization, disabled: offline)
         monetization.start(purchases: purchases, defaults: defaults)
+        let googleClientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String ?? ""
+        let auth: AccountAuthServing = offline
+            ? OfflineAccountAuth()
+            : FirebaseAccountAuth(googleClientID: googleClientID)
+        let remote: AccountRemoteServing = offline
+            ? OfflineAccountRemote()
+            : FirebaseAccountRemote(collections: sync.collections)
+        let accounts = Accounts(
+            slug: Self.identity.slug,
+            source: sync,
+            auth: auth,
+            remote: remote,
+            purchases: purchases
+        )
+        accounts.enabled = AccountFlags.accountsEnabled()
+        sync.attach(accounts: accounts)
+        accounts.start()
         QuickActionDelegate.route = { type in
             // Deep links / Play quick action land in later slices.
             type == "com.liorpolak.evade.play"
@@ -53,6 +74,7 @@ struct EvadeApp: App {
         _purchases = State(initialValue: purchases)
         _monetization = State(initialValue: monetization)
         _ads = State(initialValue: ads)
+        _accounts = State(initialValue: accounts)
     }
 
     private static var forced: Entitlement? {
@@ -70,6 +92,7 @@ struct EvadeApp: App {
                 .environment(purchases)
                 .environment(monetization)
                 .environment(tutorial)
+                .environment(accounts)
                 .ads(ads)
                 .environment(\.shellTheme, Theme.shell)
                 .preferredColorScheme(model.appearance.scheme)
