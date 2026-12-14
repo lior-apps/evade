@@ -1,5 +1,10 @@
 parent_config: ../app-machine/app-kit/lint/swiftlint.yml
+included:
+  - App
+  - Tests
+  - UITests
 excluded:
   - Generated
   - build
   - Evade.xcodeproj
+  - patches

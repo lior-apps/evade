@@ -48,7 +48,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Ads keep EVADE free. Allowing tracking lets Google show ads that fit you better. The game works the same either way.</string>
+	<string>Allow tracking to help measure ad performance. You can play without tracking.</string>
 	<key>RevenueCatAPIKey</key>
 	<string>$(RC_IOS_KEY)</string>
 	<key>SKAdNetworkItems</key>

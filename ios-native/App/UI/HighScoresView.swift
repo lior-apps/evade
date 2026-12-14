@@ -4,6 +4,21 @@ struct HighScoresView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.shellTheme) private var theme
 
+    private static let display: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    private static let parse: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+
+    private static let parseBasic = ISO8601DateFormatter()
+
     var body: some View {
         List {
             if model.highscores.isEmpty {
@@ -18,7 +33,7 @@ struct HighScoresView: View {
                         Text("\(entry.score)")
                             .font(.headline)
                         Spacer()
-                        Text(entry.date)
+                        Text(Self.format(entry.date))
                             .font(.caption)
                             .foregroundStyle(theme.inkSecondary)
                     }
@@ -32,5 +47,12 @@ struct HighScoresView: View {
         .navigationTitle("High scores")
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("HighScores", class: "HighScoresView")
+    }
+
+    private static func format(_ raw: String) -> String {
+        if let date = parse.date(from: raw) ?? parseBasic.date(from: raw) {
+            return display.string(from: date)
+        }
+        return raw
     }
 }

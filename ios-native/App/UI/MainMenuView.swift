@@ -7,16 +7,27 @@ struct MainMenuView: View {
     var body: some View {
         VStack(spacing: 20) {
             HStack {
-                Text("EVADE")
+                Text("Evade")
                     .font(theme.display(.largeTitle, size: 48))
                     .foregroundStyle(theme.ink)
                 Spacer()
-                Label("\(model.balance)", systemImage: "diamond.fill")
-                    .font(.headline)
-                    .foregroundStyle(Theme.accent)
-                    .accessibilityIdentifier("menu.balance")
+                NavigationLink {
+                    ShopView()
+                } label: {
+                    Label("\(model.balance)", systemImage: "diamond.fill")
+                        .font(.headline)
+                        .foregroundStyle(Theme.accent)
+                }
+                .accessibilityIdentifier("menu.balance")
             }
             .padding(.horizontal)
+
+            if model.bestScore > 0 {
+                Text("Best \(model.bestScore)")
+                    .font(.subheadline)
+                    .foregroundStyle(theme.inkSecondary)
+                    .accessibilityIdentifier("menu.best")
+            }
 
             Spacer(minLength: 0)
 
@@ -45,7 +56,7 @@ struct MainMenuView: View {
                 HStack(spacing: 12) {
                     NavigationLink("Shop") { ShopView() }
                         .accessibilityIdentifier("menu.shop")
-                    NavigationLink("Scores") { HighScoresView() }
+                    NavigationLink("High scores") { HighScoresView() }
                         .accessibilityIdentifier("menu.scores")
                 }
                 .buttonStyle(.bordered)

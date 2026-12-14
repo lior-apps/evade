@@ -13,7 +13,7 @@ struct EvadeApp: App {
     @State private var ads: Ads
     @State private var tutorial: Tutorial
 
-    static let identity = AppIdentity(name: "EVADE", slug: "evade", appStoreID: "6846003344")
+    static let identity = AppIdentity(name: "Evade", slug: "evade", appStoreID: "6846003344")
 
     private static let paywall = PaywallContent(
         features: [
@@ -25,8 +25,7 @@ struct EvadeApp: App {
     )
 
     private static let explanation =
-        "Ads keep EVADE free. Allowing tracking lets Google show ads that fit you better. "
-            + "The game works the same either way."
+        "Allow tracking to help measure ad performance. You can play without tracking."
 
     init() {
         LaunchFlags.prepare()
