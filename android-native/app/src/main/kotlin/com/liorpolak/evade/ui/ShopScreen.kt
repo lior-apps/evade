@@ -2,6 +2,7 @@ package com.liorpolak.evade.ui
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.liorpolak.appkit.AppNavigator
-import com.liorpolak.appkit.SectionTitle
 import com.liorpolak.appkit.Setting
 import com.liorpolak.appkit.SettingsGroup
 import com.liorpolak.appkit.testId
@@ -57,6 +58,7 @@ fun ShopScreen(
     val scope = rememberCoroutineScope()
     var busyPack by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var category by remember { mutableStateOf(CosmeticCategory.PLAYER_COLOR) }
     val packs = evadeShardPacks()
     val catalog = evadeCosmeticCatalog()
 
@@ -127,11 +129,22 @@ fun ShopScreen(
                     }
                 }
             }
-            CosmeticCategory.entries.forEach { category ->
-                SectionTitle(categoryTitle(category))
-                catalog.filter { it.category == category.wireName() }.forEach { item ->
-                    CosmeticRow(graph, item, category) { message = it }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CosmeticCategory.entries.forEach { cat ->
+                    FilterChip(
+                        selected = category == cat,
+                        onClick = { category = cat },
+                        label = { Text(categoryTitle(cat)) },
+                    )
                 }
+            }
+            catalog.filter { it.category == category.wireName() }.forEach { item ->
+                CosmeticRow(graph, item, category) { message = it }
             }
         }
     }

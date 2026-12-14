@@ -36,7 +36,8 @@ data object InstructionsKey : NavKey
 @Serializable
 data object PlayKey : NavKey
 
-private val menuTab = AppTab(MenuKey, "Menu", Icons.Outlined.SportsEsports, UiIds.MENU_PLAY)
+// Do not reuse menu.play here — that id is the Play button; Maestro would tap the tab instead.
+private val menuTab = AppTab(MenuKey, "Menu", Icons.Outlined.SportsEsports, "tab.menu")
 
 private val paywall =
     PaywallContent(
@@ -57,6 +58,8 @@ fun RootScreen(
 ) {
     val navigator = rememberAppNavigator(listOf(menuTab))
     LaunchedEffect(openPlay, openSettings) {
+        // Deep links should land on the target screen, not under the first-run tutorial.
+        if (openPlay || openSettings) graph.shell.tutorial.skip()
         when {
             openPlay -> navigator.open(PlayKey)
             openSettings -> navigator.open(SettingsKey)
@@ -82,4 +85,5 @@ fun RootScreen(
             }
         }
     }
+    EvadeTutorial(graph.shell.tutorial)
 }

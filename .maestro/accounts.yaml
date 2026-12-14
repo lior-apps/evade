@@ -41,8 +41,19 @@ appId: ${APP_ID}
 - launchApp:
     clearState: false
     arguments:
-      uitest: true
+      uitest: "1"
       account_fixture: signed-in
+- runFlow:
+    when:
+      visible:
+        id: tutorial.skip
+    commands:
+      - tapOn:
+          id: tutorial.skip
+- extendedWaitUntil:
+    visible:
+      id: menu.play
+    timeout: 15000
 - tapOn:
     id: menu.settings
 - scrollUntilVisible:

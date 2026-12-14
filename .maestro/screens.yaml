@@ -17,7 +17,8 @@ appId: ${APP_ID}
 - tapOn:
     id: instructions.help.controlsText
 - takeScreenshot: 11-controls-help
-- tapOn: Done
+- tapOn:
+    id: help.done
 - scrollUntilVisible:
     element:
       id: instructions.help.enlarge
@@ -25,9 +26,10 @@ appId: ${APP_ID}
 - takeScreenshot: instructions-items
 - tapOn:
     id: instructions.help.shield
-    text: Help
-- assertVisible: Done
-- tapOn: Done
+- assertVisible:
+    id: help.done
+- tapOn:
+    id: help.done
 - tapOn:
     text: 'Back'
 - tapOn:
@@ -45,11 +47,17 @@ appId: ${APP_ID}
 - tapOn:
     id: tutorial.next
 - takeScreenshot: 14-tutorial-items
-- tapOn:
-    id: tutorial.help.items
-    text: Help
-- assertVisible: Done
-- tapOn: Done
+# Expo-only help sheet on the items step; native tutorial is a short kit-style dialog.
+- runFlow:
+    when:
+      visible:
+        id: tutorial.help.items
+    commands:
+      - tapOn:
+          id: tutorial.help.items
+          text: Help
+      - assertVisible: Done
+      - tapOn: Done
 - tapOn:
     id: tutorial.next
 - takeScreenshot: 15-tutorial-diamonds
