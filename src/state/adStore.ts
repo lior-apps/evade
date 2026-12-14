@@ -60,19 +60,22 @@ export const useAdStore = create<AdState>()(
       shouldShowInterstitial: (): boolean => {
         const { policy, adsRemoved, watchedRewardedThisRun } = get();
         if (!useAdStore.persist.hasHydrated() || watchedRewardedThisRun) return false;
-        // All persisted impressions belong to the UTC day of the most recent one.
-        const last = policy.lastShown / 1000;
+        // Kit FFI timestamps are whole seconds. Floor elapsed ms so a 89.999s gap
+        // stays under a 90s interval instead of truncating both clocks into equality.
+        const nowMs = Date.now();
+        const nowS = Math.floor(nowMs / 1000);
+        const lastS = policy.lastShown ? nowS - Math.floor((nowMs - policy.lastShown) / 1000) : 0;
         return mayShowInterstitial(
           {
             flags: getRemoteFlags(),
             session: policy.sessions ?? 1,
             tasks_completed: policy.runs,
             entitlement: { remove_ads: adsRemoved, pro: false },
-            interstitials_shown_s: Array<number>(policy.shown).fill(last),
-            last_full_screen_s: last || null,
+            interstitials_shown_s: Array<number>(policy.shown).fill(lastS),
+            last_full_screen_s: lastS || null,
             milestone_on_current_task: false,
           },
-          Date.now() / 1000,
+          nowS,
           0,
         );
       },
