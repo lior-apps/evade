@@ -1,0 +1,85 @@
+{
+  "identifier" : "Evade",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "evadeRemoveAds",
+      "localizations" : [
+        {
+          "description" : "Remove interstitial and rewarded ads.",
+          "displayName" : "Remove Ads",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.liorpolak.evade.removeads",
+      "referenceName" : "Remove Ads",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "evadeDiamonds100",
+      "localizations" : [
+        {
+          "description" : "100 diamonds for cosmetics.",
+          "displayName" : "100 Diamonds",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.liorpolak.evade.diamonds100",
+      "referenceName" : "100 Diamonds",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3.99",
+      "familyShareable" : false,
+      "internalID" : "evadeDiamonds500",
+      "localizations" : [
+        {
+          "description" : "500 diamonds for cosmetics.",
+          "displayName" : "500 Diamonds",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.liorpolak.evade.diamonds500",
+      "referenceName" : "500 Diamonds",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "evadeDiamonds1500",
+      "localizations" : [
+        {
+          "description" : "1500 diamonds for cosmetics.",
+          "displayName" : "1500 Diamonds",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.liorpolak.evade.diamonds1500",
+      "referenceName" : "1500 Diamonds",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

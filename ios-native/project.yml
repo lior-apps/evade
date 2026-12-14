@@ -1,0 +1,228 @@
+name: Evade
+options:
+  bundleIdPrefix: com.liorpolak
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  AppKit:
+    path: ../app-machine/app-kit/swift
+settings:
+  base:
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+    DEVELOPMENT_TEAM: KQU2J94F2F
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CURRENT_PROJECT_VERSION: "15"
+    MARKETING_VERSION: "1.1.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Evade:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - "Resources/Evade.storekit"
+          - "Config/**"
+      - path: App/Resources/Evade.storekit
+        buildPhase: none
+      - path: Generated
+    postBuildScripts:
+      - name: Stamp build identity
+        basedOnDependencyAnalysis: false
+        script: sh "$SRCROOT/scripts/stamp-build.sh"
+    postCompileScripts:
+      - name: Copy optional GoogleService-Info.plist
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "${CONFIGURATION}" = "Debug" ] && [ -f "${SRCROOT}/App/Config/GoogleService-Info-Dev.plist" ]; then
+            SRC="${SRCROOT}/App/Config/GoogleService-Info-Dev.plist"
+          else
+            SRC="${SRCROOT}/App/Config/GoogleService-Info.plist"
+          fi
+          DST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
+          if [ -f "$SRC" ]; then cp "$SRC" "$DST"; echo "Bundled $(basename "$SRC")"; else rm -f "$DST"; echo "No GoogleService-Info.plist: Analytics off"; fi
+    configFiles:
+      Debug: App/Config/Google.xcconfig
+      Release: App/Config/Google.xcconfig
+    dependencies:
+      - framework: Frameworks/EvadeCore.xcframework
+        embed: false
+      - package: AppKit
+        product: AppKitCore
+      - package: AppKit
+        product: AppKitShell
+      - package: AppKit
+        product: AppKitUI
+      - package: AppKit
+        product: AppKitAds
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liorpolak.evade
+        PRODUCT_NAME: Evade
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: App/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        SUPPORTS_MACCATALYST: NO
+        OTHER_LDFLAGS: $(inherited) -ObjC
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_ALLOWED: YES
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleName: Evade
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
+            CFBundleURLSchemes: [evade]
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: com.liorpolak.evade.play
+            UIApplicationShortcutItemTitle: Play
+            UIApplicationShortcutItemIconType: UIApplicationShortcutIconTypePlay
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: AccentColor
+        UIAppFonts:
+          - BarlowCondensed-Bold.ttf
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSupportsIndirectInputEvents: true
+        GADApplicationIdentifier: $(GAD_APPLICATION_ID)
+        AdBannerUnitID: $(AD_BANNER_UNIT_ID)
+        AdInterstitialUnitID: $(AD_INTERSTITIAL_UNIT_ID)
+        AdRewardedUnitID: $(AD_REWARDED_UNIT_ID)
+        FirebaseAppDelegateProxyEnabled: false
+        FirebaseAutomaticScreenReportingEnabled: false
+        RevenueCatAPIKey: $(RC_IOS_KEY)
+        NSUserTrackingUsageDescription: Ads keep EVADE free. Allowing tracking lets Google show ads that fit you better. The game works the same either way.
+        SKAdNetworkItems:
+          - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork
+          - SKAdNetworkIdentifier: 4fzdc2evr5.skadnetwork
+          - SKAdNetworkIdentifier: 2fnua5tdw4.skadnetwork
+          - SKAdNetworkIdentifier: ydx93a7ass.skadnetwork
+          - SKAdNetworkIdentifier: p78axxw29g.skadnetwork
+          - SKAdNetworkIdentifier: v72qych5uu.skadnetwork
+          - SKAdNetworkIdentifier: ludvb6z3bs.skadnetwork
+          - SKAdNetworkIdentifier: cp8zw746q7.skadnetwork
+          - SKAdNetworkIdentifier: 3sh42y64q3.skadnetwork
+          - SKAdNetworkIdentifier: c6k4g5qg8m.skadnetwork
+          - SKAdNetworkIdentifier: s39g8k73mm.skadnetwork
+          - SKAdNetworkIdentifier: wg4vff78zm.skadnetwork
+          - SKAdNetworkIdentifier: 3qy4746246.skadnetwork
+          - SKAdNetworkIdentifier: f38h382jlk.skadnetwork
+          - SKAdNetworkIdentifier: hs6bdukanm.skadnetwork
+          - SKAdNetworkIdentifier: mlmmfzh3r3.skadnetwork
+          - SKAdNetworkIdentifier: v4nxqhlyqp.skadnetwork
+          - SKAdNetworkIdentifier: wzmmz9fp6w.skadnetwork
+          - SKAdNetworkIdentifier: su67r6k2v3.skadnetwork
+          - SKAdNetworkIdentifier: yclnxrl5pm.skadnetwork
+          - SKAdNetworkIdentifier: 4468km3ulz.skadnetwork
+          - SKAdNetworkIdentifier: t38b2kh725.skadnetwork
+          - SKAdNetworkIdentifier: 7ug5zh24hu.skadnetwork
+          - SKAdNetworkIdentifier: gta9lk7p23.skadnetwork
+          - SKAdNetworkIdentifier: vutu7akeur.skadnetwork
+          - SKAdNetworkIdentifier: eydbqx4y3g.skadnetwork
+          - SKAdNetworkIdentifier: 7rz58n8ntl.skadnetwork
+          - SKAdNetworkIdentifier: kbmxgpxpgc.skadnetwork
+          - SKAdNetworkIdentifier: 22mmun2rn5.skadnetwork
+          - SKAdNetworkIdentifier: 238da6jt44.skadnetwork
+          - SKAdNetworkIdentifier: 24t9a8vw3c.skadnetwork
+          - SKAdNetworkIdentifier: 24zw6aqk47.skadnetwork
+          - SKAdNetworkIdentifier: 252b5q8x7y.skadnetwork
+          - SKAdNetworkIdentifier: 275upjj5gd.skadnetwork
+          - SKAdNetworkIdentifier: 294l99pt4k.skadnetwork
+          - SKAdNetworkIdentifier: 2u9pt9hc89.skadnetwork
+          - SKAdNetworkIdentifier: 32z4y7x7j3.skadnetwork
+          - SKAdNetworkIdentifier: 3l6bd9hu43.skadnetwork
+          - SKAdNetworkIdentifier: 3rd42ekr43.skadnetwork
+          - SKAdNetworkIdentifier: 424m5254lk.skadnetwork
+          - SKAdNetworkIdentifier: 4pfyvq9l8r.skadnetwork
+          - SKAdNetworkIdentifier: 5lm9lj6jb7.skadnetwork
+          - SKAdNetworkIdentifier: 5tjdwbrq8w.skadnetwork
+          - SKAdNetworkIdentifier: 6g9af3uya2.skadnetwork
+          - SKAdNetworkIdentifier: 6xzpu9s2p8.skadnetwork
+          - SKAdNetworkIdentifier: 79pbpufp6p.skadnetwork
+          - SKAdNetworkIdentifier: 7fmhfwg9en.skadnetwork
+          - SKAdNetworkIdentifier: 9b89h5y33c.skadnetwork
+          - SKAdNetworkIdentifier: 9nlqeag3gk.skadnetwork
+          - SKAdNetworkIdentifier: 9rd848q2bz.skadnetwork
+          - SKAdNetworkIdentifier: 9t245vhmpl.skadnetwork
+          - SKAdNetworkIdentifier: a2p9lx4jpn.skadnetwork
+          - SKAdNetworkIdentifier: a7xqa6mt36.skadnetwork
+          - SKAdNetworkIdentifier: av6w8kgt66.skadnetwork
+          - SKAdNetworkIdentifier: c3frkrj4fj.skadnetwork
+          - SKAdNetworkIdentifier: cg4yq2srv1.skadnetwork
+          - SKAdNetworkIdentifier: e5fvkxwrpn.skadnetwork
+          - SKAdNetworkIdentifier: ejvt5qm6ak.skadnetwork
+          - SKAdNetworkIdentifier: g28c52eehv.skadnetwork
+          - SKAdNetworkIdentifier: ggvn48r87g.skadnetwork
+          - SKAdNetworkIdentifier: glqzh8vgby.skadnetwork
+          - SKAdNetworkIdentifier: hbvnm2xtmp.skadnetwork
+          - SKAdNetworkIdentifier: klf5c3l5u5.skadnetwork
+          - SKAdNetworkIdentifier: lr83yxwka7.skadnetwork
+          - SKAdNetworkIdentifier: m8dbw4sv7c.skadnetwork
+          - SKAdNetworkIdentifier: mls7yz5dvl.skadnetwork
+          - SKAdNetworkIdentifier: mp6xlyr22a.skadnetwork
+          - SKAdNetworkIdentifier: mtkv5xtk9e.skadnetwork
+          - SKAdNetworkIdentifier: n66cz3y3bx.skadnetwork
+          - SKAdNetworkIdentifier: n9x2a789qt.skadnetwork
+          - SKAdNetworkIdentifier: nzq8sh4pbs.skadnetwork
+          - SKAdNetworkIdentifier: pp077389ov.skadnetwork
+          - SKAdNetworkIdentifier: prcb7njurf.skadnetwork
+          - SKAdNetworkIdentifier: pwdxu55a5a.skadnetwork
+          - SKAdNetworkIdentifier: qq4y54b4b7.skadnetwork
+          - SKAdNetworkIdentifier: r45fhb6rf7.skadnetwork
+          - SKAdNetworkIdentifier: rvh3l7un93.skadnetwork
+          - SKAdNetworkIdentifier: tl55sbb4fm.skadnetwork
+          - SKAdNetworkIdentifier: u679fj5vs4.skadnetwork
+          - SKAdNetworkIdentifier: uw77j35x4d.skadnetwork
+          - SKAdNetworkIdentifier: v79kvww7x5.skadnetwork
+          - SKAdNetworkIdentifier: w9q455wk68.skadnetwork
+          - SKAdNetworkIdentifier: x44k69ngh6.skadnetwork
+          - SKAdNetworkIdentifier: x5l83yy675.skadnetwork
+          - SKAdNetworkIdentifier: x8jxxk4ff5.skadnetwork
+          - SKAdNetworkIdentifier: x8uqf25wch.skadnetwork
+          - SKAdNetworkIdentifier: y45688jllp.skadnetwork
+          - SKAdNetworkIdentifier: z4gj7hsk7h.skadnetwork
+          - SKAdNetworkIdentifier: zed75g4y3d.skadnetwork
+  EvadeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Evade
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liorpolak.evade.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Evade.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Evade
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  Evade:
+    build:
+      targets:
+        Evade: all
+        EvadeTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: App/Resources/Evade.storekit
+    test:
+      config: Debug
+      commandLineArguments:
+        "-uitest": true
+      targets:
+        - EvadeTests
+    archive:
+      config: Release

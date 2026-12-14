@@ -20,7 +20,7 @@ pub struct AppData {
 }
 
 /// Raw `AsyncStorage` string values keyed the same as today's Zustand persist names.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, uniffi::Record)]
 pub struct LegacyKeys {
     pub commerce: Option<String>,
     pub settings: Option<String>,
@@ -29,7 +29,7 @@ pub struct LegacyKeys {
     pub run_ad_policy: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct MigrationResult {
     pub data: AppData,
     pub monetization: MonetizationState,
