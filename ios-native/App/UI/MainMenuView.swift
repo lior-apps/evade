@@ -34,7 +34,7 @@ struct MainMenuView: View {
             Spacer(minLength: 0)
 
             VStack(spacing: 12) {
-                NavigationLink("Play") { PlayStubView() }
+                NavigationLink("Play") { PlayView() }
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.accent)
                     .foregroundStyle(Theme.onAccent)
