@@ -1,6 +1,6 @@
 .PHONY: lint test check e2e-android e2e-ios dev-ios dev-android
 .DEFAULT_GOAL := lint
-.PHONY: kit dupes bundle
+.PHONY: kit dupes bundle core-fmt core-lint core-test core-check
 kit:
 	git submodule update --init -- app-machine
 dupes: kit
@@ -27,6 +27,18 @@ e2e-android:
 	sh scripts/e2e-android.sh
 e2e-ios:
 	sh scripts/e2e-ios.sh
+
+# Rust core (contract: ~/Web/apps/app-machine/CROSS_PLATFORM.md). Native shells come in later slices.
+core-fmt core-lint core-test core-check: kit
+core-fmt:
+	cargo fmt --manifest-path core/Cargo.toml
+core-lint:
+	cargo fmt --manifest-path core/Cargo.toml --check
+	cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+core-test:
+	cargo test --manifest-path core/Cargo.toml
+core-check: core-lint core-test
+	cargo deny --manifest-path core/Cargo.toml check
 
 # Side-by-side Debug install (bundle/application id ends in .dev).
 # Optional ASC API key for headless provisioning:
