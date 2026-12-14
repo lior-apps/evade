@@ -3,6 +3,8 @@
 //! plays audio and draws; time and ids arrive as arguments.
 #![forbid(unsafe_code)]
 
+pub mod evade;
+
 mod ffi;
 
 uniffi::setup_scaffolding!();
