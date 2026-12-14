@@ -14,9 +14,12 @@ final class PlaySession {
     var showContinue = false
     var showGameOver = false
     var continueUsed = false
+    var continueSecondsLeft = 5
+    var diamondsEarned: Int64 = 0
     var size: CGSize = .zero
 
     private var lastTick: Date?
+    private var continueTask: Task<Void, Never>?
     private let audio = GameAudio()
     private let model: AppModel
     private let monetization: Monetization
@@ -39,6 +42,7 @@ final class PlaySession {
         continueUsed = false
         showContinue = false
         showGameOver = false
+        diamondsEarned = 0
     }
 
     func ensureArcade(size: CGSize, now: Date) {
@@ -76,7 +80,7 @@ final class PlaySession {
             touching = true
             arcade.setPlayerPosition(x: point.x, y: point.y)
             arcade.resume(nowMs: Self.nowMs())
-            audio.setMusic(enabled: model.musicEnabled, soundtrack: model.data.settings.soundtrack)
+            audio.setMusic(enabled: model.musicEnabled, soundtrack: model.soundtrack)
         } else {
             arcade.setPlayerPosition(x: point.x, y: point.y)
         }
@@ -90,6 +94,7 @@ final class PlaySession {
     }
 
     func watchContinue() async {
+        cancelContinueCountdown()
         let earned = await ads.watchForOneTimeUse("continue")
         showContinue = false
         if earned {
@@ -103,8 +108,30 @@ final class PlaySession {
     }
 
     func giveUp() {
+        cancelContinueCountdown()
         showContinue = false
         finishGame()
+    }
+
+    func startContinueCountdown() {
+        cancelContinueCountdown()
+        continueSecondsLeft = 5
+        continueTask = Task { [weak self] in
+            for _ in 0 ..< 5 {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self else { return }
+                continueSecondsLeft -= 1
+                if continueSecondsLeft <= 0 {
+                    giveUp()
+                    return
+                }
+            }
+        }
+    }
+
+    func cancelContinueCountdown() {
+        continueTask?.cancel()
+        continueTask = nil
     }
 
     func retry() {
@@ -112,6 +139,7 @@ final class PlaySession {
         continueUsed = false
         touching = false
         lastTick = nil
+        diamondsEarned = 0
         let width = size.width > 0 ? size.width : 390
         let height = size.height > 0 ? size.height : 844
         arcade = Arcade(width: width, height: height, handedness: handedness)
@@ -120,6 +148,7 @@ final class PlaySession {
     }
 
     func leave(natural: Bool) {
+        cancelContinueCountdown()
         audio.stopMusic()
         arcade?.stop()
         if natural { endSession() }
@@ -153,7 +182,10 @@ final class PlaySession {
 
     private func recordScore() {
         let score = Int64(state?.score ?? 0)
-        guard score > 0 else { return }
+        guard score > 0 else {
+            diamondsEarned = 0
+            return
+        }
         let entry = HighscoreEntry(score: score, date: ISO8601DateFormatter().string(from: Date()))
         var data = model.data
         data.highscores.insert(entry, at: 0)
@@ -162,6 +194,8 @@ final class PlaySession {
             data.highscores = Array(data.highscores.prefix(10))
         }
         model.replace(data)
+        let tx = "tx:score:\(entry.date):\(score)"
+        diamondsEarned = model.grantScoreShards(score: score, txId: tx)
     }
 
     private static func nowMs(_ date: Date = Date()) -> Double {

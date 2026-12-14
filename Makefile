@@ -3,6 +3,9 @@
 .PHONY: kit dupes bundle core-fmt core-lint core-test core-check
 kit:
 	git submodule update --init -- app-machine
+	# Consumable diamond packs until AppKitShell ships purchasePackage upstream.
+	cp -f patches/Purchases+Consumables.swift \
+		app-machine/app-kit/swift/Sources/AppKitShell/Purchases+Consumables.swift
 dupes: kit
 	# Report-only: zero clones is the target, but jscpd must not block make check.
 	-@set -e; root=$$(mktemp -d); trap 'rm -f "$$root"/*; rmdir "$$root"' EXIT; \
@@ -37,8 +40,10 @@ IOS_FW := $(IOS_DIR)/Frameworks/EvadeCore.xcframework
 XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system
 export CARGO_BUILD_JOBS := 4
 
-.PHONY: core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios
-core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios: kit
+UDID := $(shell make -C "$(CURDIR)/app-machine" sim APP=evade 2>/dev/null | tail -1)
+
+.PHONY: core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios test-ios
+core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios test-ios: kit
 core-fmt:
 	cargo fmt --manifest-path $(CORE)/Cargo.toml
 core-lint:
@@ -71,7 +76,7 @@ ios-project: core-ios
 	cd $(IOS_DIR) && xcodegen generate
 
 lint-swift:
-	swiftformat --config $(IOS_DIR)/.swiftformat --lint $(IOS_DIR)/App $(IOS_DIR)/Tests
+	swiftformat --config $(IOS_DIR)/.swiftformat --lint $(IOS_DIR)/App $(IOS_DIR)/Tests $(IOS_DIR)/UITests
 	swiftlint lint --strict --config $(IOS_DIR)/.swiftlint.yml $(IOS_DIR)
 
 # Compile-only for the iOS Simulator SDK. Does not boot a simulator.
@@ -79,6 +84,18 @@ build-ios: ios-project
 	cd $(IOS_DIR) && xcodebuild build -project Evade.xcodeproj -scheme Evade \
 		-sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
 		CODE_SIGNING_ALLOWED=NO $(XCODE_FLAGS)
+
+# Unit + UI tests on the shared Evade simulator from app-machine `make sim APP=evade`.
+test-ios: ios-project
+	@test -n "$(UDID)" || { echo "No shared evade simulator UDID"; exit 1; }
+	rm -rf $(IOS_DIR)/build/Test.xcresult
+	xcrun simctl boot $(UDID) 2>/dev/null || true
+	xcrun simctl uninstall $(UDID) com.liorpolak.evade 2>/dev/null || true
+	cd $(IOS_DIR) && nice xcodebuild test -project Evade.xcodeproj -scheme Evade \
+		-destination "id=$(UDID)" $(XCODE_FLAGS) \
+		-parallel-testing-enabled NO -test-timeouts-enabled YES \
+		-default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 300 \
+		-resultBundlePath build/Test.xcresult
 
 
 # Side-by-side Debug install (bundle/application id ends in .dev).

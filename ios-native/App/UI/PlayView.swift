@@ -47,6 +47,7 @@ struct PlayView: View {
                     session.leave(natural: false)
                     dismiss()
                 }
+                .accessibilityIdentifier("play.exit")
             }
         }
         .onDisappear { session.leave(natural: false) }
@@ -81,6 +82,7 @@ struct PlayView: View {
                 Text("\(Int(session.state?.score ?? 0))")
                     .font(theme.display(.title, size: 32))
                     .foregroundStyle(Theme.accent)
+                    .accessibilityIdentifier("play.score")
                 Spacer()
                 if session.state?.activeEffects.shieldActive == true {
                     Image(systemName: "shield.fill").foregroundStyle(Theme.accent)
@@ -99,26 +101,51 @@ struct PlayView: View {
 
     private func continueSheet(_ session: PlaySession) -> some View {
         VStack(spacing: 20) {
-            Text("Continue?").font(theme.display(.title, size: 28))
-            Text("Watch an ad for one more chance.").foregroundStyle(theme.inkSecondary)
-            Button("Watch ad") { Task { await session.watchContinue() } }
+            Text("Continue run").font(theme.display(.title, size: 28))
+            Text("Watch an ad to continue.")
+                .foregroundStyle(theme.inkSecondary)
+            Text("\(session.continueSecondsLeft)")
+                .font(theme.display(.largeTitle, size: 48))
+                .foregroundStyle(Theme.accent)
+                .accessibilityIdentifier("play.continueCountdown")
+            Button("Watch ad to continue") { Task { await session.watchContinue() } }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
                 .foregroundStyle(Theme.onAccent)
                 .accessibilityIdentifier("play.continue")
-            Button("Give up") { session.giveUp() }
+            Button("End run") { session.giveUp() }
                 .accessibilityIdentifier("play.giveUp")
         }
         .padding(32)
         .presentationDetents([.medium])
+        .onAppear { session.startContinueCountdown() }
+        .onDisappear { session.cancelContinueCountdown() }
     }
 
     private func gameOverSheet(_ session: PlaySession) -> some View {
-        VStack(spacing: 16) {
+        let score = Int(session.state?.score ?? 0)
+        let best = max(Int(model.bestScore), score)
+        let diamonds = session.diamondsEarned
+        return VStack(spacing: 16) {
             Text("Game over").font(theme.display(.title, size: 28))
-            Text("\(Int(session.state?.score ?? 0))")
+            Text("\(score)")
                 .font(theme.display(.largeTitle, size: 64))
                 .foregroundStyle(Theme.accent)
+                .accessibilityIdentifier("play.finalScore")
+            Text("Best \(best)")
+                .font(.headline)
+                .foregroundStyle(theme.inkSecondary)
+                .accessibilityIdentifier("play.best")
+            if diamonds > 0 {
+                Text("+\(diamonds) diamonds")
+                    .font(.headline)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityIdentifier("play.diamondsEarned")
+            }
+            ShareLink(item: "I scored \(score) in Evade.") {
+                Text("Share score")
+            }
+            .accessibilityIdentifier("play.share")
             Button("Retry") { session.retry() }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
