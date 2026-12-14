@@ -73,9 +73,9 @@ android {
         applicationId = "com.liorpolak.evade"
         minSdk = 26
         targetSdk = 37
-        // Native rewrite ships as 2.0.0 (MAJOR). Build ahead of shipping 1.0.0 (iOS 15 / Android 16).
+        // Native rewrite attaches to App Store / Play 1.0.0. versionCode above last Play upload (16).
         versionCode = 17
-        versionName = "2.0.0"
+        versionName = "1.0.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         buildConfigField("String", "RC_API_KEY", quoted(revenueCatKey))
         // Shared web OAuth client (app-machine/google/ids.json "evade.googleWebClientId").
