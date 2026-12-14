@@ -3,7 +3,13 @@
 //! plays audio and draws; time and ids arrive as arguments.
 #![forbid(unsafe_code)]
 
+pub mod commerce;
+pub mod cosmetics;
 pub mod evade;
+pub mod ledger;
+pub mod migrate;
+pub mod progress;
+pub mod records;
 
 mod ffi;
 
