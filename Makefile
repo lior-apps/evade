@@ -20,6 +20,7 @@ lint:
 	npm run typecheck
 	npm run knip
 test:
+	node scripts/stamp-build-info.cjs
 	npm test
 check: lint test dupes
 e2e-android:
