@@ -28,7 +28,9 @@ function setup({
 } = {}) {
   const store = commerce(saved);
   const info = {
-    entitlements: { active: owned ? { remove_ads: {} } : {} },
+    entitlements: {
+      active: owned ? { remove_ads: { productIdentifier: catalog.REMOVE_ADS.productId } } : {},
+    },
     nonSubscriptionTransactions: transactions,
   };
   const state = {
@@ -240,7 +242,11 @@ function createSDK(state, info, packages, noProducts, failRestore, cancelPurchas
         ...info,
         nonSubscriptionTransactions: [transaction('paid', pack.product.identifier)],
       };
-      if (pack.identifier === 'remove_ads') state.info.entitlements.active.remove_ads = {};
+      if (pack.identifier === 'remove_ads') {
+        state.info.entitlements.active.remove_ads = {
+          productIdentifier: catalog.REMOVE_ADS.productId,
+        };
+      }
       state.listener(state.info);
       return {
         customerInfo: state.info,

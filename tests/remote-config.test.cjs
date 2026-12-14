@@ -152,8 +152,9 @@ test('run interstitial policy enforces first completed run, interval, remote kil
   assert.equal(show({ runs: 0 }), false);
   assert.equal(show(), true);
   assert.equal(show({ sessions: 1 }), false);
-  assert.equal(show({ lastShown: now - 89999 }), false);
-  assert.equal(show({ lastShown: now - 90000 }), true);
+  // Whole-second kit times: 89s ago is inside the 90s gap; 90s ago is eligible.
+  assert.equal(show({ lastShown: now - 89_000 }), false);
+  assert.equal(show({ lastShown: now - 90_000 }), true);
   assert.equal(show({ lastShown: now - 90000, shown: 8 }), false);
   assert.equal(show({ lastShown: now - 86400000, shown: 8 }), true);
   flags.setFlagOverrides({ ads_interstitial_after_tasks: 4 });
