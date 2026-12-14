@@ -3,9 +3,6 @@
 .PHONY: kit dupes bundle core-fmt core-lint core-test core-check
 kit:
 	git submodule update --init -- app-machine
-	# Honour a staged gitlink (e.g. origin/main with consumables) before the pin commit lands.
-	@pin=$$(git rev-parse --verify :app-machine 2>/dev/null || git rev-parse HEAD:app-machine); \
-	cd app-machine && git checkout -q "$$pin"
 dupes: kit
 	# Report-only: zero clones is the target, but jscpd must not block make check.
 	-@set -e; root=$$(mktemp -d); trap 'rm -f "$$root"/*; rmdir "$$root"' EXIT; \
