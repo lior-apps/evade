@@ -2,7 +2,7 @@
   "app": "evade",
   "releases": [
     {
-      "version": "1.1.0",
+      "version": "1.0.0",
       "date": null,
       "platforms": {
         "ios": {
@@ -10,54 +10,22 @@
           "status": "unreleased"
         },
         "android": {
-          "versionCode": 15,
-          "status": "unreleased"
-        }
-      },
-      "highlights": {
-        "en-US": [
-          "Sign in with Google or skip this step.",
-          {
-            "text": "Sign in with Apple on the welcome screen.",
-            "platforms": ["ios"]
-          },
-          "Sync your progress across devices.",
-          "Erase all app data from Settings.",
-          {
-            "text": "Open the app’s page in iPhone Settings.",
-            "platforms": ["ios"]
-          },
-          "Hear clearer button names with a screen reader.",
-          "Find account options together in Settings."
-        ]
-      },
-      "fixes": {
-        "en-US": []
-      }
-    },
-    {
-      "version": "1.0.0",
-      "date": null,
-      "platforms": {
-        "ios": {
-          "build": 14,
-          "status": "in_review"
-        },
-        "android": {
-          "versionCode": 14,
+          "versionCode": 16,
           "status": "unreleased"
         }
       },
       "highlights": {
         "en-US": [
           "Drag to dodge six shapes at three speeds.",
-          "Spend shards on new looks for your player.",
+          "Spend diamonds on new looks for your player.",
           "Choose System, Light or Dark in Settings.",
-          "Subtle animations show changes to your score and rank."
+          "Subtle animations show changes to your score and rank.",
+          "Buy Remove Ads from a clearer paywall.",
+          "Menus and store screens share a fresh look."
         ]
       },
       "fixes": {
-        "en-US": []
+        "en-US": ["Fix the blank screen that could appear on launch."]
       }
     }
   ]
