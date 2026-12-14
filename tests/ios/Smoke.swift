@@ -99,7 +99,14 @@ final class Smoke: XCTestCase {
     remove.tap()
     XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5), app.debugDescription)
     XCTAssertTrue(app.staticTexts["paywall.title"].exists)
+    XCTAssertTrue(app.staticTexts["paywall.benefit.noAds"].exists)
+    XCTAssertTrue(app.staticTexts["paywall.benefit.oneTime"].exists)
+    XCTAssertTrue(app.staticTexts["paywall.benefit.restores"].exists)
     XCTAssertTrue(app.buttons["paywall.purchase"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["paywall.legal"].exists)
+    XCTAssertTrue(app.buttons["paywall.restore"].exists)
+    XCTAssertFalse(app.buttons["plan.yearly"].exists)
+    XCTAssertFalse(app.buttons["paywall.more"].exists)
     let b = XCTAttachment(screenshot: app.screenshot()); b.name = "paywall-variant-b"; b.lifetime = .keepAlways; add(b)
     app.buttons["Close"].tap()
   }
@@ -130,6 +137,8 @@ final class Smoke: XCTestCase {
     XCTAssertLessThanOrEqual(buy.frame.maxY, app.frame.maxY - 16, "The entire purchase button must fit at rest")
     XCTAssertGreaterThanOrEqual(buy.frame.minY, app.frame.minY + 16)
     XCTAssertTrue(app.staticTexts["paywall.sale"].exists)
+    XCTAssertTrue(app.staticTexts["paywall.benefit.noAds"].exists)
+    XCTAssertTrue(app.staticTexts["paywall.legal"].exists)
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "removeads-sale-injected"
     shot.lifetime = .keepAlways

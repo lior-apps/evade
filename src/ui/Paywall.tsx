@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,6 +42,7 @@ export function Paywall() {
           <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
             <Offer close={close} busy={busy} setBusy={setBusy} />
             <RestorePurchases busy={busy} setBusy={setBusy} />
+            <LegalCopy />
             <PolicyLinks />
           </ScrollView>
         </View>
@@ -94,20 +95,18 @@ function Offer({
 }) {
   const styles = useStyles();
   const flags = getRemoteFlags();
-  const badge = saleBadge(flags, 'removeads', new Date());
   const price = iapManager.getRemoveAdsPrice();
+  const badge = saleBadge(flags, 'removeads', new Date());
   return (
     <View style={styles.card}>
+      <Benefits />
       {price && badge ? (
         <Text testID="paywall.sale" style={styles.badge}>
           {badge}
         </Text>
       ) : null}
       {price ? (
-        <>
-          <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
-          <PlanFact variant={flags.paywall_variant} />
-        </>
+        <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
       ) : (
         <PriceRecovery />
       )}
@@ -115,12 +114,32 @@ function Offer({
   );
 }
 
-function PlanFact({ variant }: { variant: string }) {
+function Benefits() {
   const { t } = useTranslation();
   const styles = useStyles();
-  const colors = useColors();
-  const text = variant === 'b' ? t('paywall.doesNotRenew') : t('paywall.oneTime');
   const help = Platform.OS === 'ios' ? t('paywall.helpIos') : t('paywall.helpAndroid');
+  return (
+    <View style={styles.benefits}>
+      <BenefitRow testID="paywall.benefit.noAds" label={t('paywall.noAds')} />
+      <BenefitRow testID="paywall.benefit.oneTime" label={t('paywall.oneTime')} />
+      <BenefitRow testID="paywall.benefit.restores" label={t('paywall.restores')}>
+        <HelpButton topic={t('paywall.helpTopic')} text={help} testID="paywall.help.ads" />
+      </BenefitRow>
+    </View>
+  );
+}
+
+function BenefitRow({
+  testID,
+  label,
+  children,
+}: {
+  testID: string;
+  label: string;
+  children?: ReactNode;
+}) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.fact}>
       <Ionicons
@@ -132,10 +151,10 @@ function PlanFact({ variant }: { variant: string }) {
         accessibilityElementsHidden
         importantForAccessibility="no"
       />
-      <Text maxFontSizeMultiplier={2} style={styles.factText}>
-        {text}
+      <Text maxFontSizeMultiplier={2} testID={testID} style={styles.factText}>
+        {label}
       </Text>
-      <HelpButton topic={t('paywall.helpTopic')} text={help} testID="paywall.help.ads" />
+      {children}
     </View>
   );
 }
@@ -190,6 +209,16 @@ function RestorePurchases({ busy, setBusy }: { busy: boolean; setBusy: (busy: bo
           .finally(() => setBusy(false));
       }}
     />
+  );
+}
+
+function LegalCopy() {
+  const { t } = useTranslation();
+  const styles = useStyles();
+  return (
+    <Text testID="paywall.legal" maxFontSizeMultiplier={2} style={styles.legal}>
+      {t('paywall.legal')}
+    </Text>
   );
 }
 
@@ -260,9 +289,11 @@ const useStyles = themed((colors) => ({
   content: { gap: 16 },
   title: { flexShrink: 1, color: colors.accent, fontFamily: 'HazardDisplay', fontSize: 20 },
   badge: { color: colors.accent, fontSize: 14, lineHeight: 20 },
+  benefits: { gap: 12 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   check: { width: 24 },
   factText: { color: colors.textPrimary, flex: 1 },
+  legal: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
   policy: {
     minHeight: 44,
     minWidth: 44,

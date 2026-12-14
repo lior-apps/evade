@@ -52,6 +52,7 @@ test('sentence-case link labels live in the shared string table', () => {
   assert.match(en, /privacyPolicy: 'Privacy policy'/);
   assert.match(en, /helpAndSupport: 'Help and support'/);
   assert.match(en, /removeAds: 'Remove ads'/);
+  assert.doesNotMatch(en, /with ads/i);
   assert.match(en, /restorePurchases: 'Restore purchases'/);
   assert.match(en, /backgroundMusic: 'Background music'/);
   assert.match(en, /handedness: 'Handedness'/);
