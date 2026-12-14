@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.liorpolak.appkit.AccountSettings
 import com.liorpolak.appkit.AppInfo
 import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.PlanSettings
@@ -86,6 +87,7 @@ fun SettingsScreen(
             PlanSettings(shell.purchases, shell.app.name) {
                 shell.monetization.paywall = "settings"
             }
+            graph.accounts?.let { AccountSettings(it) }
             SettingsGroup("Preferences") {
                 Setting(
                     "Appearance",

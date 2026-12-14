@@ -78,6 +78,12 @@ android {
         versionName = "1.1.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         buildConfigField("String", "RC_API_KEY", quoted(revenueCatKey))
+        // Shared web OAuth client (app-machine/google/ids.json "evade.googleWebClientId").
+        buildConfigField(
+            "String",
+            "GOOGLE_WEB_CLIENT_ID",
+            quoted("1059851270990-o8cfuk4bn0a4be0urhketu65shjesu5q.apps.googleusercontent.com"),
+        )
     }
 
     signingConfigs {

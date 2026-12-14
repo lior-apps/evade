@@ -186,16 +186,9 @@ final class PlaySession {
             diamondsEarned = 0
             return
         }
-        let entry = HighscoreEntry(score: score, date: ISO8601DateFormatter().string(from: Date()))
-        var data = model.data
-        data.highscores.insert(entry, at: 0)
-        data.highscores.sort { $0.score > $1.score }
-        if data.highscores.count > 10 {
-            data.highscores = Array(data.highscores.prefix(10))
-        }
-        model.replace(data)
-        let tx = "tx:score:\(entry.date):\(score)"
-        diamondsEarned = model.grantScoreShards(score: score, txId: tx)
+        let date = ISO8601DateFormatter().string(from: Date())
+        let tx = "tx:score:\(date):\(score)"
+        diamondsEarned = model.grantScoreShards(score: score, txId: tx, dateISO: date)
     }
 
     private static func nowMs(_ date: Date = Date()) -> Double {

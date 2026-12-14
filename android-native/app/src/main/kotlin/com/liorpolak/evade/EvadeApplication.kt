@@ -1,14 +1,20 @@
 package com.liorpolak.evade
 
+import android.app.Activity
 import android.app.Application
+import com.liorpolak.appkit.Accounts
+import com.liorpolak.appkit.AccountsConfig
 import com.liorpolak.appkit.AdFormat
 import com.liorpolak.appkit.AdUnits
 import com.liorpolak.appkit.AppInfo
 import com.liorpolak.appkit.AppShell
+import com.liorpolak.appkit.FirebaseAccountAuth
+import com.liorpolak.appkit.FirebaseAccountRemote
 import com.liorpolak.appkit.LaunchOptions
 import com.liorpolak.appkit.ShellConfig
 import com.liorpolak.appkit.useCoreLibrary
 import uniffi.evade_core.evadeDefaultFlags
+import uniffi.evade_core.evadeFfAccounts
 import uniffi.evade_core.evadeProductIds
 
 class EvadeApplication : Application() {
@@ -24,10 +30,35 @@ class EvadeApplication : Application() {
 
 class AppGraph(
     context: EvadeApplication,
-    options: LaunchOptions,
+    private val options: LaunchOptions,
 ) {
     val shell = AppShell(context, shellConfig(options.uiTest), options)
     val model = AppModel(Persistence.standard(context))
+    val accountSync = EvadeAccountSync(model).also { model.bindAccountSync(it) }
+    var accounts: Accounts? = null
+        private set
+
+    fun ensureAccounts(activity: Activity) {
+        if (accounts != null) return
+        if (options.uiTest) return
+        val created =
+            Accounts(
+                AccountsConfig(
+                    slug = "evade",
+                    source = accountSync,
+                    auth = FirebaseAccountAuth(activity, BuildConfig.GOOGLE_WEB_CLIENT_ID),
+                    remote = FirebaseAccountRemote(accountSync.collections),
+                    purchases = shell.purchases,
+                    scope = shell.scope,
+                ),
+            )
+        val raw = shell.flags.raw.toMutableMap()
+        shell.flags.value("ff_accounts")?.let { raw.putIfAbsent("ff_accounts", it) }
+        created.enabled = evadeFfAccounts(HashMap(raw))
+        accountSync.attach(created)
+        created.start()
+        accounts = created
+    }
 }
 
 private fun shellConfig(uiTest: Boolean) =
@@ -66,4 +97,5 @@ private fun shellConfig(uiTest: Boolean) =
                     release = true,
                 )
             },
+        appFlagDefaults = mapOf("ff_accounts" to "true"),
     )

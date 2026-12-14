@@ -623,4 +623,34 @@ mod tests {
             Ok(false)
         );
     }
+
+    #[test]
+    fn sync_ts_firestore_fixture_loads_byte_compatible_payloads() {
+        let raw = include_str!("fixtures/sync_ts_records.json");
+        let rows: Vec<Value> = serde_json::from_str(raw).unwrap_or_default();
+        assert_ne!(rows.len(), 0);
+        let mut commerce = CommerceState::default();
+        for row in &rows {
+            let parsed = crate::records::from_wire(row);
+            assert!(parsed.is_ok(), "{row}");
+            if let Ok(record) = parsed {
+                commerce.records.push(record);
+            }
+        }
+        assert!(commerce.refresh_from_records().is_ok());
+        assert_eq!(commerce.balance, 100);
+        assert!(commerce.owned.player_color.iter().any(|c| c == "cyan"));
+        assert_eq!(commerce.equipped.player_color, "cyan");
+
+        let settings =
+            crate::progress::apply_settings(&commerce.records, &crate::progress::Settings::default());
+        assert!(!settings.music_enabled);
+        assert_eq!(settings.handedness, "left");
+        let scores = crate::progress::scores_from_records(&commerce.records);
+        assert_eq!(scores.first().map(|s| s.score), Some(2500));
+
+        let remote = commerce.records.clone();
+        assert!(commerce.merge_records(remote).is_ok());
+        assert_eq!(commerce.balance, 100);
+    }
 }

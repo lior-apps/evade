@@ -1,0 +1,35 @@
+import AppKitCore
+import AppKitShell
+import Foundation
+
+/// Syncs commerce records under `users/{uid}/evade/state/records/{id}` (Evade 1.x path).
+@MainActor
+final class EvadeAccountSync: AccountSyncing {
+    private let model: AppModel
+    private weak var accounts: Accounts?
+
+    var collections: [String] { ["records"] }
+
+    init(model: AppModel) {
+        self.model = model
+    }
+
+    func attach(accounts: Accounts) {
+        self.accounts = accounts
+    }
+
+    func loadLocal(collection _: String) async -> [Record] {
+        let now = UInt64(Date().timeIntervalSince1970 * 1000)
+        model.replace(evadeCaptureProgress(data: model.data, nowMs: now))
+        return model.data.commerce.records
+    }
+
+    func applyLocal(collection _: String, records: [Record]) async {
+        guard !records.isEmpty else { return }
+        model.replace(evadeApplySyncRecords(data: model.data, remote: records))
+    }
+
+    func noteLocalChange() {
+        accounts?.retrySync()
+    }
+}

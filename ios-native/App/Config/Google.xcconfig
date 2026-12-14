@@ -13,5 +13,9 @@ AD_REWARDED_UNIT_ID[config=Debug] = ca-app-pub-3940256099942544/1712485313
 
 RC_IOS_KEY = appl_UpqGMTqXCmwGsGBdHRaGBamfVFh
 
+// Google Sign-In (app-machine/google/ids.json "evade").
+GOOGLE_IOS_CLIENT_ID = 1059851270990-tnhrh1b15rm74qaubkjj9pp71amsm1dm.apps.googleusercontent.com
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.1059851270990-tnhrh1b15rm74qaubkjj9pp71amsm1dm
+
 APP_DISPLAY_NAME = EVADE
 PRODUCT_BUNDLE_IDENTIFIER = com.liorpolak.evade

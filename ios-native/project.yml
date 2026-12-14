@@ -62,8 +62,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.liorpolak.evade
         PRODUCT_NAME: Evade
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Evade.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
@@ -81,6 +82,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
             CFBundleURLSchemes: [evade]
+          - CFBundleURLName: GoogleSignIn
+            CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
+        GIDClientID: $(GOOGLE_IOS_CLIENT_ID)
         UIApplicationShortcutItems:
           - UIApplicationShortcutItemType: com.liorpolak.evade.play
             UIApplicationShortcutItemTitle: Play

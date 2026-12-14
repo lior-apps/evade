@@ -205,6 +205,51 @@ pub fn setting_record(key: &str, value: &Value, updated_at_ms: u64) -> Record {
     value_record(format!("setting:{key}"), value, updated_at_ms)
 }
 
+/// Ensure each live setting and high score has a sync record (JS `captureProgress` parity).
+#[must_use]
+pub fn capture_progress(
+    records: &[Record],
+    settings: &Settings,
+    scores: &[HighscoreEntry],
+    now_ms: u64,
+) -> Vec<Record> {
+    let defaults = Settings::default();
+    let mut additions = Vec::new();
+    for key in SETTING_KEYS {
+        let id = format!("setting:{key}");
+        if records.iter().any(|r| r.id == id) {
+            continue;
+        }
+        let value = current_setting_value(settings, key);
+        let stamp = if value == default_value(&defaults, key) {
+            0
+        } else {
+            now_ms
+        };
+        additions.push(setting_record(key, &value, stamp));
+    }
+    for entry in scores {
+        let id = format!("score:{}:{}", entry.date, entry.score);
+        if records.iter().any(|r| r.id == id) {
+            continue;
+        }
+        additions.push(score_record(entry, now_ms));
+    }
+    additions
+}
+
+fn current_setting_value(settings: &Settings, key: &str) -> Value {
+    match key {
+        "handedness" => Value::String(settings.handedness.clone()),
+        "soundtrack" => Value::String(settings.soundtrack.clone()),
+        "musicEnabled" => Value::Bool(settings.music_enabled),
+        "sfxEnabled" => Value::Bool(settings.sfx_enabled),
+        "hapticsEnabled" => Value::Bool(settings.haptics_enabled),
+        "hasSeenTutorial" => Value::Bool(settings.has_seen_tutorial),
+        _ => Value::Null,
+    }
+}
+
 #[must_use]
 pub fn clear_score_tombstones(records: &[Record], now_ms: u64) -> Vec<Record> {
     records
@@ -274,5 +319,37 @@ mod tests {
         let records = vec![live("setting:musicEnabled", 50, "false")];
         let settings = apply_settings(&records, &Settings::default());
         assert!(!settings.music_enabled);
+    }
+
+    #[test]
+    fn capture_progress_adds_missing_settings_and_scores() {
+        let settings = Settings {
+            music_enabled: false,
+            ..Settings::default()
+        };
+        let scores = vec![HighscoreEntry {
+            score: 1200,
+            date: "2024-06-01T12:00:00.000Z".into(),
+        }];
+        let added = capture_progress(&[], &settings, &scores, 99);
+        assert!(
+            added
+                .iter()
+                .any(|r| r.id == "setting:musicEnabled" && r.updated_at_ms == 99)
+        );
+        assert!(
+            added
+                .iter()
+                .any(|r| r.id == "setting:handedness" && r.updated_at_ms == 0)
+        );
+        assert!(
+            added
+                .iter()
+                .any(|r| r.id == "score:2024-06-01T12:00:00.000Z:1200")
+        );
+        assert_eq!(
+            capture_progress(&added, &settings, &scores, 200),
+            Vec::<Record>::new()
+        );
     }
 }
