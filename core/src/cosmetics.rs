@@ -187,7 +187,7 @@ mod tests {
             assert_eq!(free.map(|item| item.price), Some(0));
             assert_ne!(items(category).len(), 0);
         }
-        assert!(catalog().len() >= 34);
+        assert_eq!(catalog().len(), 34);
         assert_eq!(
             find(CosmeticCategory::PlayerColor, "cyan").map(|item| item.price),
             Some(100)

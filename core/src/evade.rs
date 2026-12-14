@@ -185,6 +185,10 @@ mod products_flags {
     use app_kit::products::ProductKind;
 
     #[test]
+    #[expect(
+        clippy::cognitive_complexity,
+        reason = "catalog + Remove Ads no-shard asserts in one fixture"
+    )]
     fn remove_ads_and_shard_packs_match_today() {
         let ids = product_ids();
         assert_eq!(ids.remove_ads, REMOVE_ADS_PRODUCT_ID);
@@ -211,6 +215,12 @@ mod products_flags {
             Some(500)
         );
         assert!(ShardPack::for_product_id("unknown").is_none());
+        assert!(
+            ShardPack::for_product_id(REMOVE_ADS_PRODUCT_ID).is_none(),
+            "Remove Ads must never credit diamonds"
+        );
+        assert!(packs.iter().all(|pack| pack.shards > 0));
+        assert!(!packs.iter().any(|pack| pack.product_id == REMOVE_ADS_PRODUCT_ID));
     }
 
     #[test]

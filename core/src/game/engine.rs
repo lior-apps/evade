@@ -451,7 +451,7 @@ fn enemy_count_multiplier(count: usize) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::game::constants::ENEMY_RADIUS;
+    use crate::game::constants::{self, ENEMY_RADIUS};
     use crate::game::types::{Enemy, EnemyShape, SpeedTier, nearly_eq};
 
     fn step(enemies: Vec<Enemy>, target: Position, time: f64, delta: f64) -> movement::UpdateEnemiesResult {
@@ -625,5 +625,181 @@ mod tests {
             info.enemy_ttl_percent
                 .is_some_and(|p| nearly_eq(p, 1.0 - 200.0 / ENEMY_MAX_TTL))
         );
+    }
+
+    #[test]
+    fn same_seed_full_tick_is_deterministic() {
+        let run = |seed: u32| {
+            let mut engine = GameEngine::with_flags(
+                720.0,
+                1280.0,
+                Handedness::Right,
+                DebugFlags::default(),
+                Rng::new(seed),
+            );
+            let _ = engine.start(0.0);
+            let _ = engine.resume(0.0);
+            let mut now = 0.0;
+            for _ in 0..90 {
+                now += 16.0;
+                let _ = engine.update(now, 16.0);
+            }
+            (
+                engine.state().score,
+                engine.state().play_time,
+                engine.state().enemies.len(),
+                engine.state().boosters.len(),
+                engine.state().debuffs.len(),
+                engine
+                    .state()
+                    .enemies
+                    .iter()
+                    .map(|e| (e.id.clone(), e.position.x, e.position.y, e.heading))
+                    .collect::<Vec<_>>(),
+            )
+        };
+        let a = run(0x00C0_FFEE);
+        let b = run(0x00C0_FFEE);
+        assert_eq!(a.2, b.2);
+        assert_eq!(a.3, b.3);
+        assert_eq!(a.4, b.4);
+        assert_eq!(a.5, b.5);
+        assert!(nearly_eq(a.0, b.0));
+        assert!(nearly_eq(a.1, b.1));
+        assert_ne!(run(0x00C0_FFEE).5, run(0x0BAD).5);
+    }
+
+    #[test]
+    fn rust_game_constants_match_js_file() {
+        let js = include_str!("../../../src/game/constants.ts");
+        for (name, rust_value) in js_rust_constant_pairs() {
+            let needle = format!("{name}:");
+            let rest = js.split(&needle).nth(1);
+            assert!(rest.is_some(), "missing {name} in JS constants");
+            let token = rest
+                .unwrap_or("")
+                .split([',', '/', '\n'])
+                .next()
+                .unwrap_or("")
+                .trim();
+            let js_value: Result<f64, _> = token.parse();
+            assert!(js_value.is_ok(), "parse {name}: {token}");
+            let js_value = js_value.unwrap_or(f64::NAN);
+            assert!(
+                nearly_eq(js_value, rust_value),
+                "{name}: js={js_value} rust={rust_value}"
+            );
+        }
+        assert!(js.contains("} as const"));
+    }
+
+    #[expect(clippy::too_many_lines, reason = "one row per GAME constant shared with JS")]
+    fn js_rust_constant_pairs() -> Vec<(&'static str, f64)> {
+        vec![
+            ("PLAYER_RADIUS", constants::PLAYER_RADIUS),
+            ("ENEMY_RADIUS", constants::ENEMY_RADIUS),
+            ("POINTS_PER_ENEMY", constants::POINTS_PER_ENEMY),
+            (
+                "SPEED_SCORE_THRESHOLD_MEDIUM",
+                f64::from(u32::try_from(constants::SPEED_SCORE_THRESHOLD_MEDIUM).unwrap_or(0)),
+            ),
+            (
+                "SPEED_SCORE_THRESHOLD_HIGH",
+                f64::from(u32::try_from(constants::SPEED_SCORE_THRESHOLD_HIGH).unwrap_or(0)),
+            ),
+            (
+                "SPEED_SCORE_MULTIPLIER_MEDIUM",
+                constants::SPEED_SCORE_MULTIPLIER_MEDIUM,
+            ),
+            (
+                "SPEED_SCORE_MULTIPLIER_HIGH",
+                constants::SPEED_SCORE_MULTIPLIER_HIGH,
+            ),
+            ("FIRST_ENEMY_DELAY", constants::FIRST_ENEMY_DELAY),
+            ("INITIAL_SPAWN_INTERVAL", constants::INITIAL_SPAWN_INTERVAL),
+            ("MIN_SPAWN_INTERVAL", constants::MIN_SPAWN_INTERVAL),
+            ("SPAWN_SCALE_DURATION", constants::SPAWN_SCALE_DURATION),
+            ("SPEED_SLOW", constants::SPEED_SLOW),
+            ("SPEED_MEDIUM", constants::SPEED_MEDIUM),
+            ("SPEED_FAST", constants::SPEED_FAST),
+            ("INITIAL_ENEMY_SPEED", constants::INITIAL_ENEMY_SPEED),
+            ("MAX_ENEMY_SPEED", constants::MAX_ENEMY_SPEED),
+            ("SPEED_SCALE_DURATION", constants::SPEED_SCALE_DURATION),
+            ("INITIAL_MAX_ENEMIES", constants::INITIAL_MAX_ENEMIES),
+            ("FINAL_MAX_ENEMIES", constants::FINAL_MAX_ENEMIES),
+            (
+                "MAX_ENEMIES_SCALE_DURATION",
+                constants::MAX_ENEMIES_SCALE_DURATION,
+            ),
+            ("INITIAL_JITTER", constants::INITIAL_JITTER),
+            ("MAX_JITTER", constants::MAX_JITTER),
+            ("JITTER_SCALE_DURATION", constants::JITTER_SCALE_DURATION),
+            ("JITTER_UPDATE_INTERVAL", constants::JITTER_UPDATE_INTERVAL),
+            ("CORNERS_ONLY_UNTIL", constants::CORNERS_ONLY_UNTIL),
+            ("EDGES_UNTIL", constants::EDGES_UNTIL),
+            ("ENEMY_TRACKING_DURATION", constants::ENEMY_TRACKING_DURATION),
+            ("ENEMY_MAX_TTL", constants::ENEMY_MAX_TTL),
+            ("EXCLUSION_ZONE_PERCENT", constants::EXCLUSION_ZONE_PERCENT),
+            ("BOOSTER_RADIUS", constants::BOOSTER_RADIUS),
+            ("BOOSTER_SPAWN_INTERVAL", constants::BOOSTER_SPAWN_INTERVAL),
+            ("BOOSTER_TTL", constants::BOOSTER_TTL),
+            ("BOOSTER_PLUS_POINTS", constants::BOOSTER_PLUS_POINTS),
+            ("BOOSTER_SHIELD_DURATION", constants::BOOSTER_SHIELD_DURATION),
+            (
+                "BOOSTER_MULTIPLIER_DURATION",
+                constants::BOOSTER_MULTIPLIER_DURATION,
+            ),
+            ("BOOSTER_MULTIPLIER_VALUE", constants::BOOSTER_MULTIPLIER_VALUE),
+            ("DEBUFF_RADIUS", constants::DEBUFF_RADIUS),
+            ("DEBUFF_SPAWN_INTERVAL", constants::DEBUFF_SPAWN_INTERVAL),
+            ("DEBUFF_TTL", constants::DEBUFF_TTL),
+            ("DEBUFF_UNLOCK_TIME", constants::DEBUFF_UNLOCK_TIME),
+            ("DEBUFF_ENLARGE_DURATION", constants::DEBUFF_ENLARGE_DURATION),
+            ("DEBUFF_ENLARGE_SCALE", constants::DEBUFF_ENLARGE_SCALE),
+        ]
+    }
+}
+
+#[cfg(test)]
+mod proptests {
+    use super::*;
+    use crate::game::constants::{ENEMY_RADIUS, FINAL_MAX_ENEMIES, INITIAL_MAX_ENEMIES, PLAYER_RADIUS};
+    use crate::game::rng::Rng as GameRng;
+    use proptest::prelude::*;
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(32))]
+
+        #[test]
+        fn score_non_negative_radii_positive_and_enemy_cap(
+            seed in any::<u32>(),
+            ticks in 1_usize..60,
+        ) {
+            prop_assert!(PLAYER_RADIUS > 0.0);
+            prop_assert!(ENEMY_RADIUS > 0.0);
+            prop_assert!(FINAL_MAX_ENEMIES >= INITIAL_MAX_ENEMIES);
+
+            let mut engine = GameEngine::with_flags(
+                1000.0,
+                1000.0,
+                Handedness::Right,
+                DebugFlags {
+                    start_at_seconds: 45.0,
+                    god_mode: true,
+                    enemy_speed_multiplier: 1.0,
+                },
+                GameRng::new(seed),
+            );
+            let _ = engine.start(0.0);
+            let _ = engine.resume(0.0);
+            let mut now = 0.0;
+            for _ in 0..ticks {
+                now += 16.0;
+                let _ = engine.update(now, 16.0);
+                prop_assert!(engine.state().score >= 0.0);
+                let count = f64::from(u32::try_from(engine.state().enemies.len()).unwrap_or(u32::MAX));
+                prop_assert!(count <= FINAL_MAX_ENEMIES + 1.0);
+            }
+        }
     }
 }
