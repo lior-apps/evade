@@ -70,8 +70,6 @@ targets:
         ENABLE_PREVIEWS: YES
         SUPPORTS_MACCATALYST: NO
         OTHER_LDFLAGS: $(inherited) -ObjC
-        CODE_SIGN_IDENTITY: "-"
-        CODE_SIGNING_ALLOWED: YES
     info:
       path: App/Info.plist
       properties:

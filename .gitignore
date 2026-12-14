@@ -63,6 +63,8 @@ android-native/.kotlin/
 
 # Persistent local signing credentials
 .local/
+signing/
+android-native/app/ads.properties
 
 # Local build and private device evidence
 /build/

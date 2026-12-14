@@ -3,9 +3,9 @@
 .PHONY: kit dupes bundle core-fmt core-lint core-test core-check
 kit:
 	git submodule update --init -- app-machine
-	# Consumable diamond packs until AppKitShell ships purchasePackage upstream.
-	cp -f patches/Purchases+Consumables.swift \
-		app-machine/app-kit/swift/Sources/AppKitShell/Purchases+Consumables.swift
+	# Honour a staged gitlink (e.g. origin/main with consumables) before the pin commit lands.
+	@pin=$$(git rev-parse --verify :app-machine 2>/dev/null || git rev-parse HEAD:app-machine); \
+	cd app-machine && git checkout -q "$$pin"
 dupes: kit
 	# Report-only: zero clones is the target, but jscpd must not block make check.
 	-@set -e; root=$$(mktemp -d); trap 'rm -f "$$root"/*; rmdir "$$root"' EXIT; \
@@ -37,7 +37,7 @@ LIB := evade_core
 IOS_DIR := ios-native
 IOS_GEN := $(IOS_DIR)/Generated
 IOS_FW := $(IOS_DIR)/Frameworks/EvadeCore.xcframework
-XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system
+XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system -allowProvisioningUpdates
 export CARGO_BUILD_JOBS := 4
 
 UDID := $(shell make -C "$(CURDIR)/app-machine" sim APP=evade 2>/dev/null | tail -1)
@@ -81,7 +81,7 @@ lint-swift:
 
 # Compile-only for the iOS Simulator SDK. Does not boot a simulator.
 build-ios: ios-project
-	cd $(IOS_DIR) && xcodebuild build -project Evade.xcodeproj -scheme Evade \
+	cd $(IOS_DIR) && nice xcodebuild build -project Evade.xcodeproj -scheme Evade \
 		-sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
 		CODE_SIGNING_ALLOWED=NO $(XCODE_FLAGS)
 
@@ -96,6 +96,29 @@ test-ios: ios-project
 		-parallel-testing-enabled NO -test-timeouts-enabled YES \
 		-default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 300 \
 		-resultBundlePath build/Test.xcresult
+
+# Every PrivacyInfo.xcprivacy in the built app (ours and the SDKs'): no tracking=true without domains.
+.PHONY: privacy-ios ipa aab store-shots-ios
+privacy-ios: build-ios
+	python3 scripts/check-privacy-manifests.py \
+		$(IOS_DIR)/build/Build/Products/Debug-iphonesimulator/Evade.app
+
+# Release archive + export; fail if sample AdMob units ship in the IPA.
+# Optional ASC API key for headless provisioning: ASC_KEY_PATH ASC_KEY_ID ASC_ISSUER_ID
+ipa: ios-project
+	@grep -qE '^RC_IOS_KEY = appl_' $(IOS_DIR)/App/Config/Google.xcconfig \
+		|| { echo "RC_IOS_KEY (appl_...) missing in Google.xcconfig"; exit 1; }
+	cd $(IOS_DIR) && nice xcodebuild archive -project Evade.xcodeproj -scheme Evade \
+		-configuration Release -destination generic/platform=iOS \
+		-archivePath build/Evade.xcarchive $(XCODE_FLAGS) $(ASC_AUTH) \
+		DEVELOPMENT_TEAM=KQU2J94F2F CODE_SIGN_STYLE=Automatic -quiet
+	cd $(IOS_DIR) && nice xcodebuild -exportArchive -archivePath build/Evade.xcarchive \
+		-exportPath build/export -exportOptionsPlist ../store/ios-ExportOptions.plist \
+		-jobs 4 -allowProvisioningUpdates $(ASC_AUTH) -quiet
+	python3 scripts/check-privacy-manifests.py $(IOS_DIR)/build/export/Evade.ipa
+	@! unzip -l $(IOS_DIR)/build/export/Evade.ipa | grep -q '3940256099942544' \
+		|| { echo "Sample AdMob unit id found in Release IPA"; exit 1; }
+	@echo "IPA OK: $(IOS_DIR)/build/export/Evade.ipa"
 
 ## Android (native Compose shell; Expo `android/` stays untouched) ---------------------------------
 
@@ -133,18 +156,33 @@ test-android: android-firebase core-android
 assemble-android-debug: android-firebase core-android
 	$(GRADLE) assembleDebug
 
-# Maestro only when an idle emulator is already attached (never boot one; never use a physical device).
+# Signed upload AAB (signing/keystore.properties gitignored).
+aab: android-firebase core-android
+	@test -f signing/keystore.properties || { echo "signing/keystore.properties missing"; exit 1; }
+	@grep -qE '^revenuecatAndroidKey=goog_' $(ANDROID_DIR)/gradle.properties \
+		|| { echo "revenuecatAndroidKey (goog_...) missing"; exit 1; }
+	$(GRADLE) bundleRelease
+	@ls -l $(ANDROID_DIR)/app/build/outputs/bundle/release/app-release.aab
+
+# Maestro on an attached emulator (create/boot via scripts/android-emulator.sh when needed).
 e2e-android-native: android-firebase core-android
 	@test -n "$(ANDROID_SERIAL)" || { echo "No idle Android emulator attached — skip Maestro"; exit 0; }
 	$(GRADLE) installDebug
 	rm -rf $(ANDROID_DIR)/build/maestro
 	maestro --device $(ANDROID_SERIAL) test -e APP_ID=com.liorpolak.evade -e PLATFORM=android \
-		--test-output-dir $(ANDROID_DIR)/build/maestro .maestro 2>/dev/null || \
-		{ echo "No .maestro flows yet or Maestro failed — skip"; exit 0; }
+		--exclude-tags as-installed \
+		--test-output-dir $(ANDROID_DIR)/build/maestro .maestro
+
+# iPhone 6.9" + iPad 13" store screenshots from the real Debug build (no upload).
+store-shots-ios: ios-project
+	@test -n "$(UDID)" || { echo "No shared evade simulator UDID"; exit 1; }
+	sh scripts/store-shots-ios.sh "$(UDID)"
 
 # Side-by-side Debug install (bundle/application id ends in .dev).
-# Optional ASC API key for headless provisioning:
-#   ASC_KEY_PATH ASC_KEY_ID ASC_ISSUER_ID
+# Optional ASC API key for headless provisioning (defaults match heyfitt / heatcheck).
+ASC_KEY_PATH ?= $(wildcard $(HOME)/Web/apps/AuthKey_8H24ZL2C5Q.p8)
+ASC_KEY_ID ?= 8H24ZL2C5Q
+ASC_ISSUER_ID ?= 90d2307d-d6aa-42cf-b719-8f5c4909b586
 ASC_AUTH = $(if $(ASC_KEY_PATH),-authenticationKeyPath $(ASC_KEY_PATH) -authenticationKeyID $(ASC_KEY_ID) -authenticationKeyIssuerID $(ASC_ISSUER_ID),)
 
 dev-ios:
