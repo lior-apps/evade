@@ -61,7 +61,7 @@ appId: ${APP_ID}
           id: settings.account.link-google
       - assertVisible:
           id: settings.account.sign-out
-      - takeScreenshot: legacy-session
+      - takeScreenshot: signed-in-session
 - tapOn:
     id: settings.account.delete
 - assertVisible: 'Remove your account and synced data. Data on this device stays.'

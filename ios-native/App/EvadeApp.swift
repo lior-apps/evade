@@ -39,7 +39,6 @@ struct EvadeApp: App {
         let monetization = Monetization(flags: RemoteFlags.resolve(defaults: defaults))
         let offline = LaunchFlags.offline
         if !offline { GameCenter.shared.authenticate() }
-        let seedLegacy = CommandLine.arguments.contains("-seed-legacy-fixtures")
         let purchases = Purchases(
             ids: evadeProductIds(),
             appName: Self.identity.name,
@@ -53,8 +52,8 @@ struct EvadeApp: App {
             slug: Self.identity.slug,
             source: sync,
             purchases: purchases,
-            offline: offline || seedLegacy,
-            fixtureSignedIn: seedLegacy || UserDefaults.standard.string(forKey: "account_fixture") == "signed-in"
+            offline: offline,
+            fixtureSignedIn: UserDefaults.standard.string(forKey: "account_fixture") == "signed-in"
         )
         if let accounts {
             sync.attach(accounts: accounts)

@@ -24,6 +24,11 @@ import kotlin.math.sin
 private const val PICKUP_RADIUS = 28f
 private const val SHIELD_MARGIN = 6f
 private const val SHIELD_WIDTH = 3f
+private const val GHOST_SCALE = 0.85f
+private const val PARTICLE_SCALE = 0.22f
+private const val TRAIL_SCALE = 0.5f
+private const val GHOST_OPACITY = 0.35f
+private const val TRAIL_OPACITY = 0.85f
 private const val GLOW_SCALE = 1.9f
 private const val PULSE_PERIOD = 200f
 private const val RGB_PERIOD = 3000f
@@ -102,14 +107,12 @@ private fun DrawScope.drawTrail(
     if (style == "none") return
     val ghost = style == "ghost"
     val scale =
-        if (ghost) {
-            0.85f
-        } else if (style == "particle") {
-            0.22f
-        } else {
-            0.5f
+        when (style) {
+            "ghost" -> GHOST_SCALE
+            "particle" -> PARTICLE_SCALE
+            else -> TRAIL_SCALE
         }
-    val opacity = if (ghost) 0.35f else 0.85f
+    val opacity = if (ghost) GHOST_OPACITY else TRAIL_OPACITY
     val colors = if (style == "rainbow" || style == "fire") art.palette("trail.$style") else listOf(player)
     trail.forEachIndexed { index, position ->
         val fraction = (index + 1f) / trail.size

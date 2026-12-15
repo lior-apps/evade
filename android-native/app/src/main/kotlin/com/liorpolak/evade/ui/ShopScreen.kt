@@ -35,6 +35,8 @@ import com.liorpolak.appkit.SettingsGroup
 import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
 import com.liorpolak.evade.UiIds
+import com.liorpolak.evade.equippedId
+import com.liorpolak.evade.isOwned
 import kotlinx.coroutines.launch
 import uniffi.evade_core.CosmeticCategory
 import uniffi.evade_core.CosmeticItem
@@ -47,13 +49,8 @@ fun ShopScreen(
     navigator: AppNavigator,
 ) {
     LaunchedScreen("Shop")
-    val model = graph.model
-    val activity = LocalActivity.current
-    val scope = rememberCoroutineScope()
-    var busyPack by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var category by remember { mutableStateOf(CosmeticCategory.PLAYER_COLOR) }
-    val packs = evadeShardPacks()
     val catalog = evadeCosmeticCatalog()
 
     Column(Modifier.fillMaxSize()) {
@@ -65,57 +62,8 @@ fun ShopScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SettingsGroup("Diamonds") {
-                Setting(
-                    "Balance",
-                    Icons.Outlined.Diamond,
-                    Modifier.testId(UiIds.SHOP_BALANCE),
-                    value = "${model.balance}",
-                )
-            }
-            SettingsGroup("Remove Ads") {
-                Setting(
-                    "Remove Ads",
-                    Icons.Outlined.ShoppingBag,
-                    Modifier.testId(UiIds.SHOP_REMOVE_ADS),
-                ) { graph.shell.monetization.paywall = "shop" }
-            }
-            SettingsGroup("Buy diamonds") {
-                packs.forEach { pack ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .testId(UiIds.shopPack(pack.packageId))
-                            .clickable(enabled = busyPack == null && activity != null) {
-                                val host = activity ?: return@clickable
-                                scope.launch {
-                                    busyPack = pack.packageId
-                                    val grantId =
-                                        graph.shell.purchases.purchasePackage(
-                                            host,
-                                            pack.packageId,
-                                            pack.productId,
-                                        )
-                                    busyPack = null
-                                    if (grantId == null) {
-                                        message = graph.shell.purchases.message ?: "Purchase not completed. Try again."
-                                        return@launch
-                                    }
-                                    val credited = model.applyPurchaseGrant(grantId, pack.shards.toLong())
-                                    if (credited == 0L) message = "These diamonds were already credited."
-                                }
-                            }.padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("${pack.shards} diamonds", Modifier.weight(1f))
-                        if (busyPack == pack.packageId) {
-                            CircularProgressIndicator()
-                        } else {
-                            Text("Buy", color = Accent)
-                        }
-                    }
-                }
-            }
+            ShopBalance(graph)
+            DiamondPacks(graph) { message = it }
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -200,3 +148,70 @@ private fun CosmeticCategory.wireName(): String =
         CosmeticCategory.ENEMY_THEME -> "enemyTheme"
         CosmeticCategory.BACKGROUND_THEME -> "backgroundTheme"
     }
+
+@Composable
+private fun ShopBalance(graph: AppGraph) {
+    SettingsGroup("Diamonds") {
+        Setting(
+            "Balance",
+            Icons.Outlined.Diamond,
+            Modifier.testId(UiIds.SHOP_BALANCE),
+            value = "${graph.model.balance}",
+        )
+    }
+    SettingsGroup("Remove Ads") {
+        Setting(
+            "Remove Ads",
+            Icons.Outlined.ShoppingBag,
+            Modifier.testId(UiIds.SHOP_REMOVE_ADS),
+        ) { graph.shell.monetization.paywall = "shop" }
+    }
+}
+
+@Composable
+private fun DiamondPacks(
+    graph: AppGraph,
+    onMessage: (String) -> Unit,
+) {
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
+    var busyPack by remember { mutableStateOf<String?>(null) }
+    val model = graph.model
+    val packs = evadeShardPacks()
+    SettingsGroup("Buy diamonds") {
+        packs.forEach { pack ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .testId(UiIds.shopPack(pack.packageId))
+                    .clickable(enabled = busyPack == null && activity != null) {
+                        val host = activity ?: return@clickable
+                        scope.launch {
+                            busyPack = pack.packageId
+                            val grantId =
+                                graph.shell.purchases.purchasePackage(
+                                    host,
+                                    pack.packageId,
+                                    pack.productId,
+                                )
+                            busyPack = null
+                            if (grantId == null) {
+                                onMessage(graph.shell.purchases.message ?: "Purchase not completed. Try again.")
+                                return@launch
+                            }
+                            val credited = model.applyPurchaseGrant(grantId, pack.shards.toLong())
+                            if (credited == 0L) onMessage("These diamonds were already credited.")
+                        }
+                    }.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("${pack.shards} diamonds", Modifier.weight(1f))
+                if (busyPack == pack.packageId) {
+                    CircularProgressIndicator()
+                } else {
+                    Text("Buy", color = Accent)
+                }
+            }
+        }
+    }
+}

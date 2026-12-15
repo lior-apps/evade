@@ -1,6 +1,7 @@
 package com.liorpolak.evade
 
 import android.content.Context
+import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -34,7 +35,6 @@ class PlaySession(
         const val CONTINUE_SECONDS = 5
         const val DEFAULT_WIDTH = 390.0
         const val DEFAULT_HEIGHT = 844.0
-        const val VIBRATE_MS = 40L
         const val SECOND_MS = 1000L
     }
 
@@ -45,13 +45,12 @@ class PlaySession(
     var showContinue by mutableStateOf(false)
     var showGameOver by mutableStateOf(false)
     var continueUsed by mutableStateOf(false)
-    var continueSecondsLeft by mutableIntStateOf(5)
+    val continuation = ContinueOffer()
     var diamondsEarned by mutableLongStateOf(0L)
     var fieldWidth by mutableDoubleStateOf(0.0)
     var fieldHeight by mutableDoubleStateOf(0.0)
 
     private var lastTickMs: Long? = null
-    private var continueJob: Job? = null
     private val audio = GameAudio(context, shell.options.uiTest)
 
     private val handedness: Handedness
@@ -128,47 +127,53 @@ class PlaySession(
         handleDeath()
     }
 
-    fun watchContinue() {
-        cancelContinueCountdown()
-        scope.launch {
-            val earned = shell.ads.watchForOneTimeUse("continue")
-            showContinue = false
-            if (earned) {
-                continueUsed = true
-                arcade?.continueRun(nowMs())
-                state = arcade?.state()
-                touching = false
-            } else {
-                finishGame()
-            }
-        }
-    }
+    inner class ContinueOffer {
+        var secondsLeft by mutableIntStateOf(CONTINUE_SECONDS)
+            private set
+        private var continueJob: Job? = null
 
-    fun giveUp() {
-        cancelContinueCountdown()
-        showContinue = false
-        finishGame()
-    }
-
-    fun startContinueCountdown() {
-        cancelContinueCountdown()
-        continueSecondsLeft = CONTINUE_SECONDS
-        continueJob =
+        fun watchAd() {
+            cancelCountdown()
             scope.launch {
-                repeat(CONTINUE_SECONDS) {
-                    delay(SECOND_MS)
-                    continueSecondsLeft -= 1
-                    if (continueSecondsLeft <= 0) {
-                        giveUp()
-                        return@launch
-                    }
+                val earned = shell.ads.watchForOneTimeUse("continue")
+                showContinue = false
+                if (earned) {
+                    continueUsed = true
+                    arcade?.continueRun(nowMs())
+                    state = arcade?.state()
+                    touching = false
+                } else {
+                    finishGame()
                 }
             }
-    }
+        }
 
-    fun cancelContinueCountdown() {
-        continueJob?.cancel()
-        continueJob = null
+        fun giveUp() {
+            cancelCountdown()
+            showContinue = false
+            finishGame()
+        }
+
+        fun startCountdown() {
+            cancelCountdown()
+            secondsLeft = CONTINUE_SECONDS
+            continueJob =
+                scope.launch {
+                    repeat(CONTINUE_SECONDS) {
+                        delay(SECOND_MS)
+                        secondsLeft -= 1
+                        if (secondsLeft <= 0) {
+                            giveUp()
+                            return@launch
+                        }
+                    }
+                }
+        }
+
+        fun cancelCountdown() {
+            continueJob?.cancel()
+            continueJob = null
+        }
     }
 
     fun retry() {
@@ -187,7 +192,7 @@ class PlaySession(
     }
 
     fun leave() {
-        cancelContinueCountdown()
+        continuation.cancelCountdown()
         audio.stopMusic()
         arcade?.stop()
         audio.release()
@@ -195,7 +200,7 @@ class PlaySession(
 
     private fun handleDeath() {
         audio.playExplosion(model.sfxEnabled)
-        if (model.hapticsEnabled) vibrate()
+        if (model.hapticsEnabled) context.vibrateOnDeath()
         if (!continueUsed && shell.ads.rewardedAvailable) {
             showContinue = true
         } else {
@@ -207,12 +212,8 @@ class PlaySession(
         audio.playGameOver(model.sfxEnabled)
         audio.stopMusic()
         recordScore()
-        endSession()
-        showGameOver = true
-    }
-
-    private fun endSession() {
         shell.finished("run")
+        showGameOver = true
     }
 
     private fun recordScore() {
@@ -224,17 +225,18 @@ class PlaySession(
         val date = Instant.now().toString()
         diamondsEarned = model.grantScoreShards(score, "tx:score:$date:$score", date)
     }
-
-    private fun vibrate() {
-        val vibrator =
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Vibrator::class.java)
-            }
-        vibrator?.vibrate(VibrationEffect.createOneShot(VIBRATE_MS, VibrationEffect.DEFAULT_AMPLITUDE))
-    }
-
-    private fun nowMs(): Double = System.currentTimeMillis().toDouble()
 }
+
+private const val VIBRATE_MS = 40L
+
+private fun Context.vibrateOnDeath() {
+    val vibrator =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            getSystemService(Vibrator::class.java)
+        }
+    vibrator?.vibrate(VibrationEffect.createOneShot(VIBRATE_MS, VibrationEffect.DEFAULT_AMPLITUDE))
+}
+
+private fun nowMs(): Double = System.currentTimeMillis().toDouble()

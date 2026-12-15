@@ -61,30 +61,7 @@ fun MainMenuScreen(
             Text("Dodge the hazards", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.weight(1f))
-        Button(
-            onClick = { navigator.open(PlayKey) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .testId(UiIds.MENU_PLAY),
-        ) { Text("Play") }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = { navigator.open(ShopKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_SHOP)) {
-                Text("Shop")
-            }
-            OutlinedButton(onClick = { navigator.open(ScoresKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_SCORES)) {
-                Text("High scores")
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = { navigator.open(InstructionsKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_INSTRUCTIONS)) {
-                Text("How to play")
-            }
-            OutlinedButton(onClick = { navigator.open(SettingsKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_SETTINGS)) {
-                Text("Settings")
-            }
-        }
+        MenuActions(navigator)
         Spacer(Modifier.height(8.dp))
     }
 }
@@ -93,5 +70,33 @@ fun MainMenuScreen(
 internal fun LaunchedScreen(name: String) {
     androidx.compose.runtime.LaunchedEffect(name) {
         Telemetry.screen(name, "Evade")
+    }
+}
+
+@Composable
+private fun MenuActions(navigator: AppNavigator) {
+    Button(
+        onClick = { navigator.open(PlayKey) },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .testId(UiIds.MENU_PLAY),
+    ) { Text("Play") }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedButton(onClick = { navigator.open(ShopKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_SHOP)) {
+            Text("Shop")
+        }
+        OutlinedButton(onClick = { navigator.open(ScoresKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_SCORES)) {
+            Text("High scores")
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedButton(onClick = { navigator.open(InstructionsKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_INSTRUCTIONS)) {
+            Text("How to play")
+        }
+        OutlinedButton(onClick = { navigator.open(SettingsKey) }, modifier = Modifier.weight(1f).testId(UiIds.MENU_SETTINGS)) {
+            Text("Settings")
+        }
     }
 }

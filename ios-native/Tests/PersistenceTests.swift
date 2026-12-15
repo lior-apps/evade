@@ -1,7 +1,6 @@
 @testable import Evade
 import XCTest
 
-/// Hosted unit tests for migrator wiring and AsInstalled seed fixtures.
 final class PersistenceTests: XCTestCase {
     func testNativeLinks() throws {
         let account = try XCTUnwrap(URL(string: "evade://settings/account"))
@@ -26,17 +25,22 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(evadeShardPacks().count, 3)
     }
 
-    func testSeededLegacyFixturesMigrateBalanceScoresAndCosmetics() {
-        LegacyStore.seedMigratorFixtures()
-        let legacy = LegacyStore.read()
-        XCTAssertNotNil(legacy.commerce)
-        XCTAssertNotNil(legacy.settings)
-        XCTAssertNotNil(legacy.highscores)
-        let result = evadeMigrate(legacy: legacy, nativeJson: nil, flags: evadeDefaultFlags())
-        XCTAssertEqual(result.data.commerce.balance, 100)
-        XCTAssertEqual(result.data.settings.handedness, "left")
-        XCTAssertEqual(result.data.highscores.first?.score, 42)
-        XCTAssertTrue(result.data.commerce.owned.playerColor.contains("cyan"))
-        XCTAssertTrue(result.data.migrationV1Done)
+    @MainActor
+    func testNativeSaveRestoresProgressAndPreventsDoubleCredit() {
+        let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = Persistence(url: url)
+        let original = AppModel(persistence: store)
+        original.handedness = "left"
+        original.grantScoreShards(score: 42, txId: "run", dateISO: "2026-12-01T00:00:00Z")
+        XCTAssertEqual(original.applyPurchaseGrant(id: "purchase", shards: 500), 500)
+        XCTAssertTrue(original.buyCosmetic(category: .playerColor, id: "cyan"))
+
+        let restored = AppModel(persistence: store)
+        XCTAssertEqual(restored.applyPurchaseGrant(id: "purchase", shards: 500), 0)
+        XCTAssertEqual(restored.balance, original.balance)
+        XCTAssertEqual(restored.bestScore, 42)
+        XCTAssertEqual(restored.handedness, "left")
+        XCTAssertTrue(restored.isOwned(category: .playerColor, id: "cyan"))
     }
 }

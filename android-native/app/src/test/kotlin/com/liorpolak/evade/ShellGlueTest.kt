@@ -24,16 +24,6 @@ class ShellGlueTest {
     }
 
     @Test
-    fun asyncStorageKeysMatchLegacyGame() {
-        val keys = legacyKeys { it }
-        assertEquals("evade-commerce", keys.commerce)
-        assertEquals("evade-settings", keys.settings)
-        assertEquals("evade-highscores", keys.highscores)
-        assertEquals("evade-purchases", keys.purchases)
-        assertEquals("evade-run-ad-policy", keys.runAdPolicy)
-    }
-
-    @Test
     fun uitestLaunchArgumentDisablesAdsAndAnalytics() {
         val options = parseLaunchOptions(mapOf("uitest" to "1"), debug = true)
         assertTrue(options.uiTest)

@@ -28,7 +28,7 @@ class MainActivity : AppCompatActivity() {
         graph.startAccounts(this)
         setContent {
             EvadeTheme(graph.model.appearance) {
-                RootScreen(graph, this, openPlay, openSettings)
+                RootScreen(graph, openPlay, openSettings)
             }
         }
     }

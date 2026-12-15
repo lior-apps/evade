@@ -1,6 +1,6 @@
 # Evade
 
-Native arcade game for iPhone, iPad, Android phones and tablets. The SwiftUI and Compose apps use the same Rust engine through UniFFI. The engine, purchases, migrations and sync rules live in `app-machine/app-kit/apps/evade`.
+Native arcade game for iPhone, iPad, Android phones and tablets. The SwiftUI and Compose apps use the same Rust engine through UniFFI. The engine, purchases, native save formats and sync rules live in `app-machine/app-kit/apps/evade`.
 
 ## Build and test
 
@@ -16,6 +16,6 @@ Run `make kit` to initialize the pinned private submodule. See `app-machine/TEMP
 
 Sign in from Settings using Apple or Google on iOS and Google on Android. Signed-out play uses the same local stores. Firebase Auth identifies accounts. Firestore documents live under `users/{uid}/evade/state/records/{encoded-record-id}`. No custom backend is deployed.
 
-The Rust core captures progress, merges records and restores scores, purchases and cosmetics. Existing AsyncStorage records migrate on first native launch. Tests seed legacy fixtures and check the resulting balance, scores, settings and owned cosmetics. Signed-out play remains available.
+The Rust core captures progress, merges records and restores scores, purchases and cosmetics. Both apps read and write `evade.json` in their private storage. Native persistence tests check scores, settings, cosmetics and duplicate purchase credits after a restart. Signed-out play remains available.
 
 Account deletion requires a fresh sign-in. Apple-linked accounts need iOS to obtain the fresh Apple authorization code for revocation. See `DELIVERY.md` for the history of provider configuration and on-device checks.

@@ -1,6 +1,5 @@
 package com.liorpolak.evade.ui
 
-import androidx.activity.ComponentActivity
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.SportsEsports
@@ -58,7 +57,6 @@ private val paywall =
 @Composable
 fun RootScreen(
     graph: AppGraph,
-    @Suppress("UNUSED_PARAMETER") activity: ComponentActivity,
     openPlay: Boolean = false,
     openSettings: Boolean = false,
 ) {

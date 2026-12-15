@@ -60,7 +60,7 @@ fun PlayScreen(
         }
     }
     LaunchedEffect(session.showContinue) {
-        if (session.showContinue) session.startContinueCountdown() else session.cancelContinueCountdown()
+        if (session.showContinue) session.continuation.startCountdown() else session.continuation.cancelCountdown()
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -78,53 +78,37 @@ fun PlayScreen(
                 }
             },
         )
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .testId(UiIds.PLAY_SCREEN)
-                .onSizeChanged { session.ensureArcade(it.width.toDouble(), it.height.toDouble()) }
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = { offset -> session.touchMoved(offset.x.toDouble(), offset.y.toDouble()) },
-                        onDrag = { change, _ ->
-                            change.consume()
-                            session.touchMoved(change.position.x.toDouble(), change.position.y.toDouble())
-                        },
-                        onDragEnd = { session.touchEnded() },
-                        onDragCancel = { session.touchEnded() },
-                    )
-                },
-        ) {
-            val state = session.state
-            Playfield(state, graph.model.data.commerce.equipped, session.trail)
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        "${state?.score?.toInt() ?: 0}",
-                        color = Accent,
-                        fontSize = 32.sp,
-                        modifier = Modifier.testId(UiIds.PLAY_SCORE),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (state?.activeEffects?.shieldActive == true) Text("🛡", color = Accent)
-                        if (state?.activeEffects?.multiplierActive == true) {
-                            Text("×${state.activeEffects.multiplierValue.toInt()}", color = Accent)
-                        }
-                    }
+        PlayArea(session, graph)
+    }
+
+    ContinueDialog(session)
+    GameOverDialog(session, graph, navigator)
+}
+
+private fun stateScore(session: PlaySession): Long = session.state?.score?.toLong() ?: 0L
+
+@Composable
+private fun ScoreOverlay(state: uniffi.evade_core.GameState?) {
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                "${state?.score?.toInt() ?: 0}",
+                color = Accent,
+                fontSize = 32.sp,
+                modifier = Modifier.testId(UiIds.PLAY_SCORE),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state?.activeEffects?.shieldActive == true) Text("🛡", color = Accent)
+                if (state?.activeEffects?.multiplierActive == true) {
+                    Text("×${state.activeEffects.multiplierValue.toInt()}", color = Accent)
                 }
-            }
-            if (!session.touching && state?.isGameOver != true && state?.hasStarted != true) {
-                Text(
-                    "Touch to start",
-                    Modifier.align(Alignment.Center),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
-                )
             }
         }
     }
+}
 
+@Composable
+private fun ContinueDialog(session: PlaySession) {
     if (session.showContinue) {
         AlertDialog(
             onDismissRequest = {},
@@ -133,7 +117,7 @@ fun PlayScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Watch an ad to continue.")
                     Text(
-                        "${session.continueSecondsLeft}",
+                        "${session.continuation.secondsLeft}",
                         color = Accent,
                         fontSize = 48.sp,
                         modifier = Modifier.testId(UiIds.PLAY_CONTINUE_COUNTDOWN),
@@ -141,18 +125,26 @@ fun PlayScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = session::watchContinue, modifier = Modifier.testId(UiIds.PLAY_CONTINUE)) {
+                Button(onClick = session.continuation::watchAd, modifier = Modifier.testId(UiIds.PLAY_CONTINUE)) {
                     Text("Watch ad to continue")
                 }
             },
             dismissButton = {
-                TextButton(onClick = session::giveUp, modifier = Modifier.testId(UiIds.PLAY_GIVE_UP)) {
+                TextButton(onClick = session.continuation::giveUp, modifier = Modifier.testId(UiIds.PLAY_GIVE_UP)) {
                     Text("End run")
                 }
             },
         )
     }
+}
 
+@Composable
+private fun GameOverDialog(
+    session: PlaySession,
+    graph: AppGraph,
+    navigator: AppNavigator,
+) {
+    val activity = LocalActivity.current ?: return
     if (session.showGameOver) {
         val score = stateScore(session)
         val best = maxOf(graph.model.bestScore, score)
@@ -195,4 +187,39 @@ fun PlayScreen(
     }
 }
 
-private fun stateScore(session: PlaySession): Long = session.state?.score?.toLong() ?: 0L
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.PlayArea(
+    session: PlaySession,
+    graph: AppGraph,
+) {
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .testId(UiIds.PLAY_SCREEN)
+            .onSizeChanged { session.ensureArcade(it.width.toDouble(), it.height.toDouble()) }
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { offset -> session.touchMoved(offset.x.toDouble(), offset.y.toDouble()) },
+                    onDrag = { change, _ ->
+                        change.consume()
+                        session.touchMoved(change.position.x.toDouble(), change.position.y.toDouble())
+                    },
+                    onDragEnd = { session.touchEnded() },
+                    onDragCancel = { session.touchEnded() },
+                )
+            },
+    ) {
+        val state = session.state
+        Playfield(state, graph.model.data.commerce.equipped, session.trail)
+        ScoreOverlay(state)
+        if (!session.touching && state?.isGameOver != true && state?.hasStarted != true) {
+            Text(
+                "Touch to start",
+                Modifier.align(Alignment.Center),
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+            )
+        }
+    }
+}

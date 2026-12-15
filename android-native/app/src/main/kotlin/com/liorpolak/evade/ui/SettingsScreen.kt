@@ -43,6 +43,7 @@ import com.liorpolak.appkit.SupportSettings
 import com.liorpolak.appkit.ToggleSetting
 import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
+import com.liorpolak.evade.AppModel
 import com.liorpolak.evade.R
 import com.liorpolak.evade.UiIds
 
@@ -55,9 +56,6 @@ fun SettingsScreen(
     val model = graph.model
     val shell = graph.shell
     var confirmReset by remember { mutableStateOf(false) }
-    var appearanceOpen by remember { mutableStateOf(false) }
-    var handOpen by remember { mutableStateOf(false) }
-    var trackOpen by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         EvadeTopBar("Settings", navigator, Modifier.testId(UiIds.SETTINGS_BACK))
@@ -71,90 +69,9 @@ fun SettingsScreen(
             PlanSettings(shell.purchases, shell.app.name) { shell.monetization.paywall = "settings" }
             graph.accounts?.let { AccountSettings(it) }
             SettingsGroup("Preferences") {
-                Setting(
-                    "Appearance",
-                    Icons.Outlined.Contrast,
-                    Modifier
-                        .testId(UiIds.SETTINGS_APPEARANCE)
-                        .clickable { appearanceOpen = true },
-                    value = model.appearance.replaceFirstChar { it.uppercase() },
-                )
-                DropdownMenu(expanded = appearanceOpen, onDismissRequest = { appearanceOpen = false }) {
-                    listOf("system", "light", "dark").forEach { wire ->
-                        DropdownMenuItem(
-                            text = { Text(wire.replaceFirstChar { it.uppercase() }) },
-                            onClick = {
-                                model.updateAppearance(wire)
-                                appearanceOpen = false
-                            },
-                        )
-                    }
-                }
-                Row(Modifier.fillMaxWidth()) {
-                    Setting(
-                        "Handedness",
-                        Icons.Outlined.Handshake,
-                        Modifier
-                            .weight(1f)
-                            .testId(UiIds.SETTINGS_HANDEDNESS)
-                            .clickable { handOpen = true },
-                        value = model.handedness.replaceFirstChar { it.uppercase() },
-                    )
-                    HelpButton(
-                        "Handedness",
-                        "Right-handed puts primary controls on the right; left-handed mirrors them.",
-                        Modifier.testId(UiIds.SETTINGS_HELP_HANDEDNESS),
-                        description = "Help",
-                    )
-                }
-                DropdownMenu(expanded = handOpen, onDismissRequest = { handOpen = false }) {
-                    listOf("right", "left").forEach { wire ->
-                        DropdownMenuItem(
-                            text = { Text(wire.replaceFirstChar { it.uppercase() }) },
-                            onClick = {
-                                model.handedness = wire
-                                handOpen = false
-                            },
-                        )
-                    }
-                }
-                ToggleSetting(
-                    "Background music",
-                    Icons.AutoMirrored.Outlined.VolumeUp,
-                    model.musicEnabled,
-                    Modifier.testId(UiIds.SETTINGS_MUSIC),
-                ) { model.musicEnabled = it }
-                Setting(
-                    "Soundtrack",
-                    Icons.Outlined.MusicNote,
-                    Modifier
-                        .testId(UiIds.SETTINGS_SOUNDTRACK)
-                        .clickable { trackOpen = true },
-                    value = soundtrackLabel(model.soundtrack),
-                )
-                DropdownMenu(expanded = trackOpen, onDismissRequest = { trackOpen = false }) {
-                    listOf("level-1", "level-2", "level-3").forEach { id ->
-                        DropdownMenuItem(
-                            text = { Text(soundtrackLabel(id)) },
-                            onClick = {
-                                model.soundtrack = id
-                                trackOpen = false
-                            },
-                        )
-                    }
-                }
-                ToggleSetting(
-                    "Sound effects",
-                    Icons.AutoMirrored.Outlined.VolumeUp,
-                    model.sfxEnabled,
-                    Modifier.testId(UiIds.SETTINGS_SFX),
-                ) { model.sfxEnabled = it }
-                ToggleSetting(
-                    "Vibration",
-                    Icons.Outlined.Vibration,
-                    model.hapticsEnabled,
-                    Modifier.testId(UiIds.SETTINGS_HAPTICS),
-                ) { model.hapticsEnabled = it }
+                AppearanceSetting(model)
+                HandednessSetting(model)
+                SoundSettings(model)
                 ReplayTutorialSetting(shell.tutorial)
             }
             SettingsGroup("Privacy") {
@@ -173,20 +90,7 @@ fun SettingsScreen(
             AboutSettings(shell.app, painterResource(R.drawable.icon_artwork), R.raw.aboutlibraries)
         }
     }
-    if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            title = { Text("Reset scores and settings") },
-            text = { Text("Scores and settings will reset. Diamonds and owned cosmetics will be kept.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    model.resetProgress()
-                    confirmReset = false
-                }) { Text("Reset scores and settings") }
-            },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
-        )
-    }
+    if (confirmReset) ResetDialog(model) { confirmReset = false }
 }
 
 private fun soundtrackLabel(id: String): String =
@@ -196,3 +100,121 @@ private fun soundtrackLabel(id: String): String =
         "level-3" -> "Level 3"
         else -> id
     }
+
+@Composable
+private fun AppearanceSetting(model: AppModel) {
+    var appearanceOpen by remember { mutableStateOf(false) }
+    Setting(
+        "Appearance",
+        Icons.Outlined.Contrast,
+        Modifier
+            .testId(UiIds.SETTINGS_APPEARANCE)
+            .clickable { appearanceOpen = true },
+        value = model.appearance.replaceFirstChar { it.uppercase() },
+    )
+    DropdownMenu(expanded = appearanceOpen, onDismissRequest = { appearanceOpen = false }) {
+        listOf("system", "light", "dark").forEach { wire ->
+            DropdownMenuItem(
+                text = { Text(wire.replaceFirstChar { it.uppercase() }) },
+                onClick = {
+                    model.updateAppearance(wire)
+                    appearanceOpen = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HandednessSetting(model: AppModel) {
+    var handOpen by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth()) {
+        Setting(
+            "Handedness",
+            Icons.Outlined.Handshake,
+            Modifier
+                .weight(1f)
+                .testId(UiIds.SETTINGS_HANDEDNESS)
+                .clickable { handOpen = true },
+            value = model.handedness.replaceFirstChar { it.uppercase() },
+        )
+        HelpButton(
+            "Handedness",
+            "Right-handed puts primary controls on the right; left-handed mirrors them.",
+            Modifier.testId(UiIds.SETTINGS_HELP_HANDEDNESS),
+            description = "Help",
+        )
+    }
+    DropdownMenu(expanded = handOpen, onDismissRequest = { handOpen = false }) {
+        listOf("right", "left").forEach { wire ->
+            DropdownMenuItem(
+                text = { Text(wire.replaceFirstChar { it.uppercase() }) },
+                onClick = {
+                    model.handedness = wire
+                    handOpen = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SoundSettings(model: AppModel) {
+    var trackOpen by remember { mutableStateOf(false) }
+    ToggleSetting(
+        "Background music",
+        Icons.AutoMirrored.Outlined.VolumeUp,
+        model.musicEnabled,
+        Modifier.testId(UiIds.SETTINGS_MUSIC),
+    ) { model.musicEnabled = it }
+    Setting(
+        "Soundtrack",
+        Icons.Outlined.MusicNote,
+        Modifier
+            .testId(UiIds.SETTINGS_SOUNDTRACK)
+            .clickable { trackOpen = true },
+        value = soundtrackLabel(model.soundtrack),
+    )
+    DropdownMenu(expanded = trackOpen, onDismissRequest = { trackOpen = false }) {
+        listOf("level-1", "level-2", "level-3").forEach { id ->
+            DropdownMenuItem(
+                text = { Text(soundtrackLabel(id)) },
+                onClick = {
+                    model.soundtrack = id
+                    trackOpen = false
+                },
+            )
+        }
+    }
+    ToggleSetting(
+        "Sound effects",
+        Icons.AutoMirrored.Outlined.VolumeUp,
+        model.sfxEnabled,
+        Modifier.testId(UiIds.SETTINGS_SFX),
+    ) { model.sfxEnabled = it }
+    ToggleSetting(
+        "Vibration",
+        Icons.Outlined.Vibration,
+        model.hapticsEnabled,
+        Modifier.testId(UiIds.SETTINGS_HAPTICS),
+    ) { model.hapticsEnabled = it }
+}
+
+@Composable
+private fun ResetDialog(
+    model: AppModel,
+    dismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { dismiss() },
+        title = { Text("Reset scores and settings") },
+        text = { Text("Scores and settings will reset. Diamonds and owned cosmetics will be kept.") },
+        confirmButton = {
+            TextButton(onClick = {
+                model.resetProgress()
+                dismiss()
+            }) { Text("Reset scores and settings") }
+        },
+        dismissButton = { TextButton(onClick = { dismiss() }) { Text("Cancel") } },
+    )
+}

@@ -1,7 +1,0 @@
-{
-  "evade-commerce": "{\"state\":{\"records\":[{\"id\":\"tx:purchase:g1\",\"updated_at\":0,\"deleted\":false,\"payload\":\"{\\\"amount\\\":100,\\\"kind\\\":\\\"purchase\\\",\\\"grant\\\":\\\"g1\\\"}\"}],\"balance\":100,\"totalEarned\":100,\"totalSpent\":0,\"lastRewardedAdDate\":null,\"rewardedAdsToday\":0,\"owned\":{\"playerColor\":[\"green\",\"cyan\"],\"playerShape\":[\"circle\"],\"playerTrail\":[\"none\"],\"playerGlow\":[\"none\"],\"enemyTheme\":[\"classic\"],\"backgroundTheme\":[\"dark\"]},\"equipped\":{\"playerColor\":\"cyan\",\"playerShape\":\"circle\",\"playerTrail\":\"none\",\"playerGlow\":\"none\",\"enemyTheme\":\"classic\",\"backgroundTheme\":\"dark\"},\"processedGrants\":[\"g1\"]},\"version\":0}",
-  "evade-settings": "{\"state\":{\"appearance\":\"light\",\"handedness\":\"left\",\"musicEnabled\":false,\"soundtrack\":\"level-2\",\"sfxEnabled\":true,\"hapticsEnabled\":true,\"hasSeenTutorial\":true,\"shakeFeedbackEnabled\":true,\"trackingExplained\":false,\"trackingDeferred\":false},\"version\":0}",
-  "evade-highscores": "{\"state\":{\"scores\":[{\"score\":42,\"date\":\"2026-01-01T00:00:00.000Z\"},{\"score\":10,\"date\":\"2026-01-02T00:00:00.000Z\"}]},\"version\":0}",
-  "evade-purchases": "{\"state\":{\"adsRemoved\":true,\"purchaseDate\":\"2026-01-01\"},\"version\":0}",
-  "evade-run-ad-policy": "{\"state\":{\"policy\":{\"sessions\":3,\"runs\":5,\"day\":\"2026-12-11\",\"shown\":2,\"lastShown\":1000000,\"ratingRequested\":true}},\"version\":0}"
-}

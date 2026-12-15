@@ -6,7 +6,7 @@ android {
     sourceSets["test"].resources.directories.add("../../assets/gameplay")
     defaultConfig {
         applicationId = "com.liorpolak.evade"
-        versionCode = 20
+        versionCode = 21
         versionName = "1.0.0"
     }
 }

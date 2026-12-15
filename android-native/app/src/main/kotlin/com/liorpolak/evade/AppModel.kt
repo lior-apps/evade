@@ -136,23 +136,6 @@ class AppModel(
         accountSync?.noteLocalChange()
     }
 
-    fun isOwned(
-        category: CosmeticCategory,
-        id: String,
-    ): Boolean = ownedList(category).contains(id)
-
-    fun equippedId(category: CosmeticCategory): String {
-        val equipped = data.commerce.equipped
-        return when (category) {
-            CosmeticCategory.PLAYER_COLOR -> equipped.playerColor
-            CosmeticCategory.PLAYER_SHAPE -> equipped.playerShape
-            CosmeticCategory.PLAYER_TRAIL -> equipped.playerTrail
-            CosmeticCategory.PLAYER_GLOW -> equipped.playerGlow
-            CosmeticCategory.ENEMY_THEME -> equipped.enemyTheme
-            CosmeticCategory.BACKGROUND_THEME -> equipped.backgroundTheme
-        }
-    }
-
     fun resetProgress() {
         val kept = data.commerce
         var next = evadeResetProgress(data)
@@ -166,16 +149,33 @@ class AppModel(
         replace(evadePutSetting(data, key, now))
         accountSync?.noteLocalChange()
     }
+}
 
-    private fun ownedList(category: CosmeticCategory): List<String> {
-        val owned = data.commerce.owned
-        return when (category) {
-            CosmeticCategory.PLAYER_COLOR -> owned.playerColor
-            CosmeticCategory.PLAYER_SHAPE -> owned.playerShape
-            CosmeticCategory.PLAYER_TRAIL -> owned.playerTrail
-            CosmeticCategory.PLAYER_GLOW -> owned.playerGlow
-            CosmeticCategory.ENEMY_THEME -> owned.enemyTheme
-            CosmeticCategory.BACKGROUND_THEME -> owned.backgroundTheme
-        }
+fun AppModel.isOwned(
+    category: CosmeticCategory,
+    id: String,
+): Boolean = ownedList(category).contains(id)
+
+fun AppModel.equippedId(category: CosmeticCategory): String {
+    val equipped = data.commerce.equipped
+    return when (category) {
+        CosmeticCategory.PLAYER_COLOR -> equipped.playerColor
+        CosmeticCategory.PLAYER_SHAPE -> equipped.playerShape
+        CosmeticCategory.PLAYER_TRAIL -> equipped.playerTrail
+        CosmeticCategory.PLAYER_GLOW -> equipped.playerGlow
+        CosmeticCategory.ENEMY_THEME -> equipped.enemyTheme
+        CosmeticCategory.BACKGROUND_THEME -> equipped.backgroundTheme
+    }
+}
+
+private fun AppModel.ownedList(category: CosmeticCategory): List<String> {
+    val owned = data.commerce.owned
+    return when (category) {
+        CosmeticCategory.PLAYER_COLOR -> owned.playerColor
+        CosmeticCategory.PLAYER_SHAPE -> owned.playerShape
+        CosmeticCategory.PLAYER_TRAIL -> owned.playerTrail
+        CosmeticCategory.PLAYER_GLOW -> owned.playerGlow
+        CosmeticCategory.ENEMY_THEME -> owned.enemyTheme
+        CosmeticCategory.BACKGROUND_THEME -> owned.backgroundTheme
     }
 }

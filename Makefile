@@ -12,7 +12,7 @@ e2e-android: e2e-android-native
 e2e-ios: build-ios
 	xcrun simctl bootstatus $(UDID) -b
 	xcrun simctl install $(UDID) $(IOS_DIR)/build/Build/Products/Debug-iphonesimulator/Evade.app
-	maestro --device $(UDID) test -e APP_ID=com.liorpolak.evade -e PLATFORM=ios --exclude-tags as-installed .maestro
+	maestro --device $(UDID) test -e APP_ID=com.liorpolak.evade -e PLATFORM=ios .maestro
 
 # Rust core + native iOS shell (contract: ~/Web/apps/app-machine/CROSS_PLATFORM.md).
 CORE := app-machine/app-kit/apps/evade
@@ -129,7 +129,7 @@ android-firebase: kit
 
 lint-kotlin: android-firebase core-android
 	cd $(ANDROID_DIR) && ktlint "app/src/**/*.kt" "!app/src/main/uniffi/**" "*.kts" "app/*.kts"
-	cd $(ANDROID_DIR) && detekt --input app/src --excludes "**/uniffi/**" --config detekt.yml --build-upon-default-config --all-rules
+	cd $(ANDROID_DIR) && detekt --input app/src --excludes "**/uniffi/**" --config ../app-machine/app-kit/lint/detekt.yml --build-upon-default-config --all-rules
 	$(GRADLE) lintDebug
 
 test-android: android-firebase core-android
@@ -151,7 +151,6 @@ e2e-android-native: android-firebase core-android
 	$(GRADLE) installDebug
 	rm -rf $(ANDROID_DIR)/build/maestro
 	maestro --device $(ANDROID_SERIAL) test -e APP_ID=com.liorpolak.evade -e PLATFORM=android \
-		--exclude-tags as-installed \
 		--test-output-dir $(ANDROID_DIR)/build/maestro .maestro
 
 # iPhone 6.9" + iPad 13" store screenshots from the real Debug build (no upload).
