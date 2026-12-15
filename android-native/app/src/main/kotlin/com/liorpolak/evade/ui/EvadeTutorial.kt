@@ -17,10 +17,8 @@ import com.liorpolak.appkit.testId
 
 private val STEPS =
     listOf(
-        "Hold to dodge. Lift and you are out.",
-        "Collect boosters. Avoid the enlarge debuff.",
-        "Spend diamonds in the shop on cosmetics.",
-        "Settings covers sound, handedness and ads.",
+        "Drag to dodge the shapes and keep your finger down.",
+        "Collect green octagons and avoid red ones.",
     )
 
 @Composable

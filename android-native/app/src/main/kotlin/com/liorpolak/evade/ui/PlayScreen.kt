@@ -215,7 +215,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PlayArea(
         ScoreOverlay(state)
         if (!session.touching && state?.isGameOver != true && state?.hasStarted != true) {
             Text(
-                "Touch to start",
+                "Hold and drag to play",
                 Modifier.align(Alignment.Center),
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White,

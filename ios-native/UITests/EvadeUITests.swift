@@ -97,7 +97,7 @@ final class EvadeUITests: XCTestCase {
         waitId(app, "menu.play").tap()
         let exit = waitId(app, "play.exit", timeout: 10)
         XCTAssertTrue(
-            app.staticTexts["Touch to start"].waitForExistence(timeout: 5)
+            app.staticTexts["Hold and drag to play"].waitForExistence(timeout: 5)
                 || app.descendants(matching: .any)["play.score"].exists
         )
         exit.tap()

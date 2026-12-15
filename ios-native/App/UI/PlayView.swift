@@ -36,7 +36,7 @@ struct PlayView: View {
             field(session)
             hud(session)
             if !session.touching, session.state?.isGameOver != true, session.state?.hasStarted != true {
-                Text("Touch to start")
+                Text("Hold and drag to play")
                     .font(theme.display(.title2, size: 22))
                     .foregroundStyle(.white)
                     .allowsHitTesting(false)

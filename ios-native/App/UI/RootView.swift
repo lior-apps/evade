@@ -7,10 +7,8 @@ struct RootView: View {
 
     private var steps: [TutorialStep] {
         [
-            TutorialStep("Hold to dodge. Lift and you are out."),
-            TutorialStep("Collect boosters. Avoid the enlarge debuff."),
-            TutorialStep("Spend diamonds in the shop on cosmetics."),
-            TutorialStep("Settings covers sound, handedness and ads.")
+            TutorialStep("Drag to dodge the shapes and keep your finger down."),
+            TutorialStep("Collect green octagons and avoid red ones.")
         ]
     }
 
