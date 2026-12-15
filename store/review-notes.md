@@ -1,4 +1,4 @@
-# Evade 1.0.0 (build 19)
+# Evade 1.0.0 (build 20)
 
 Answers to the Guideline 2.1 information request.
 
@@ -31,7 +31,7 @@ Evade is a game outside any regulated industry. Diamonds buy cosmetics at fixed 
 
 7. In-App Purchases
 
-US prices and product identifiers follow.
+US App Store prices and product identifiers follow. Sandbox prices can differ from current promotional prices.
 
 - Remove Ads (com.liorpolak.evade.removeads) is a non-consumable that removes ads. It costs $1.99 through January 31, 2027, then $2.99.
 - 100 Diamonds (com.liorpolak.evade.diamonds100) is a $0.99 consumable that adds 100 diamonds.

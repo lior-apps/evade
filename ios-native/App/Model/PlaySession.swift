@@ -10,6 +10,7 @@ import Observation
 final class PlaySession {
     var arcade: Arcade?
     var state: GameState?
+    private(set) var trail: [Position] = []
     var touching = false
     var showContinue = false
     var showGameOver = false
@@ -70,6 +71,10 @@ final class PlaySession {
         lastTick = date
         let next = arcade.tick(nowMs: Self.nowMs(date), deltaMs: delta)
         let wasOver = state?.isGameOver == true
+        if model.data.commerce.equipped.playerTrail != "none" {
+            trail.append(next.playerPosition)
+            if trail.count > 14 { trail.removeFirst() }
+        }
         state = next
         if next.isGameOver, !wasOver { handleDeath() }
     }
@@ -77,6 +82,7 @@ final class PlaySession {
     func touchMoved(to point: CGPoint) {
         guard let arcade else { return }
         if !touching {
+            trail.removeAll(keepingCapacity: true)
             touching = true
             arcade.setPlayerPosition(x: point.x, y: point.y)
             arcade.resume(nowMs: Self.nowMs())
@@ -135,6 +141,7 @@ final class PlaySession {
     }
 
     func retry() {
+        trail.removeAll(keepingCapacity: true)
         showGameOver = false
         continueUsed = false
         touching = false

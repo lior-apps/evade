@@ -2,7 +2,6 @@ package com.liorpolak.evade.ui
 
 import android.content.Intent
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -41,8 +39,6 @@ import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
 import com.liorpolak.evade.PlaySession
 import com.liorpolak.evade.UiIds
-import uniffi.evade_core.evadeEnemyRadius
-import uniffi.evade_core.evadePlayerRadius
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,36 +97,7 @@ fun PlayScreen(
                 },
         ) {
             val state = session.state
-            Canvas(Modifier.fillMaxSize()) {
-                if (state == null) return@Canvas
-                val playerR =
-                    evadePlayerRadius().toFloat() *
-                        if (state.activeEffects.enlargeActive) state.activeEffects.enlargeScale.toFloat() else 1f
-                val enemyR = evadeEnemyRadius().toFloat()
-                state.enemies.forEach { enemy ->
-                    drawCircle(
-                        color = enemyColor(enemy.colorVariant),
-                        radius = enemyR,
-                        center = Offset(enemy.position.x.toFloat(), enemy.position.y.toFloat()),
-                    )
-                }
-                state.boosters.forEach { booster ->
-                    drawCircle(
-                        color = BoosterFill,
-                        radius = 18f,
-                        center = Offset(booster.position.x.toFloat(), booster.position.y.toFloat()),
-                    )
-                }
-                state.debuffs.forEach { debuff ->
-                    drawCircle(
-                        color = DebuffFill,
-                        radius = 18f,
-                        center = Offset(debuff.position.x.toFloat(), debuff.position.y.toFloat()),
-                    )
-                }
-                val pos = state.playerPosition
-                drawCircle(color = Accent, radius = playerR, center = Offset(pos.x.toFloat(), pos.y.toFloat()))
-            }
+            Playfield(state, graph.model.data.commerce.equipped, session.trail)
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
@@ -152,6 +119,7 @@ fun PlayScreen(
                     "Touch to start",
                     Modifier.align(Alignment.Center),
                     style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
                 )
             }
         }
@@ -228,18 +196,3 @@ fun PlayScreen(
 }
 
 private fun stateScore(session: PlaySession): Long = session.state?.score?.toLong() ?: 0L
-
-private val EnemyCool = Color(0xFF7EC8E3)
-private val EnemyWarm = Color(0xFFF7C948)
-private val EnemyHot = Color(0xFFE15C5C)
-private val EnemyDefault = Color(0xFFB8B0B4)
-private val BoosterFill = Color(0xFF5CE1A8)
-private val DebuffFill = Color(0xFFE15C5C)
-
-private fun enemyColor(variant: UByte): Color =
-    when (variant.toInt()) {
-        0 -> EnemyCool
-        1 -> EnemyWarm
-        2 -> EnemyHot
-        else -> EnemyDefault
-    }

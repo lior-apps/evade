@@ -14,11 +14,13 @@ struct PlayView: View {
 
     @State private var session: PlaySession?
 
+    private var skin: PlayfieldSkin { PlayfieldSkin(model.data.commerce.equipped) }
+
     var body: some View {
         if let session {
             playContent(session)
         } else {
-            theme.background.ignoresSafeArea()
+            skin.ground.ignoresSafeArea()
                 .onAppear {
                     session = PlaySession(model: model, monetization: monetization, purchases: purchases, ads: ads)
                     session?.bootstrap()
@@ -30,13 +32,13 @@ struct PlayView: View {
     private func playContent(_ session: PlaySession) -> some View {
         @Bindable var session = session
         ZStack {
-            theme.background.ignoresSafeArea()
+            skin.ground.ignoresSafeArea()
             field(session)
             hud(session)
             if !session.touching, session.state?.isGameOver != true, session.state?.hasStarted != true {
                 Text("Touch to start")
                     .font(theme.display(.title2, size: 22))
-                    .foregroundStyle(theme.ink)
+                    .foregroundStyle(.white)
                     .allowsHitTesting(false)
             }
         }
@@ -60,7 +62,7 @@ struct PlayView: View {
     private func field(_ session: PlaySession) -> some View {
         TimelineView(.animation(minimumInterval: 1 / 60, paused: session.showContinue || session.showGameOver)) { context in
             Canvas { ctx, _ in
-                PlayfieldRenderer.draw(ctx: ctx, state: session.state)
+                skin.draw(ctx, state: session.state, trail: session.trail, time: context.date.timeIntervalSinceReferenceDate)
             }
             .background(
                 GeometryReader { geo in
@@ -160,51 +162,6 @@ struct PlayView: View {
         }
         .padding(32)
         .presentationDetents([.medium])
-    }
-}
-
-enum PlayfieldRenderer {
-    static func draw(ctx: GraphicsContext, state: GameState?) {
-        guard let state else { return }
-        let playerR = evadePlayerRadius() * (state.activeEffects.enlargeActive ? state.activeEffects.enlargeScale : 1)
-        let enemyR = evadeEnemyRadius()
-        for enemy in state.enemies {
-            let rect = CGRect(
-                x: enemy.position.x - enemyR,
-                y: enemy.position.y - enemyR,
-                width: enemyR * 2,
-                height: enemyR * 2
-            )
-            ctx.fill(Path(ellipseIn: rect), with: .color(color(enemy.colorVariant)))
-        }
-        for booster in state.boosters {
-            let rect = CGRect(x: booster.position.x - 18, y: booster.position.y - 18, width: 36, height: 36)
-            ctx.fill(Path(ellipseIn: rect), with: .color(Theme.accent.opacity(0.85)))
-        }
-        for debuff in state.debuffs {
-            let rect = CGRect(x: debuff.position.x - 18, y: debuff.position.y - 18, width: 36, height: 36)
-            ctx.fill(Path(ellipseIn: rect), with: .color(Theme.danger.opacity(0.85)))
-        }
-        let player = CGRect(
-            x: state.playerPosition.x - playerR,
-            y: state.playerPosition.y - playerR,
-            width: playerR * 2,
-            height: playerR * 2
-        )
-        ctx.fill(Path(ellipseIn: player), with: .color(Color(uiColor: UIColor(hex: 0x3DDC97))))
-        if state.activeEffects.shieldActive {
-            ctx.stroke(Path(ellipseIn: player.insetBy(dx: -6, dy: -6)), with: .color(Theme.accent), lineWidth: 3)
-        }
-    }
-
-    private static func color(_ variant: UInt8) -> Color {
-        let hex: UInt32 = switch variant % 4 {
-        case 0: 0xFF5A5F
-        case 1: 0xFF8A5B
-        case 2: 0xC77DFF
-        default: 0x4CC9F0
-        }
-        return Color(uiColor: UIColor(hex: hex))
     }
 }
 

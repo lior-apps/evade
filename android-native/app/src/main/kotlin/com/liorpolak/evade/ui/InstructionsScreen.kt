@@ -37,15 +37,12 @@ fun InstructionsScreen(navigator: AppNavigator) {
             )
             InstructionBlock(
                 "Controls",
-                "Hold and drag to move. Lifting your finger ends the run. " +
-                    "Keyboard arrows or WASD move. Space or Enter starts the run. " +
-                    "Escape ends the run. Controllers use the left stick or direction pad. " +
-                    "Press A to start or B to end.",
+                "Hold and drag to move. Lifting your finger ends the run.",
                 helpId = UiIds.INSTRUCTIONS_HELP_CONTROLS,
             )
             InstructionBlock(
                 "Enemies",
-                "Shape shows speed. Colors warm as shapes age. Dodge until they leave the screen.",
+                "Circles and hexagons are slow. Squares and diamonds move faster. Triangles and stars are fastest.",
             )
             InstructionBlock(
                 "Boosters",
@@ -60,8 +57,8 @@ fun InstructionsScreen(navigator: AppNavigator) {
             )
             InstructionBlock(
                 "Tips",
-                "Stay near the center for more escape routes. Yellow enemies are about to " +
-                    "disappear. Prioritize shield boosters when surrounded. Dodge more shapes to earn more points.",
+                "Stay near the center for more escape routes. Move away before hazards " +
+                    "reach you. Prioritize shield boosters when surrounded. Dodge more shapes to earn more points.",
                 helpId = UiIds.INSTRUCTIONS_HELP_TIPS,
             )
         }

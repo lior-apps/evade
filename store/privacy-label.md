@@ -17,7 +17,7 @@ App Store Connect answers for these SDKs (collected off-device):
 | Contact Info: Email Address, Name | App functionality | Yes | No |
 | User Content: Gameplay Content | App functionality | Yes | No |
 
-iOS saves progress locally and offers no Evade sign-in or account sync. The disclosures above include accounts from earlier builds. Firebase may still hold email, provider profile name and user ID. Firestore may still hold diamond grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under users/{uid}/evade/state/records. Only players with an existing session see Settings > Privacy > Delete account. After identity verification, deletion removes Evade’s remote records and the Firebase user while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
+Evade saves progress locally. Players can sign in with Apple or Google in Settings to sync progress. Firebase Authentication can store email, provider profile name and user ID. Firestore can store diamond grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under `users/{uid}/evade/state/records`. Signed-in players can choose Settings > Account > Delete account. After identity verification, deletion removes Evade’s remote records and the Firebase user while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
 
 Sources reviewed 2026-12-11:
 
@@ -27,7 +27,7 @@ Sources reviewed 2026-12-11:
 - Google Mobile Ads disclosures: https://developers.google.com/admob/ios/privacy/data-disclosure
 - UMP / ATT sequencing: https://developers.google.com/admob/ios/privacy/strategies
 
-The native SDK privacy manifests are included by CocoaPods in the archive. This document records the answers required for the new build; no App Store Connect answers were changed.
+The native SDK privacy manifests are included in the native archive. This document records the answers required for the new build; no App Store Connect answers were changed.
 
 Android data safety: optional accounts collect email address, name, user IDs, purchase history and gameplay activity for app functionality. RevenueCat uses an anonymous identifier when signed out and the Firebase UID when signed in. Firebase and RevenueCat encrypt data in transit. Account deletion is available in Settings. Ads and Analytics disclosures above remain applicable.
 

@@ -28,6 +28,7 @@ class PlaySession(
     private val scope: CoroutineScope,
 ) {
     private companion object {
+        const val TRAIL_LIMIT = 14
         const val MAX_DELTA_MS = 50.0
         const val DEFAULT_DELTA_MS = 16.0
         const val CONTINUE_SECONDS = 5
@@ -37,6 +38,7 @@ class PlaySession(
         const val SECOND_MS = 1000L
     }
 
+    val trail = ArrayDeque<uniffi.evade_core.Position>()
     var arcade: Arcade? = null
     var state: GameState? by mutableStateOf(null)
     var touching by mutableStateOf(false)
@@ -95,6 +97,10 @@ class PlaySession(
         lastTickMs = now
         val next = arcade.tick(now.toDouble(), delta)
         val wasOver = state?.isGameOver == true
+        if (model.data.commerce.equipped.playerTrail != "none") {
+            trail.addLast(next.playerPosition)
+            if (trail.size > TRAIL_LIMIT) trail.removeFirst()
+        }
         state = next
         if (next.isGameOver && !wasOver) handleDeath()
     }
@@ -105,6 +111,7 @@ class PlaySession(
     ) {
         val arcade = arcade ?: return
         if (!touching) {
+            trail.clear()
             touching = true
             arcade.setPlayerPosition(x, y)
             arcade.resume(nowMs())
@@ -165,6 +172,7 @@ class PlaySession(
     }
 
     fun retry() {
+        trail.clear()
         showGameOver = false
         continueUsed = false
         touching = false
