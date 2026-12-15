@@ -1,48 +1,41 @@
-# App Review notes: Evade: Dodge the Shapes 1.0.0 (build 13)
+# Evade 1.0.0 (build 19)
 
-App Review Information for App Store Connect app 6846003344.
-
----
-
-Evade 1.0.0 (build 13). Answers to the Guideline 2.1 information request.
+Answers to the Guideline 2.1 information request.
 
 2. Purpose and audience
-Evade is an arcade game for players who enjoy dodging shapes. Hold and drag to avoid shapes flying in from the edges. Six shapes move at three speeds. Earn 1 diamond for every 100 points. Spend diamonds on colors, shapes, trails, glows and themes in the Shop.
+
+Evade is an arcade game for players who enjoy dodging shapes. Earn one diamond per 100 points and spend diamonds on colors, shapes, trails, glows and themes in the Shop.
 
 3. Setup and access
-Evade saves progress locally. iOS offers no Evade sign-in or account sync. Only players still signed in from an earlier build see Settings > Privacy > Delete account. After identity verification, deletion removes synced Evade data and the Firebase account. Local data stays on the device.
-First launch: a short tutorial (Skip is available). No tracking or ad consent prompts appear at launch. After the first completed run, an explanation screen introduces ad preferences before Google's consent form (where required) and the App Tracking Transparency prompt. Declining changes no features.
-Main menu: Play, Shop, Scores, How to play, Settings.
-Play: touch and drag to move. Lifting the finger ends the run. After a run ends, "Watch Ad to Continue" offers an optional rewarded ad when loaded.
-Shop: tap an item to buy it with diamonds.
-Diamond packs: tap the diamond balance on the main menu or Shop. The sheet shows all three packs and local prices.
-Remove Ads is a one-time purchase. US $1.99 during the winter sale through January 31, 2027, then $2.99.
 
-Open Settings and tap Remove Ads. The sheet includes Restore Purchases, Privacy and Terms. You can also restore in Settings.
-Game Center: "Game services" in Settings is optional. On Scores, "Online leaderboard" opens the High Score leaderboard (com.liorpolak.evade.highscore). Local high scores work offline.
-Settings: appearance, audio, controls, Shake to send feedback, Purchases, and About (version, build, commit, copyright, evade@liorp.dev, Privacy, Terms, licenses).
-Ads: a full-screen ad can show after a run from the third completed run and second session on, at most every 90 seconds and 8 times a day.
+No account or demo credentials are required. Progress is saved on the device.
+
+- On first launch, complete or skip the tutorial. Tap Play, then hold and drag to dodge shapes. Lifting your finger ends the run. When a rewarded ad is available you can watch it to continue or tap End run. An interstitial ad may appear between runs.
+- Tap High scores to see local scores. Players signed in to Game Center can open the leaderboard there.
+- Open Shop from the main menu or tap the diamond balance. Under Buy diamonds, tap a pack to see Apple's purchase confirmation. Tap a cosmetic to spend diamonds.
+- Open Shop or Settings and tap Remove Ads to see the one-time purchase, Restore Purchases, Privacy and Terms. Restore is also available in Settings.
+- To sync progress, open Settings and sign in with Apple or Google under Account. Signed-in players can sign out or choose Delete account in that section. After identity verification, deletion removes the Firebase account and synced Evade data. Local progress stays on the device.
+- Tracking permission is optional. Declining it does not change gameplay.
 
 4. External services
-- RevenueCat with Apple In-App Purchase: products, purchases and restore.
-- Google AdMob with Google User Messaging Platform (UMP): ads and the consent form.
-- Apple App Tracking Transparency: the tracking prompt.
-- Firebase Analytics and Remote Config handle usage events and configuration. Firebase Auth and Cloud Firestore support deletion of existing accounts.
-- Apple Game Center: optional sign-in and High Score leaderboard (com.liorpolak.evade.highscore).
-The app has no custom backend of its own and no AI service.
+
+RevenueCat and Apple In-App Purchase handle purchases and restores. Google AdMob serves ads. Google User Messaging Platform handles ad consent and Apple App Tracking Transparency controls tracking permission. Firebase Analytics records usage events and Remote Config supplies configuration. Sign in with Apple and Google Sign-In work with Firebase Authentication and Cloud Firestore for account access and progress sync. Apple Game Center hosts the optional High Score leaderboard (com.liorpolak.evade.highscore).
 
 5. Regional differences
-The game works the same in every region with no locale gates. Google's consent form shows only where required, such as the EEA and UK. The app is in English.
+
+The game is in English. Gameplay is the same in all regions. Consent forms depend on local requirements, including in the EEA and UK. The App Store shows local prices.
 
 6. Regulated industry and third-party material
-Evade is a game outside any regulated industry. Diamonds buy cosmetics at fixed prices and cannot be cashed out, traded or sent. There are no random paid items.
-Third-party material: three music tracks by Juhani Junkala (CC0) and Barlow Condensed font (SIL Open Font License). Sound effects and artwork are original.
+
+Evade is a game outside any regulated industry. Diamonds buy cosmetics at fixed prices. They cannot be cashed out, traded or sent. There are no random paid items. Music by Juhani Junkala is licensed under CC0. Sound effects and artwork are original.
 
 7. In-App Purchases
-The App Store shows local prices before purchase.
-Product IDs start with com.liorpolak.evade.
-- Remove Ads (.removeads), non-consumable. Turns off all ads.
-- 100 Diamonds (.diamonds100), consumable. Adds 100 diamonds.
-- 500 Diamonds (.diamonds500), consumable. Adds 500 diamonds.
-- 1500 Diamonds (.diamonds1500), consumable. Adds 1500 diamonds.
-Free: the whole game, scores and the tutorial. You can earn each cosmetic through play.
+
+US prices and product identifiers follow.
+
+- Remove Ads (com.liorpolak.evade.removeads) is a non-consumable that removes ads. It costs $1.99 through January 31, 2027, then $2.99.
+- 100 Diamonds (com.liorpolak.evade.diamonds100) is a $0.99 consumable that adds 100 diamonds.
+- 500 Diamonds (com.liorpolak.evade.diamonds500) is a $3.99 consumable that adds 500 diamonds.
+- 1500 Diamonds (com.liorpolak.evade.diamonds1500) is a $9.99 consumable that adds 1500 diamonds.
+
+All gameplay, scores and the tutorial are free. Players can earn every cosmetic through play.
