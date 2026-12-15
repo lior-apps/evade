@@ -38,6 +38,7 @@ struct EvadeApp: App {
         let defaults = evadeDefaultFlags()
         let monetization = Monetization(flags: RemoteFlags.resolve(defaults: defaults))
         let offline = LaunchFlags.offline
+        if !offline { GameCenter.shared.authenticate() }
         let seedLegacy = CommandLine.arguments.contains("-seed-legacy-fixtures")
         let purchases = Purchases(
             ids: evadeProductIds(),

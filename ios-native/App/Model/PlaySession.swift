@@ -155,6 +155,7 @@ final class PlaySession {
     }
 
     private func handleDeath() {
+        guard !showGameOver, !showContinue else { return }
         audio.playExplosion(sfx: model.sfxEnabled)
         if model.hapticsEnabled { Haptics.reject(true) }
         if !continueUsed, ads.rewardedAvailable {
@@ -182,6 +183,7 @@ final class PlaySession {
 
     private func recordScore() {
         let score = Int64(state?.score ?? 0)
+        Task { await GameCenter.shared.submit(score) }
         guard score > 0 else {
             diamondsEarned = 0
             return

@@ -74,6 +74,13 @@ final class EvadeUITests: XCTestCase {
         }
     }
 
+    func testHighScoresHidesLeaderboardWhenUnauthenticated() {
+        let app = launch()
+        waitId(app, "menu.scores").tap()
+        XCTAssertTrue(app.navigationBars["High scores"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["scores.leaderboard"].exists)
+    }
+
     func testPlayStartExit() {
         let app = launch()
         waitId(app, "menu.play").tap()
