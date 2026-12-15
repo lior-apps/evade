@@ -5,36 +5,27 @@
       "version": "1.0.0",
       "date": null,
       "platforms": {
-        "ios": { "build": 16, "status": "unreleased" },
-        "android": { "versionCode": 17, "status": "unreleased" }
+        "ios": {
+          "build": 22,
+          "status": "unreleased"
+        },
+        "android": {
+          "versionCode": 21,
+          "status": "unreleased"
+        }
       },
       "highlights": {
         "en-US": [
           "Drag to dodge six shapes at three speeds.",
           "Remove ads with a one-time purchase from Settings or the shop.",
           "Sign in to keep progress on all your devices.",
-          "Dodge on phone and tablet with the same arcade feel."
+          "Dodge on iPhone and iPad with the same arcade feel.",
+          "The first two tips explain how to move and which shapes to collect."
         ]
       },
-      "fixes": { "en-US": [] }
-    },
-    {
-      "version": "1.1.0",
-      "date": null,
-      "platforms": {
-        "ios": { "build": 15, "status": "unreleased" },
-        "android": { "versionCode": 15, "status": "unreleased" }
-      },
-      "highlights": {
-        "en-US": [
-          "Sign in with Google or skip this step.",
-          "Sync your progress across devices.",
-          "Erase all app data from Settings.",
-          "Hear clearer button names with a screen reader.",
-          "Find account options together in Settings."
-        ]
-      },
-      "fixes": { "en-US": [] }
+      "fixes": {
+        "en-US": []
+      }
     }
   ]
 }

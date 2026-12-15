@@ -6,7 +6,7 @@
       "date": null,
       "platforms": {
         "ios": {
-          "build": 21,
+          "build": 22,
           "status": "unreleased"
         },
         "android": {
@@ -19,7 +19,8 @@
           "Drag to dodge six shapes at three speeds.",
           "Remove ads with a one-time purchase from Settings or the shop.",
           "Sign in to keep progress on all your devices.",
-          "Dodge on iPhone and iPad with the same arcade feel."
+          "Dodge on iPhone and iPad with the same arcade feel.",
+          "The first two tips explain how to move and which shapes to collect."
         ]
       },
       "fixes": {
