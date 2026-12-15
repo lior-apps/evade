@@ -16,6 +16,8 @@ bundle: kit
 	npx expo export --platform ios --platform android
 lint test dev-ios dev-android e2e-ios e2e-android: kit
 lint:
+	@# An icon set without an image builds, but App Store processing rejects the upload (90713, CFBundleIconName).
+	@python3 -c "import json,glob,sys; bad=[p for p in glob.glob('ios-native/**/*.appiconset/Contents.json',recursive=True) if not any(i.get('filename') for i in json.load(open(p))['images'])]; sys.exit('Icon set without an image: '+' '.join(bad) if bad else 0)"
 	npm run lint
 	npm run typecheck
 	npm run knip
