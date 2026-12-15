@@ -1,4 +1,5 @@
 [versions]
+aboutLibraries = "15.3.0"
 agp = "9.5.3"
 kotlin = "2.4.21"
 googleServices = "4.5.0"
@@ -36,8 +37,16 @@ jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
+aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+
+[bundles]
+app-implementation = [
+    "androidx-appcompat",
+    "kotlinx-serialization-json",
+    "revenuecat",
+]

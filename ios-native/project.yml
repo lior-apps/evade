@@ -14,7 +14,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    CURRENT_PROJECT_VERSION: "18"
+    CURRENT_PROJECT_VERSION: "19"
     MARKETING_VERSION: "1.0.0"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
@@ -34,16 +34,10 @@ targets:
         basedOnDependencyAnalysis: false
         script: sh "$SRCROOT/scripts/stamp-build.sh"
     postCompileScripts:
-      - name: Copy optional GoogleService-Info.plist
+      - name: Copy GoogleService-Info.plist
         basedOnDependencyAnalysis: false
         script: |
-          if [ "${CONFIGURATION}" = "Debug" ] && [ -f "${SRCROOT}/App/Config/GoogleService-Info-Dev.plist" ]; then
-            SRC="${SRCROOT}/App/Config/GoogleService-Info-Dev.plist"
-          else
-            SRC="${SRCROOT}/App/Config/GoogleService-Info.plist"
-          fi
-          DST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
-          if [ -f "$SRC" ]; then cp "$SRC" "$DST"; echo "Bundled $(basename "$SRC")"; else rm -f "$DST"; echo "No GoogleService-Info.plist: Analytics off"; fi
+          cp "${SRCROOT}/App/Config/GoogleService-Info.plist" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
     configFiles:
       Debug: App/Config/Google.xcconfig
       Release: App/Config/Google.xcconfig

@@ -1,19 +1,13 @@
 pre-commit:
   commands:
-    format:
-      glob: '*.{js,jsx,cjs,mjs,ts,tsx,json,jsonc}'
-      run: npx biome check --write --no-errors-on-unmatched --error-on-warnings {staged_files}
-      stage_fixed: true
     secrets:
       run: gitleaks git --pre-commit --staged --redact
-    check:
-      run: npm run check
-    rustfmt:
-      glob: "core/**/*.rs"
-      run: cargo fmt --manifest-path core/Cargo.toml --check
-    clippy:
-      glob: "core/**/*.rs"
-      run: cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+    core:
+      glob: "app-machine"
+      run: make core-lint
+    kotlin:
+      glob: "android-native/**/*.{kt,kts}"
+      run: ktlint {staged_files}
     swiftformat:
       glob: "ios-native/**/*.swift"
       exclude:
@@ -28,9 +22,7 @@ pre-commit:
 pre-push:
   commands:
     check:
-      run: make lint test
-    dupes:
-      run: make dupes
+      run: make check
 
 # Conventional Commits, same rule as telepa: <type>(scope)?: <lowercase subject>, header <= 100 chars.
 commit-msg:

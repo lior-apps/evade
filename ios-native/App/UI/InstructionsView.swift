@@ -1,3 +1,4 @@
+import AppKitUI
 import SwiftUI
 
 struct InstructionsView: View {

@@ -3,7 +3,7 @@ tags:
   - as-installed
 ---
 # iOS AsInstalled proof (shared phone sim). Android skips via --exclude-tags as-installed.
-# Seed Expo 1.0.0 AsyncStorage fixtures via launch args, then assert native 2.0.0 migration.
+# Seed Expo 1.0.0 AsyncStorage fixtures via launch args, then verify the native migration.
 - launchApp:
     clearState: true
     arguments:
@@ -32,8 +32,7 @@ tags:
     direction: DOWN
 - assertVisible:
     id: settings.account.delete
-- tapOn:
-    id: settings.back
+- tapOn: Back
 - tapOn:
     id: menu.shop
 - assertVisible:

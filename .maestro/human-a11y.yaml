@@ -31,22 +31,22 @@ appId: ${APP_ID}
     id: menu.settings
 - extendedWaitUntil:
     visible:
-      id: settings.scroll
+      id: settings.handedness
     timeout: 10000
 - takeScreenshot: settings-top
 - scroll
 - takeScreenshot: settings-mid
 - scrollUntilVisible:
     element:
-      id: settings.about
+      id: settings.build
     direction: DOWN
 - takeScreenshot: settings-bottom
 - scrollUntilVisible:
     element:
-      id: settings.paywall
+      id: settings.unlock
     direction: UP
 - tapOn:
-    id: settings.paywall
+    id: settings.unlock
 - extendedWaitUntil:
     visible:
       id: paywall.close
@@ -54,8 +54,7 @@ appId: ${APP_ID}
 - takeScreenshot: paywall
 - tapOn:
     id: paywall.close
-- tapOn:
-    id: settings.back
+- tapOn: Back
 - tapOn:
     id: menu.shop
 - takeScreenshot: shop
@@ -104,10 +103,10 @@ appId: ${APP_ID}
           id: play.giveUp
 - extendedWaitUntil:
     visible:
-      id: results.menu
+      id: play.menu
     timeout: 25000
 - takeScreenshot: results
 - tapOn:
-    id: results.menu
+    id: play.menu
 - assertVisible:
     id: menu.play

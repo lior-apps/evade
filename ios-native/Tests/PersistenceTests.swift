@@ -3,6 +3,15 @@ import XCTest
 
 /// Hosted unit tests for migrator wiring and AsInstalled seed fixtures.
 final class PersistenceTests: XCTestCase {
+    func testNativeLinks() throws {
+        let account = try XCTUnwrap(URL(string: "evade://settings/account"))
+        let play = try XCTUnwrap(URL(string: "evade://play"))
+        let callback = try XCTUnwrap(URL(string: "other://settings"))
+        XCTAssertEqual(AppModel.Destination(url: account), .settings)
+        XCTAssertEqual(AppModel.Destination(url: play), .play)
+        XCTAssertNil(AppModel.Destination(url: callback))
+    }
+
     func testDataRoundTrip() {
         let empty = evadeDataFromJson(json: "")
         let json = evadeDataToJson(data: empty)

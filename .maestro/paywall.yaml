@@ -4,7 +4,7 @@ appId: ${APP_ID}
 - tapOn:
     id: menu.settings
 - tapOn:
-    id: settings.paywall
+    id: settings.unlock
 - extendedWaitUntil:
     visible:
       id: 'paywall.buy|paywall.removeAds|paywall.retry|paywall.purchase|store.retry'
@@ -30,4 +30,4 @@ appId: ${APP_ID}
 - tapOn:
     id: paywall.close
 - assertVisible:
-    id: settings.back
+    id: settings.unlock

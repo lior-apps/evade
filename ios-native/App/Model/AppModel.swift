@@ -7,6 +7,17 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
+    enum Destination: String {
+        case play
+        case settings
+
+        init?(url: URL) {
+            guard url.scheme == "evade", let host = url.host else { return nil }
+            self.init(rawValue: host)
+        }
+    }
+
+    var destination: Destination?
     private(set) var data: AppData
     private let persistence: Persistence
     private var accountSync: EvadeAccountSync?

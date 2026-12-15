@@ -1,20 +1,17 @@
 package com.liorpolak.evade
 
-import android.app.Activity
 import android.app.Application
+import androidx.lifecycle.lifecycleScope
 import com.liorpolak.appkit.Accounts
-import com.liorpolak.appkit.AccountsConfig
 import com.liorpolak.appkit.AdFormat
 import com.liorpolak.appkit.AdUnits
 import com.liorpolak.appkit.AppInfo
 import com.liorpolak.appkit.AppShell
-import com.liorpolak.appkit.FirebaseAccountAuth
-import com.liorpolak.appkit.FirebaseAccountRemote
 import com.liorpolak.appkit.LaunchOptions
 import com.liorpolak.appkit.ShellConfig
+import com.liorpolak.appkit.accounts
 import com.liorpolak.appkit.useCoreLibrary
 import uniffi.evade_core.evadeDefaultFlags
-import uniffi.evade_core.evadeFfAccounts
 import uniffi.evade_core.evadeProductIds
 
 class EvadeApplication : Application() {
@@ -26,53 +23,32 @@ class EvadeApplication : Application() {
     }
 
     fun graph(options: LaunchOptions): AppGraph {
-        // Maestro may relaunch with a different fixture; rebuild when options change.
-        val stamp = options.fingerprint()
         val existing = current
-        if (existing != null && existing.optionsFingerprint == stamp) return existing
-        return AppGraph(this, options, stamp).also { current = it }
+        if (existing != null && existing.options == options) return existing
+        return AppGraph(this, options).also { current = it }
     }
 }
 
 class AppGraph(
     context: EvadeApplication,
-    private val options: LaunchOptions,
-    val optionsFingerprint: String,
+    val options: LaunchOptions,
 ) {
+    val model = AppModel(Persistence(context))
     val shell = AppShell(context, shellConfig(options.uiTest), options)
-    val model = AppModel(Persistence.standard(context))
     val accountSync = EvadeAccountSync(model).also { model.bindAccountSync(it) }
     var accounts: Accounts? = null
         private set
 
-    fun ensureAccounts(activity: Activity) {
-        if (accounts != null) return
-        val auth =
-            if (options.uiTest) {
-                OfflineAccountAuth(fixtureSignedIn = accountFixtureSignedIn)
-            } else {
-                FirebaseAccountAuth(activity, BuildConfig.GOOGLE_WEB_CLIENT_ID)
-            }
-        val remote =
-            if (options.uiTest) {
-                OfflineAccountRemote()
-            } else {
-                FirebaseAccountRemote(accountSync.collections)
-            }
+    fun startAccounts(activity: MainActivity) {
+        val fixture = options.uiTest && activity.intent.getStringExtra("account_fixture") == "signed-in"
         val created =
-            Accounts(
-                AccountsConfig(
-                    slug = "evade",
-                    source = accountSync,
-                    auth = auth,
-                    remote = remote,
-                    purchases = shell.purchases,
-                    scope = shell.scope,
-                ),
+            shell.accounts(
+                activity,
+                accountSync,
+                activity.lifecycleScope,
+                BuildConfig.GOOGLE_WEB_CLIENT_ID,
+                offlineAuth = if (options.uiTest) OfflineAccountAuth(fixture) else null,
             )
-        val raw = shell.flags.raw.toMutableMap()
-        shell.flags.value("ff_accounts")?.let { raw.putIfAbsent("ff_accounts", it) }
-        created.enabled = if (options.uiTest) true else evadeFfAccounts(HashMap(raw))
         accountSync.attach(created)
         created.start()
         accounts = created
@@ -117,14 +93,3 @@ private fun shellConfig(uiTest: Boolean) =
             },
         appFlagDefaults = mapOf("ff_accounts" to "true"),
     )
-
-private fun LaunchOptions.fingerprint(): String =
-    listOf(
-        uiTest,
-        pro,
-        keepData,
-        resetPacing,
-        tutorial,
-        accountFixtureSignedIn,
-        remoteOverrides.toSortedMap().toString(),
-    ).joinToString("|")

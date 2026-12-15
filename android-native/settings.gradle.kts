@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("../app-machine/app-kit/android/build-logic")
     repositories {
         google()
         mavenCentral()

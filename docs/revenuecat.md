@@ -1,3 +1,5 @@
+> Historical Expo release notes. See [the native build guide](../README.md) for the current app.
+
 # RevenueCat purchases, 1.1.1 (6)
 
 The owner's December 11 instruction supersedes CROSS_PLATFORM.md's old Evade exception. RevenueCat is the only purchase implementation. There is no custom verifier, wallet endpoint, D1 ledger or backend deployment. Static web builds remain possible through Expo; the old Pages API wrapper was deleted.

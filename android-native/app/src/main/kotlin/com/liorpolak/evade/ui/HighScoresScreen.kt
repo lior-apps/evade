@@ -8,14 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,7 +22,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HighScoresScreen(
     graph: AppGraph,
@@ -37,14 +30,7 @@ fun HighScoresScreen(
     LaunchedScreen("HighScores")
     val scores = graph.model.highscores
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text("High scores") },
-            navigationIcon = {
-                IconButton(onClick = navigator::back) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
-                }
-            },
-        )
+        EvadeTopBar("High scores", navigator)
         if (scores.isEmpty()) {
             Text(
                 "No scores yet. Play a run.",

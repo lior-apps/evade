@@ -19,15 +19,15 @@ appId: ${APP_ID}
     id: menu.settings
 - scrollUntilVisible:
     element:
-      id: settings.about.licenses
+      id: settings.licenses
     direction: DOWN
 - takeScreenshot: store-05-about
 - scrollUntilVisible:
     element:
-      id: settings.tutorial
+      id: settings.replayTutorial
     direction: UP
 - tapOn:
-    id: settings.tutorial
+    id: settings.replayTutorial
 - runFlow:
     when:
       visible:
@@ -43,5 +43,5 @@ appId: ${APP_ID}
     commands:
       - takeScreenshot: store-06-tutorial
 - tapOn:
-    id: settings.back
+    text: Back
     optional: true

@@ -4,7 +4,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    @Environment(Accounts.self) private var accounts
+    @Environment(Accounts.self) private var accounts: Accounts?
     @Environment(\.shellTheme) private var theme
     @State private var confirmReset = false
 
@@ -14,7 +14,7 @@ struct SettingsView: View {
         @Bindable var model = model
         List {
             PlanSection(icon: "shield.fill")
-            AccountRows(accounts: accounts)
+            if let accounts { AccountRows(accounts: accounts) }
             Section {
                 Picker(selection: $model.appearance) {
                     ForEach(Appearance.allCases, id: \.self) { Text($0.rawValue).tag($0) }

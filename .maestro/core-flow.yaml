@@ -14,20 +14,20 @@ appId: ${APP_ID}
     duration: 5000
 - extendedWaitUntil:
     visible:
-      id: results.menu
+      id: play.menu
     timeout: 15000
 - assertVisible:
-    id: results.best
+    id: play.best
 - assertVisible:
-    id: results.score
+    id: play.finalScore
     text: '[0-9]+'
 - scrollUntilVisible:
     element:
-      id: results.share
+      id: play.share
     direction: DOWN
 - takeScreenshot: 03-results
 - tapOn:
-    id: results.share
+    id: play.share
 - runFlow:
     when:
       platform: iOS
@@ -47,9 +47,9 @@ appId: ${APP_ID}
       - back
 - scrollUntilVisible:
     element:
-      id: results.menu
+      id: play.menu
     direction: UP
 - tapOn:
-    id: results.menu
+    id: play.menu
 - assertVisible:
     id: menu.play

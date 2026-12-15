@@ -1,3 +1,5 @@
+> Historical Expo release notes. See [the native build guide](../README.md) for the current app.
+
 # Android 1.1.1 follow-up verification
 
 Base: `a6d6ec6`, branch `feat/shared-analytics-remote-config`. Checked 2026-12-11.

@@ -1,3 +1,5 @@
+> Historical Expo release notes. See [the native build guide](../README.md) for the current app.
+
 # Analytics
 
 Use the typed `track*` helpers exported from `src/analytics`. Payloads are flat

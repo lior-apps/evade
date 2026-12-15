@@ -1,7 +1,0 @@
-# Shared clippy limits. Apps copy this file into core/clippy.toml (do not hand-edit a divergent copy).
-# Same limits as Telepa / CROSS_PLATFORM.md: functions <= 50 lines, cognitive complexity <= 15, <= 6 parameters.
-too-many-lines-threshold = 50
-cognitive-complexity-threshold = 15
-too-many-arguments-threshold = 6
-# Product names that are not code.
-doc-valid-idents = ["Evade", "UniFFI", "RevenueCat", "StoreKit", "TestFlight", ".."]

@@ -1,8 +1,6 @@
 import XCTest
 
-/// Seeds Expo 1.0.0 AsyncStorage fixtures, launches native 2.0.0 over them, and proves
-/// scores, diamonds, cosmetics and settings survive. Signed-in fixture is covered by
-/// PersistenceTests (AccountRows stays hidden in the XCUITest hierarchy today).
+/// Verifies that AsyncStorage data and a signed-in session survive a native upgrade.
 @MainActor
 final class AsInstalledMigration: XCTestCase {
     override func setUp() async throws {
@@ -10,27 +8,8 @@ final class AsInstalledMigration: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments += [
-            "-uitest",
-            "-seed-legacy-fixtures",
-            "-account_fixture", "signed-in",
-            "-AppleLanguages", "(en-US)",
-            "-AppleLocale", "en_US"
-        ]
-        app.launch()
-        return app
-    }
-
-    private func waitId(_ app: XCUIApplication, _ id: String, timeout: TimeInterval = 8) -> XCUIElement {
-        let element = app.descendants(matching: .any)[id]
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), id)
-        return element
-    }
-
     func testExpoDataSurvivesNativeUpgrade() {
-        let app = launch()
+        let app = launch(args: ["-seed-legacy-fixtures", "-account_fixture", "signed-in"])
         XCTAssertTrue(waitId(app, "menu.play").exists)
 
         let balance = waitId(app, "menu.balance")
@@ -45,6 +24,7 @@ final class AsInstalledMigration: XCTestCase {
 
         waitId(app, "menu.settings").tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        _ = waitId(app, "settings.account.sign-out")
         _ = waitId(app, "settings.handedness")
         let music = waitId(app, "settings.music")
         // Fixture: musicEnabled false — switch should not be on.

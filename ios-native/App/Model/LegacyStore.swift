@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Reads Zustand persist blobs left by the Expo app under the same bundle id.
@@ -30,29 +31,40 @@ enum LegacyStore {
         try? fm.createDirectory(at: support, withIntermediateDirectories: true)
         try? fm.removeItem(at: support.appendingPathComponent("evade.json"))
 
-        let storage = support.appendingPathComponent("RCTAsyncLocalStorage_V1")
+        let storage = bundleStorage.appending(path: "RCTAsyncLocalStorage_V1")
         try? fm.createDirectory(at: storage, withIntermediateDirectories: true)
-        let manifest = storage.appendingPathComponent("manifest.json")
-        guard let payload = bundledFixtures() else { return }
-        if let data = try? JSONSerialization.data(withJSONObject: payload) {
+        let manifest = storage.appending(path: "manifest.json")
+        guard let payload = bundledFixtures(), let commerce = payload["evade-commerce"] else { return }
+        var values: [String: String?] = payload
+        values.updateValue(nil, forKey: "evade-commerce")
+        let file = storage.appending(path: "0f3fc0f33eee1e103e0b168f0e636e4c")
+        try? commerce.write(to: file, atomically: true, encoding: .utf8)
+        if let data = try? JSONEncoder().encode(values) {
             try? data.write(to: manifest, options: .atomic)
         }
     }
 
-    /// AsyncStorage v1 stores a `manifest.json` of key → value under Application Support.
+    private static var bundleStorage: URL {
+        URL.applicationSupportDirectory.appending(path: Bundle.main.bundleIdentifier ?? "com.liorpolak.evade")
+    }
+
     private static func loadManifest() -> [String: String] {
-        let fm = FileManager.default
-        let roots = [
-            fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
-            fm.urls(for: .documentDirectory, in: .userDomainMask).first
-        ].compactMap(\.self)
-        for root in roots {
-            for name in ["RCTAsyncLocalStorage_V1", "RCTAsyncLocalStorage"] {
-                let manifest = root.appendingPathComponent(name).appendingPathComponent("manifest.json")
-                if let data = try? Data(contentsOf: manifest),
-                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: String] {
-                    return json.filter { keys.contains($0.key) }
+        for root in [bundleStorage, URL.applicationSupportDirectory, URL.documentsDirectory] {
+            for name in ["RCTAsyncLocalStorage_V1", "RNCAsyncLocalStorage_V1", "RCTAsyncLocalStorage"] {
+                let storage = root.appending(path: name)
+                guard let data = try? Data(contentsOf: storage.appending(path: "manifest.json")),
+                      let json = try? JSONDecoder().decode([String: String?].self, from: data) else { continue }
+                var values: [String: String] = [:]
+                for (key, value) in json where keys.contains(key) {
+                    if let value {
+                        values[key] = value
+                    } else {
+                        // AsyncStorage stores large values under the MD5 of their key.
+                        let filename = Insecure.MD5.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+                        values[key] = try? String(contentsOf: storage.appending(path: filename), encoding: .utf8)
+                    }
                 }
+                if !values.isEmpty { return values }
             }
         }
         return [:]
@@ -62,7 +74,7 @@ enum LegacyStore {
     private static func bundledFixtures() -> [String: String]? {
         guard let url = Bundle.main.url(forResource: "legacy-migrator-fixtures", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: String]
+              let json = try? JSONDecoder().decode([String: String].self, from: data)
         else { return nil }
         return json.filter { keys.contains($0.key) }
     }

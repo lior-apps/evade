@@ -15,8 +15,22 @@ class ShellGlueTest {
         assertEquals("shop.cosmetic.playerColor.green", UiIds.shopCosmetic("playerColor", "green"))
         assertEquals("play.continue", UiIds.PLAY_CONTINUE)
         assertEquals("play.exit", UiIds.PLAY_EXIT)
+        assertEquals("play.menu", UiIds.PLAY_MENU)
+        assertEquals("play.finalScore", UiIds.PLAY_FINAL_SCORE)
+        assertEquals("play.best", UiIds.PLAY_BEST)
+        assertEquals("play.share", UiIds.PLAY_SHARE)
         assertEquals("settings.reset", UiIds.SETTINGS_RESET)
         assertEquals("scores.row.0", UiIds.scoresRow(0))
+    }
+
+    @Test
+    fun asyncStorageKeysMatchLegacyGame() {
+        val keys = legacyKeys { it }
+        assertEquals("evade-commerce", keys.commerce)
+        assertEquals("evade-settings", keys.settings)
+        assertEquals("evade-highscores", keys.highscores)
+        assertEquals("evade-purchases", keys.purchases)
+        assertEquals("evade-run-ad-policy", keys.runAdPolicy)
     }
 
     @Test

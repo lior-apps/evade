@@ -7,10 +7,9 @@ struct Persistence {
     let url: URL
 
     static var standard: Persistence {
-        let fm = FileManager.default
-        let dir = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory
-        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
-        return Persistence(url: dir.appendingPathComponent("evade.json"))
+        let directory = URL.applicationSupportDirectory
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return Persistence(url: directory.appending(path: "evade.json"))
     }
 
     var nativeExists: Bool { FileManager.default.fileExists(atPath: url.path) }
@@ -20,18 +19,20 @@ struct Persistence {
         if CommandLine.arguments.contains("-seed-legacy-fixtures") {
             LegacyStore.seedMigratorFixtures()
         }
-        let existing = nativeExists ? (try? String(contentsOf: url, encoding: .utf8)) : nil
+        if nativeExists {
+            return evadeDataFromJson(json: (try? String(contentsOf: url, encoding: .utf8)) ?? "")
+        }
         let legacy = LegacyStore.read()
         let flags = evadeDefaultFlags()
-        if evadeShouldMigrate(nativeExists: nativeExists, legacy: legacy) {
-            let result = evadeMigrate(legacy: legacy, nativeJson: existing, flags: flags)
-            save(result.data)
+        if evadeShouldMigrate(nativeExists: false, legacy: legacy) {
+            let result = evadeMigrate(legacy: legacy, nativeJson: nil, flags: flags)
+            if result.warnings.isEmpty { save(result.data) }
             if result.ran {
                 UserDefaults.standard.set(monetizationToJson(state: result.monetization), forKey: Monetization.stateKey)
             }
             return result.data
         }
-        return evadeDataFromJson(json: existing ?? "")
+        return evadeDataFromJson(json: "")
     }
 
     func save(_ value: AppData) {

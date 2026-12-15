@@ -2,7 +2,13 @@ package com.liorpolak.evade.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -10,12 +16,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.AppScaffold
 import com.liorpolak.appkit.AppTab
 import com.liorpolak.appkit.PaywallContent
 import com.liorpolak.appkit.rememberAppNavigator
 import com.liorpolak.evade.AppGraph
-import com.liorpolak.evade.UiIds
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -86,4 +92,21 @@ fun RootScreen(
         }
     }
     EvadeTutorial(graph.shell.tutorial)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun EvadeTopBar(
+    title: String,
+    navigator: AppNavigator,
+    modifier: Modifier = Modifier,
+) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = {
+            IconButton(onClick = navigator::back, modifier = modifier) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+            }
+        },
+    )
 }

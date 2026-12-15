@@ -40,6 +40,7 @@ struct PlayView: View {
                     .allowsHitTesting(false)
             }
         }
+        .accessibilityIdentifier("play.screen")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

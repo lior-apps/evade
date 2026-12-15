@@ -5,19 +5,19 @@ appId: ${APP_ID}
     id: menu.settings
 - extendedWaitUntil:
     visible:
-      id: settings.scroll
+      id: settings.handedness
     timeout: 10000
-- scrollUntilVisible:
-    element:
-      id: settings.help.handedness
-    direction: DOWN
 - takeScreenshot: settings-preferences
-- tapOn:
-    id: settings.help.handedness
-- assertVisible:
-    id: help.done
-- tapOn:
-    id: help.done
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: settings.help.handedness
+      - assertVisible:
+          id: help.done
+      - tapOn:
+          id: help.done
 - scrollUntilVisible:
     element:
       id: settings.restore
@@ -25,7 +25,6 @@ appId: ${APP_ID}
 - assertVisible:
     id: settings.restore
 - takeScreenshot: 04-settings
-- tapOn:
-    id: settings.back
+- tapOn: Back
 - assertVisible:
     id: menu.play

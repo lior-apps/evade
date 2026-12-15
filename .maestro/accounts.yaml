@@ -23,20 +23,13 @@ appId: ${APP_ID}
     when:
       platform: iOS
     commands:
-      - scrollUntilVisible:
-          element:
-            id: settings.about.feedback
-          direction: DOWN
-      - assertNotVisible:
+      - assertVisible:
+          id: settings.account.apple
+      - assertVisible:
           id: settings.account.google
       - assertNotVisible:
-          id: settings.help.account
-      - assertNotVisible:
           id: settings.account.delete
-      - assertNotVisible: '.*Sign in.*'
-      - takeScreenshot: accounts-privacy
-- tapOn:
-    id: settings.back
+      - takeScreenshot: 05-accounts
 - stopApp
 - launchApp:
     clearState: false
@@ -64,9 +57,9 @@ appId: ${APP_ID}
     when:
       platform: iOS
     commands:
-      - assertNotVisible:
+      - assertVisible:
           id: settings.account.link-google
-      - assertNotVisible:
+      - assertVisible:
           id: settings.account.sign-out
       - takeScreenshot: legacy-session
 - tapOn:
@@ -74,5 +67,4 @@ appId: ${APP_ID}
 - assertVisible: 'Remove your account and synced data. Data on this device stays.'
 - takeScreenshot: 07-delete-account
 - tapOn: Cancel
-- tapOn:
-    id: settings.back
+- tapOn: Back

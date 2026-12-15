@@ -25,10 +25,6 @@ object UiIds {
 
     const val SETTINGS_SCROLL = "settings.scroll"
     const val SETTINGS_BACK = "settings.back"
-    const val SETTINGS_PAYWALL = "settings.paywall"
-    const val SETTINGS_TUTORIAL = "settings.tutorial"
-    const val SETTINGS_ABOUT = "settings.about"
-    const val SETTINGS_ABOUT_LICENSES = "settings.about.licenses"
     const val SETTINGS_HELP_HANDEDNESS = "settings.help.handedness"
     const val SETTINGS_APPEARANCE = "settings.appearance"
     const val SETTINGS_HANDEDNESS = "settings.handedness"
@@ -50,12 +46,6 @@ object UiIds {
     const val PLAY_SHARE = "play.share"
     const val PLAY_RETRY = "play.retry"
     const val PLAY_MENU = "play.menu"
-
-    /** Expo Maestro results screen ids (aliases of the play.* game-over controls). */
-    const val RESULTS_SCORE = "results.score"
-    const val RESULTS_BEST = "results.best"
-    const val RESULTS_SHARE = "results.share"
-    const val RESULTS_MENU = "results.menu"
 
     const val INSTRUCTIONS_HELP_CONTROLS = "instructions.help.controlsText"
     const val INSTRUCTIONS_HELP_ENLARGE = "instructions.help.enlarge"

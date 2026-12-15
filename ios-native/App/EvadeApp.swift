@@ -12,7 +12,7 @@ struct EvadeApp: App {
     @State private var monetization: Monetization
     @State private var ads: Ads
     @State private var tutorial: Tutorial
-    @State private var accounts: Accounts
+    @State private var accounts: Accounts?
 
     static let identity = AppIdentity(name: "Evade", slug: "evade", appStoreID: "6846003344")
 
@@ -49,28 +49,25 @@ struct EvadeApp: App {
             apiKey: offline ? "" : nil
         )
         let ads = Ads(monetization: monetization, disabled: offline)
-        monetization.start(purchases: purchases, defaults: defaults)
-        let googleClientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String ?? ""
-        // AsInstalled seeds use OfflineAccountAuth so signed-in chrome does not need Firebase.
-        let auth: AccountAuthServing = (offline || seedLegacy)
-            ? OfflineAccountAuth()
-            : FirebaseAccountAuth(googleClientID: googleClientID)
-        let remote: AccountRemoteServing = (offline || seedLegacy)
-            ? OfflineAccountRemote()
-            : FirebaseAccountRemote(collections: sync.collections)
-        let accounts = Accounts(
+        let accounts = Accounts.configured(
             slug: Self.identity.slug,
             source: sync,
-            auth: auth,
-            remote: remote,
-            purchases: purchases
+            purchases: purchases,
+            offline: offline || seedLegacy,
+            fixtureSignedIn: seedLegacy || UserDefaults.standard.string(forKey: "account_fixture") == "signed-in"
         )
-        accounts.enabled = AccountFlags.accountsEnabled()
-        sync.attach(accounts: accounts)
-        accounts.start()
+        if let accounts {
+            sync.attach(accounts: accounts)
+            accounts.start()
+        }
+        monetization.start(purchases: purchases, defaults: defaults) { [weak accounts] in
+            accounts?.enabled = AccountFlags.accountsEnabled()
+        }
         QuickActionDelegate.route = { type in
-            // Deep links / Play quick action land in later slices.
-            type == "com.liorpolak.evade.play"
+            guard type == "com.liorpolak.evade.play" else { return false }
+            tutorial.isPresented = false
+            model.destination = .play
+            return true
         }
         _tutorial = State(initialValue: tutorial)
         _model = State(initialValue: model)
@@ -90,6 +87,12 @@ struct EvadeApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .onOpenURL { url in
+                    if Accounts.handleGoogleURL(url) { return }
+                    guard let destination = AppModel.Destination(url: url) else { return }
+                    tutorial.isPresented = false
+                    model.destination = destination
+                }
                 .appShell(identity: Self.identity, paywall: Self.paywall, explanation: Self.explanation)
                 .environment(model)
                 .environment(purchases)

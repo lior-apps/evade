@@ -14,32 +14,36 @@ appId: ${APP_ID}
 - tapOn:
     id: menu.instructions
 - takeScreenshot: 10-instructions
-- tapOn:
-    id: instructions.help.controlsText
-- takeScreenshot: 11-controls-help
-- tapOn:
-    id: help.done
-- scrollUntilVisible:
-    element:
-      id: instructions.help.enlarge
-    direction: DOWN
-- takeScreenshot: instructions-items
-- tapOn:
-    id: instructions.help.shield
-- assertVisible:
-    id: help.done
-- tapOn:
-    id: help.done
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: instructions.help.controlsText
+      - takeScreenshot: 11-controls-help
+      - tapOn:
+          id: help.done
+      - scrollUntilVisible:
+          element:
+            id: instructions.help.enlarge
+          direction: DOWN
+      - takeScreenshot: instructions-items
+      - tapOn:
+          id: instructions.help.shield
+      - assertVisible:
+          id: help.done
+      - tapOn:
+          id: help.done
 - tapOn:
     text: 'Back'
 - tapOn:
     id: menu.settings
 - scrollUntilVisible:
     element:
-      id: settings.tutorial
+      id: settings.replayTutorial
     direction: DOWN
 - tapOn:
-    id: settings.tutorial
+    id: settings.replayTutorial
 - takeScreenshot: 12-tutorial-move
 - tapOn:
     id: tutorial.next
@@ -47,17 +51,6 @@ appId: ${APP_ID}
 - tapOn:
     id: tutorial.next
 - takeScreenshot: 14-tutorial-items
-# Expo-only help sheet on the items step; native tutorial is a short kit-style dialog.
-- runFlow:
-    when:
-      visible:
-        id: tutorial.help.items
-    commands:
-      - tapOn:
-          id: tutorial.help.items
-          text: Help
-      - assertVisible: Done
-      - tapOn: Done
 - tapOn:
     id: tutorial.next
 - takeScreenshot: 15-tutorial-diamonds

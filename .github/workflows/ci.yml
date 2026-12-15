@@ -1,9 +1,9 @@
-name: Expo bundles
+name: Evade native checks
 on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  bundle:
+  core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@v2
@@ -23,7 +23,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: make bundle
+      - run: command -v zsh || (sudo apt-get update && sudo apt-get install -y zsh)
+      - run: make core-lint core-test dupes

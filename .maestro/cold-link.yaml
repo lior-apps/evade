@@ -2,64 +2,19 @@ appId: ${APP_ID}
 ---
 - stopApp
 - openLink: evade://settings/account
-- repeat:
-    times: 3
-    commands:
-      - runFlow:
-          when:
-            visible: Open
-          commands:
-            - tapOn: Open
-# Cold links do not pass uitest launch args; dismiss tutorial / open settings if needed.
-- repeat:
-    times: 5
-    commands:
-      - runFlow:
-          when:
-            visible:
-              id: tutorial.skip
-          commands:
-            - tapOn:
-                id: tutorial.skip
-      - runFlow:
-          when:
-            visible:
-              id: menu.settings
-          commands:
-            - tapOn:
-                id: menu.settings
+- runFlow: dismiss-open.yaml
 - extendedWaitUntil:
     visible:
-      id: settings.back
+      id: settings.account.google
     timeout: 20000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - scrollUntilVisible:
-          element:
-            id: settings.account.google
-          direction: DOWN
-      - assertVisible:
-          id: settings.account.google
 - runFlow:
     when:
       platform: iOS
     commands:
-      - scrollUntilVisible:
-          element:
-            id: settings.about.feedback
-          direction: DOWN
-      - assertNotVisible:
-          id: settings.account.google
-      - assertNotVisible:
-          id: settings.help.account
-      - assertNotVisible:
-          id: settings.account.delete
-      - assertNotVisible: '.*Sign in.*'
-      - takeScreenshot: cold-link-privacy
-- tapOn:
-    id: settings.back
+      - assertVisible:
+          id: settings.account.apple
+- takeScreenshot: cold-link-account
+- tapOn: Back
 - extendedWaitUntil:
     visible:
       id: menu.play

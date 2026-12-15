@@ -1,4 +1,0 @@
-{
-  "extends": ["./app-machine/app-kit/lint/biome.json"],
-  "files": { "includes": ["**", "!!app-machine", "!!package-lock.json", "!!ios", "!!android"] }
-}

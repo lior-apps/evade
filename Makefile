@@ -1,37 +1,21 @@
 .PHONY: lint test check e2e-android e2e-ios dev-ios dev-android
-.DEFAULT_GOAL := lint
-.PHONY: kit dupes bundle core-fmt core-lint core-test core-check
+.DEFAULT_GOAL := check
+.PHONY: kit dupes core-fmt core-lint core-test core-check
 kit:
 	git submodule update --init -- app-machine
 dupes: kit
-	# Report-only: zero clones is the target, but jscpd must not block make check.
-	-@set -e; root=$$(mktemp -d); trap 'rm -f "$$root"/*; rmdir "$$root"' EXIT; \
-	ln -s "$(CURDIR)" "$$root/evade"; \
-	for app in "$${APPS_ROOT:-$$HOME/Web/apps}"/*; do \
-		[ -d "$$app" ] && [ "$${app##*/}" != evade ] || continue; \
-		ln -s "$$app" "$$root/"; \
-	done; \
-	APP=evade APPS_ROOT="$$root" zsh app-machine/app-kit/lint/dupes.zsh
-bundle: kit
-	npx expo export --platform ios --platform android
-lint test dev-ios dev-android e2e-ios e2e-android: kit
-lint:
-	@# An icon set without an image builds, but App Store processing rejects the upload (90713, CFBundleIconName).
-	@python3 -c "import json,subprocess,sys; bad=[p for p in subprocess.run(['git','ls-files','*.appiconset/Contents.json'],capture_output=True,text=True,check=True).stdout.split() if not any(i.get('filename') for i in json.load(open(p))['images'])]; sys.exit('Icon set without an image: '+' '.join(bad) if bad else 0)"
-	npm run lint
-	npm run typecheck
-	npm run knip
-test:
-	node scripts/stamp-build-info.cjs
-	npm test
+	app-machine/app-kit/lint/dupes.zsh
+lint: core-lint lint-swift lint-kotlin
+test: core-test test-android test-ios
 check: lint test dupes
-e2e-android:
-	sh scripts/e2e-android.sh
-e2e-ios:
-	sh scripts/e2e-ios.sh
+e2e-android: e2e-android-native
+e2e-ios: build-ios
+	xcrun simctl bootstatus $(UDID) -b
+	xcrun simctl install $(UDID) $(IOS_DIR)/build/Build/Products/Debug-iphonesimulator/Evade.app
+	maestro --device $(UDID) test -e APP_ID=com.liorpolak.evade -e PLATFORM=ios --exclude-tags as-installed .maestro
 
 # Rust core + native iOS shell (contract: ~/Web/apps/app-machine/CROSS_PLATFORM.md).
-CORE := core
+CORE := app-machine/app-kit/apps/evade
 LIB := evade_core
 IOS_DIR := ios-native
 IOS_GEN := $(IOS_DIR)/Generated
@@ -39,7 +23,7 @@ IOS_FW := $(IOS_DIR)/Frameworks/EvadeCore.xcframework
 XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system -allowProvisioningUpdates
 export CARGO_BUILD_JOBS := 4
 
-UDID := $(shell make -C "$(CURDIR)/app-machine" sim APP=evade 2>/dev/null | tail -1)
+UDID = $(shell make -C "$(CURDIR)/app-machine" sim APP=evade 2>/dev/null | tail -1)
 
 .PHONY: core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios test-ios
 core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios test-ios: kit
@@ -97,7 +81,7 @@ test-ios: ios-project
 		-resultBundlePath build/Test.xcresult
 
 # Every PrivacyInfo.xcprivacy in the built app (ours and the SDKs'): no tracking=true without domains.
-.PHONY: privacy-ios ipa aab store-shots-ios
+.PHONY: privacy-ios ipa apk aab store-shots-ios
 privacy-ios: build-ios
 	python3 scripts/check-privacy-manifests.py \
 		$(IOS_DIR)/build/Build/Products/Debug-iphonesimulator/Evade.app
@@ -119,7 +103,7 @@ ipa: ios-project
 		|| { echo "Sample AdMob unit id found in Release IPA"; exit 1; }
 	@echo "IPA OK: $(IOS_DIR)/build/export/Evade.ipa"
 
-## Android (native Compose shell; Expo `android/` stays untouched) ---------------------------------
+## Android (native Compose shell) ---------------------------------
 
 ANDROID_DIR := android-native
 ANDROID_JNI := $(ANDROID_DIR)/app/src/main/jniLibs
@@ -129,7 +113,7 @@ export ANDROID_SERIAL ?= $(shell adb devices 2>/dev/null | awk 'NR>1 && $$2=="de
 JAVA_HOME_ANDROID := $(shell echo $${JAVA_HOME:-/opt/homebrew/opt/openjdk@21})
 # Env assignment must precede `nice`; otherwise nice treats JAVA_HOME=… as the command.
 GRADLE = cd $(ANDROID_DIR) && JAVA_HOME=$(JAVA_HOME_ANDROID) nice ./gradlew --console=plain --max-workers=4
-GOOGLE_SERVICES := $(HOME)/Web/apps/app-machine/google/evade/google-services.json
+GOOGLE_SERVICES := app-machine/google/evade/google-services.json
 
 .PHONY: core-android android-firebase lint-kotlin test-android assemble-android-debug e2e-android-native
 
@@ -141,8 +125,7 @@ core-android: kit
 		generate --crate $(LIB) --no-format --library target/release/lib$(LIB).dylib --language kotlin --out-dir $(abspath $(ANDROID_GEN))
 
 android-firebase: kit
-	@if [ -f $(GOOGLE_SERVICES) ]; then cp $(GOOGLE_SERVICES) $(ANDROID_DIR)/app/google-services.json; \
-	else echo "No $(GOOGLE_SERVICES): building without Firebase"; fi
+	cp $(GOOGLE_SERVICES) $(ANDROID_DIR)/app/google-services.json
 
 lint-kotlin: android-firebase core-android
 	cd $(ANDROID_DIR) && ktlint "app/src/**/*.kt" "!app/src/main/uniffi/**" "*.kts" "app/*.kts"
@@ -156,16 +139,15 @@ assemble-android-debug: android-firebase core-android
 	$(GRADLE) assembleDebug
 
 # Signed upload AAB (signing/keystore.properties gitignored).
-aab: android-firebase core-android
+apk aab: android-firebase core-android
 	@test -f signing/keystore.properties || { echo "signing/keystore.properties missing"; exit 1; }
 	@grep -qE '^revenuecatAndroidKey=goog_' $(ANDROID_DIR)/gradle.properties \
 		|| { echo "revenuecatAndroidKey (goog_...) missing"; exit 1; }
-	$(GRADLE) bundleRelease
-	@ls -l $(ANDROID_DIR)/app/build/outputs/bundle/release/app-release.aab
+	$(GRADLE) $(if $(filter apk,$@),assembleRelease,bundleRelease)
 
 # Maestro on an attached emulator (create/boot via scripts/android-emulator.sh when needed).
 e2e-android-native: android-firebase core-android
-	@test -n "$(ANDROID_SERIAL)" || { echo "No idle Android emulator attached — skip Maestro"; exit 0; }
+	@test -n "$(ANDROID_SERIAL)" || { echo "No Android emulator attached"; exit 1; }
 	$(GRADLE) installDebug
 	rm -rf $(ANDROID_DIR)/build/maestro
 	maestro --device $(ANDROID_SERIAL) test -e APP_ID=com.liorpolak.evade -e PLATFORM=android \
@@ -177,23 +159,19 @@ store-shots-ios: ios-project
 	@test -n "$(UDID)" || { echo "No shared evade simulator UDID"; exit 1; }
 	sh scripts/store-shots-ios.sh "$(UDID)"
 
-# Side-by-side Debug install (bundle/application id ends in .dev).
+# Debug installs use the registered com.liorpolak.evade identifier.
 # Optional ASC API key for headless provisioning (defaults match heyfitt / heatcheck).
 ASC_KEY_PATH ?= $(wildcard $(HOME)/Web/apps/AuthKey_8H24ZL2C5Q.p8)
 ASC_KEY_ID ?= 8H24ZL2C5Q
 ASC_ISSUER_ID ?= 90d2307d-d6aa-42cf-b719-8f5c4909b586
 ASC_AUTH = $(if $(ASC_KEY_PATH),-authenticationKeyPath $(ASC_KEY_PATH) -authenticationKeyID $(ASC_KEY_ID) -authenticationKeyIssuerID $(ASC_ISSUER_ID),)
 
-dev-ios:
-	@test -d ios || npx expo prebuild --platform ios --no-install
-	cd ios && xcodebuild -workspace Evade.xcworkspace -scheme Evade -configuration Debug \
-		-destination 'generic/platform=iOS' -allowProvisioningUpdates $(ASC_AUTH) \
+dev-ios: ios-project
+	cd $(IOS_DIR) && xcodebuild -project Evade.xcodeproj -scheme Evade -configuration Debug \
+		-destination 'generic/platform=iOS' $(XCODE_FLAGS) $(ASC_AUTH) \
 		DEVELOPMENT_TEAM=KQU2J94F2F CODE_SIGN_STYLE=Automatic build
-	@APP=$$(ls -d ~/Library/Developer/Xcode/DerivedData/Evade-*/Build/Products/Debug-iphoneos/Evade.app 2>/dev/null | head -1); \
-	DEVICE=$$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/{print $$NF; exit}'); \
-	if [ -z "$$DEVICE" ] || [ -z "$$APP" ]; then echo "Built Debug; no iPhone connected — skip install"; exit 0; fi; \
-	xcrun devicectl device install app --device "$$DEVICE" "$$APP"
+	xcrun devicectl device install app --device "$(DEVICE_UDID)" $(IOS_DIR)/build/Build/Products/Debug-iphoneos/Evade.app
 
-dev-android:
-	@test -d android || npx expo prebuild --platform android --no-install
-	cd android && ./gradlew installDebug
+DEVICE_UDID ?= $(shell xcrun devicectl list devices | awk '/iPhone/{print $$NF; exit}')
+dev-android: android-firebase core-android
+	$(GRADLE) installDebug

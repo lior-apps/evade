@@ -1,6 +1,21 @@
 import StoreKitTest
 import XCTest
 
+@MainActor
+func launch(args: [String] = []) -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments += ["-uitest", "-AppleLanguages", "(en-US)", "-AppleLocale", "en_US"] + args
+    app.launch()
+    return app
+}
+
+@MainActor
+func waitId(_ app: XCUIApplication, _ id: String, timeout: TimeInterval = 8) -> XCUIElement {
+    let element = app.descendants(matching: .any)[id]
+    XCTAssertTrue(element.waitForExistence(timeout: timeout), id)
+    return element
+}
+
 /// Menu, settings, shop, play, continue/game over and paywall flows using core UiId accessibility ids.
 @MainActor
 final class EvadeUITests: XCTestCase {
@@ -12,17 +27,16 @@ final class EvadeUITests: XCTestCase {
         session.clearTransactions()
     }
 
-    private func launch(args: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments += ["-uitest", "-AppleLanguages", "(en-US)", "-AppleLocale", "en_US"] + args
-        app.launch()
-        return app
-    }
-
-    private func waitId(_ app: XCUIApplication, _ id: String, timeout: TimeInterval = 8) -> XCUIElement {
-        let element = app.descendants(matching: .any)[id]
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), id)
-        return element
+    func testAccountProvidersAndSignOut() {
+        let app = launch()
+        waitId(app, "menu.settings").tap()
+        for provider in ["apple", "google"] {
+            waitId(app, "settings.account.\(provider)").tap()
+            let signOut = waitId(app, "settings.account.sign-out")
+            XCTAssertEqual(app.buttons["settings.account.link-google"].exists, provider == "apple")
+            signOut.tap()
+            XCTAssertTrue(waitId(app, "settings.account.google").isEnabled)
+        }
     }
 
     func testMenuSettingsShopPaywall() {
@@ -43,13 +57,10 @@ final class EvadeUITests: XCTestCase {
         )
         XCTAssertTrue(waitId(app, "settings.music").exists)
         XCTAssertTrue(waitId(app, "settings.haptics").exists)
+        XCTAssertTrue(waitId(app, "settings.account.apple").isEnabled)
+        XCTAssertTrue(waitId(app, "settings.account.google").isEnabled)
         app.swipeUp()
-        let accountApple = app.descendants(matching: .any)["settings.account.apple"]
-        let accountVisible = accountApple.waitForExistence(timeout: 5)
-            || app.staticTexts["Sign in with Apple"].waitForExistence(timeout: 2)
-        // Account section may sit below the fold; reset always remains reachable.
         app.swipeUp()
-        XCTAssertTrue(accountVisible || waitId(app, "settings.reset", timeout: 5).exists)
         XCTAssertTrue(waitId(app, "settings.reset", timeout: 5).exists)
         app.navigationBars.buttons.firstMatch.tap()
 
