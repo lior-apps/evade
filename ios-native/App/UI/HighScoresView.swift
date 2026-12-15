@@ -4,6 +4,8 @@ struct HighScoresView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.shellTheme) private var theme
 
+    private let gameCenter = GameCenter.shared
+
     private static let display: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -21,6 +23,12 @@ struct HighScoresView: View {
 
     var body: some View {
         List {
+            if gameCenter.isAuthenticated {
+                Button("Leaderboard") { gameCenter.showLeaderboard() }
+                    .accessibilityLabel("View Game Center leaderboard")
+                    .accessibilityIdentifier("scores.leaderboard")
+            }
+
             if model.highscores.isEmpty {
                 Text("No scores yet. Play a run.")
                     .foregroundStyle(theme.inkSecondary)
