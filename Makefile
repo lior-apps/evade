@@ -1,157 +1,17 @@
--include app-machine/xcode.mk  # $(XCODE_AUTH): App Store Connect key signing, never the Xcode Apple ID
-.PHONY: lint test check e2e-android e2e-ios dev-ios dev-android
+APP := evade
+SCHEME := Evade
 .DEFAULT_GOAL := check
-.PHONY: kit dupes core-fmt core-lint core-test core-check
-kit:
-	git submodule update --init -- app-machine
-dupes: kit
-	app-machine/app-kit/lint/dupes.zsh
-lint: core-lint lint-swift lint-kotlin
-test: core-test test-android test-ios
-check: lint test dupes
-e2e-android: e2e-android-native
-e2e-ios: build-ios
-	xcrun simctl bootstatus $(UDID) -b
-	xcrun simctl install $(UDID) $(IOS_DIR)/build/Build/Products/Debug-iphonesimulator/Evade.app
-	maestro --device $(UDID) test -e APP_ID=com.liorpolak.evade -e PLATFORM=ios .maestro
-
-# Rust core + native iOS shell (contract: ~/Web/apps/app-machine/CROSS_PLATFORM.md).
-CORE := app-machine/app-kit/apps/evade
-LIB := evade_core
-IOS_DIR := ios-native
-IOS_GEN := $(IOS_DIR)/Generated
-IOS_FW := $(IOS_DIR)/Frameworks/EvadeCore.xcframework
-XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system $(XCODE_AUTH)
-export CARGO_BUILD_JOBS := 4
-
-UDID = $(shell make -C "$(CURDIR)/app-machine" sim APP=evade 2>/dev/null | tail -1)
-
-.PHONY: core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios test-ios
-core-fmt core-lint core-test core-check core-ios ios-project lint-swift build-ios test-ios: kit
-core-fmt:
-	cargo fmt --manifest-path $(CORE)/Cargo.toml
-core-lint:
-	cargo fmt --manifest-path $(CORE)/Cargo.toml --check
-	cargo clippy --manifest-path $(CORE)/Cargo.toml --all-targets -- -D warnings
-core-test:
-	cargo test --manifest-path $(CORE)/Cargo.toml
-core-check: core-lint core-test
-	cargo deny --manifest-path $(CORE)/Cargo.toml check
-
-# Static libraries for device and Apple-silicon simulator; Swift bindings for evade_core only (AppKitCore ships app_kit).
-core-ios:
-	cargo build --manifest-path $(CORE)/Cargo.toml --release --lib --target aarch64-apple-ios
-	cargo build --manifest-path $(CORE)/Cargo.toml --release --lib --target aarch64-apple-ios-sim
-	cargo build --manifest-path $(CORE)/Cargo.toml --release --features bindgen --lib
-	rm -rf $(IOS_GEN) $(IOS_FW) $(CORE)/target/swift-headers
-	cd $(CORE) && cargo run --release --features bindgen --bin uniffi-bindgen -- \
-		generate --crate $(LIB) --no-format --library target/release/lib$(LIB).dylib --language swift --out-dir $(abspath $(IOS_GEN))
-	perl -pi -e 'print "import AppKitCore\n" if $$. == 1' $(IOS_GEN)/$(LIB).swift
-	mkdir -p $(CORE)/target/swift-headers
-	mv $(IOS_GEN)/*.h $(CORE)/target/swift-headers/
-	for m in $(IOS_GEN)/*.modulemap; do cat "$$m"; echo; done > $(CORE)/target/swift-headers/module.modulemap
-	rm $(IOS_GEN)/*.modulemap
-	xcodebuild -create-xcframework \
-		-library $(CORE)/target/aarch64-apple-ios/release/lib$(LIB).a -headers $(CORE)/target/swift-headers \
-		-library $(CORE)/target/aarch64-apple-ios-sim/release/lib$(LIB).a -headers $(CORE)/target/swift-headers \
-		-output $(IOS_FW)
-
-ios-project: core-ios
-	cd $(IOS_DIR) && xcodegen generate
-
-lint-swift:
-	swiftformat --config $(IOS_DIR)/.swiftformat --lint $(IOS_DIR)/App $(IOS_DIR)/Tests $(IOS_DIR)/UITests
-	swiftlint lint --strict --config $(IOS_DIR)/.swiftlint.yml $(IOS_DIR)
-
-# Compile-only for the iOS Simulator SDK. Does not boot a simulator.
-build-ios: ios-project
-	cd $(IOS_DIR) && nice xcodebuild build -project Evade.xcodeproj -scheme Evade \
-		-sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-		CODE_SIGNING_ALLOWED=NO $(XCODE_FLAGS)
-
-# Unit + UI tests on the shared Evade simulator from app-machine `make sim APP=evade`.
-test-ios: ios-project
-	@test -n "$(UDID)" || { echo "No shared evade simulator UDID"; exit 1; }
-	rm -rf $(IOS_DIR)/build/Test.xcresult
-	xcrun simctl boot $(UDID) 2>/dev/null || true
-	xcrun simctl uninstall $(UDID) com.liorpolak.evade 2>/dev/null || true
-	cd $(IOS_DIR) && nice xcodebuild test -project Evade.xcodeproj -scheme Evade \
-		-destination "id=$(UDID)" $(XCODE_FLAGS) \
-		-parallel-testing-enabled NO -test-timeouts-enabled YES \
-		-default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 300 \
-		-resultBundlePath build/Test.xcresult
-
-# Every PrivacyInfo.xcprivacy in the built app (ours and the SDKs'): no tracking=true without domains.
-.PHONY: privacy-ios ipa apk aab store-shots-ios
-privacy-ios: build-ios
-	python3 scripts/check-privacy-manifests.py \
-		$(IOS_DIR)/build/Build/Products/Debug-iphonesimulator/Evade.app
-
-# Release archive + export; fail if sample AdMob units ship in the IPA.
-ipa: ios-project
-	@grep -qE '^RC_IOS_KEY = appl_' $(IOS_DIR)/App/Config/Google.xcconfig \
-		|| { echo "RC_IOS_KEY (appl_...) missing in Google.xcconfig"; exit 1; }
-	cd $(IOS_DIR) && nice xcodebuild archive -project Evade.xcodeproj -scheme Evade \
-		-configuration Release -destination generic/platform=iOS \
-		-archivePath build/Evade.xcarchive $(XCODE_FLAGS) \
-		DEVELOPMENT_TEAM=KQU2J94F2F CODE_SIGN_STYLE=Automatic -quiet
-	cd $(IOS_DIR) && nice xcodebuild -exportArchive -archivePath build/Evade.xcarchive \
-		-exportPath build/export -exportOptionsPlist ../store/ios-ExportOptions.plist \
-		-jobs 4 $(XCODE_AUTH) -quiet
-	python3 scripts/check-privacy-manifests.py $(IOS_DIR)/build/export/Evade.ipa
-	@! unzip -l $(IOS_DIR)/build/export/Evade.ipa | grep -q '3940256099942544' \
-		|| { echo "Sample AdMob unit id found in Release IPA"; exit 1; }
-	@echo "IPA OK: $(IOS_DIR)/build/export/Evade.ipa"
-
-## Android (native Compose shell) ---------------------------------
-
-ANDROID_DIR := android-native
-ANDROID_JNI := $(ANDROID_DIR)/app/src/main/jniLibs
-ANDROID_GEN := $(ANDROID_DIR)/app/src/main/uniffi
-export ANDROID_NDK_HOME ?= $(HOME)/Library/Android/sdk/ndk/30.0.16248370
+# Emulators only: Evade's Maestro run never takes the shared phone.
 export ANDROID_SERIAL ?= $(shell adb devices 2>/dev/null | awk 'NR>1 && $$2=="device" && $$1 ~ /^emulator/ {print $$1; exit}')
-JAVA_HOME_ANDROID := $(shell echo $${JAVA_HOME:-/opt/homebrew/opt/openjdk@21})
-# Env assignment must precede `nice`; otherwise nice treats JAVA_HOME=… as the command.
-GRADLE = cd $(ANDROID_DIR) && JAVA_HOME=$(JAVA_HOME_ANDROID) nice ./gradlew --console=plain --max-workers=4
-GOOGLE_SERVICES := app-machine/google/evade/google-services.json
+XCODE_TEST_FLAGS = -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 300 $(XCODE_AUTH)
 
-.PHONY: core-android android-firebase lint-kotlin test-android assemble-android-debug e2e-android-native
+include app-machine/app.mk
 
-core-android: kit
-	cd $(CORE) && cargo ndk -t arm64-v8a -t x86_64 -o $(abspath $(ANDROID_JNI)) build --release --lib
-	cargo build --manifest-path $(CORE)/Cargo.toml --release --features bindgen --lib
-	rm -rf $(ANDROID_GEN)
-	cd $(CORE) && cargo run --release --features bindgen --bin uniffi-bindgen -- \
-		generate --crate $(LIB) --no-format --library target/release/lib$(LIB).dylib --language kotlin --out-dir $(abspath $(ANDROID_GEN))
-
-android-firebase: kit
-	cp $(GOOGLE_SERVICES) $(ANDROID_DIR)/app/google-services.json
-
-lint-kotlin: android-firebase core-android
-	cd $(ANDROID_DIR) && ktlint "app/src/**/*.kt" "!app/src/main/uniffi/**" "*.kts" "app/*.kts"
-	cd $(ANDROID_DIR) && detekt --input app/src --excludes "**/uniffi/**" --config ../app-machine/app-kit/lint/detekt.yml --build-upon-default-config --all-rules
-	$(GRADLE) lintDebug
-
-test-android: android-firebase core-android
-	$(GRADLE) testDebugUnitTest
-
-assemble-android-debug: android-firebase core-android
-	$(GRADLE) assembleDebug
-
-# Signed upload AAB (signing/keystore.properties gitignored).
-apk aab: android-firebase core-android
-	@test -f signing/keystore.properties || { echo "signing/keystore.properties missing"; exit 1; }
-	@grep -qE '^revenuecatAndroidKey=goog_' $(ANDROID_DIR)/gradle.properties \
-		|| { echo "revenuecatAndroidKey (goog_...) missing"; exit 1; }
-	$(GRADLE) $(if $(filter apk,$@),assembleRelease,bundleRelease)
-
-# Maestro on an attached emulator (create/boot via scripts/android-emulator.sh when needed).
-e2e-android-native: android-firebase core-android
-	@test -n "$(ANDROID_SERIAL)" || { echo "No Android emulator attached"; exit 1; }
-	$(GRADLE) installDebug
-	rm -rf $(ANDROID_DIR)/build/maestro
-	maestro --device $(ANDROID_SERIAL) test -e APP_ID=com.liorpolak.evade -e PLATFORM=android \
-		--test-output-dir $(ANDROID_DIR)/build/maestro .maestro
+.PHONY: ipa-ads-check store-shots-ios dev-ios dev-android
+# Run after `make ipa`: no sample AdMob unit may ship in the Release IPA.
+ipa-ads-check:
+	@! unzip -l $(IOS_DIR)/build/export/$(SCHEME).ipa | grep -q '3940256099942544' \
+		|| { echo "Sample AdMob unit id found in Release IPA"; exit 1; }
 
 # iPhone 6.9" + iPad 13" store screenshots from the real Debug build (no upload).
 store-shots-ios: ios-project
@@ -159,12 +19,10 @@ store-shots-ios: ios-project
 	sh scripts/store-shots-ios.sh "$(UDID)"
 
 # Debug installs use the registered com.liorpolak.evade identifier.
-dev-ios: ios-project
-	cd $(IOS_DIR) && xcodebuild -project Evade.xcodeproj -scheme Evade -configuration Debug \
-		-destination 'generic/platform=iOS' $(XCODE_FLAGS) \
-		DEVELOPMENT_TEAM=KQU2J94F2F CODE_SIGN_STYLE=Automatic build
-	xcrun devicectl device install app --device "$(DEVICE_UDID)" $(IOS_DIR)/build/Build/Products/Debug-iphoneos/Evade.app
-
 DEVICE_UDID ?= $(shell xcrun devicectl list devices | awk '/iPhone/{print $$NF; exit}')
+dev-ios: ios-project
+	cd $(IOS_DIR) && xcodebuild -project $(SCHEME).xcodeproj -scheme $(SCHEME) -configuration Debug \
+		-destination 'generic/platform=iOS' $(XCODE_FLAGS) $(XCODE_AUTH) build
+	xcrun devicectl device install app --device "$(DEVICE_UDID)" $(IOS_DIR)/build/Build/Products/Debug-iphoneos/$(SCHEME).app
 dev-android: android-firebase core-android
-	$(GRADLE) installDebug
+	( $(GRADLE) installDebug )

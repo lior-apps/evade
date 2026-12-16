@@ -4,7 +4,7 @@
 set -eu
 phone="${1:?phone udid}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-ios="$root/ios-native"
+ios="$root/ios"
 out_phone="$root/store/screenshots/en-US"
 out_ipad="$root/store/screenshots/ipad-13"
 mkdir -p "$out_phone" "$out_ipad"

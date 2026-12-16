@@ -2,8 +2,8 @@ plugins { id("appkit.application") }
 
 android {
     namespace = "com.liorpolak.evade"
-    sourceSets["main"].assets.directories.add("../../assets/gameplay")
-    sourceSets["test"].resources.directories.add("../../assets/gameplay")
+    sourceSets["main"].assets.directories.add("../../design/gameplay")
+    sourceSets["test"].resources.directories.add("../../design/gameplay")
     defaultConfig {
         applicationId = "com.liorpolak.evade"
         versionCode = 21

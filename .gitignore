@@ -36,25 +36,21 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders (Expo prebuild)
-/ios
-/android
-
 # Native SwiftUI shell (XcodeGen); Generated/Frameworks/build are make output
-ios-native/Generated/
-ios-native/Frameworks/
-ios-native/build/
-ios-native/*.xcodeproj/
+ios/Generated/
+ios/Frameworks/
+ios/build/
+ios/*.xcodeproj/
 
 # Native Compose shell; UniFFI + Gradle output
-android-native/app/src/main/jniLibs/
-android-native/app/src/main/uniffi/
-android-native/app/build/
-android-native/build/
-android-native/.gradle/
-android-native/local.properties
-android-native/app/google-services.json
-android-native/.kotlin/
+android/app/src/main/jniLibs/
+android/app/src/main/uniffi/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/google-services.json
+android/.kotlin/
 
 # worktrees
 .worktrees/
@@ -62,7 +58,7 @@ android-native/.kotlin/
 # Persistent local signing credentials
 .local/
 signing/
-android-native/app/ads.properties
+android/app/ads.properties
 
 # Local build and private device evidence
 /build/

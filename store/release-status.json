@@ -64,7 +64,7 @@
     "signing": "Release development archive app"
   },
   "samsungFinalInstall": {
-    "proof": "store/review/build9/android.json",
+    "proof": "store/evidence/review/build9/android.json",
     "version": "1.0.0 (9)",
     "signing": "existing device certificate"
   },
@@ -147,8 +147,8 @@
     "android-tablet7": 7
   },
   "matrix": [
-    "store/review/build9/ios-ax5/summary.json",
-    "store/review/build9/android-matrix/summary.json",
-    "store/review/build9/ios-ax5/2926f1e.json"
+    "store/evidence/review/build9/ios-ax5/summary.json",
+    "store/evidence/review/build9/android-matrix/summary.json",
+    "store/evidence/review/build9/ios-ax5/2926f1e.json"
   ]
 }

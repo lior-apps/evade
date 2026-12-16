@@ -28,13 +28,13 @@ targets:
           - "Config/**"
       - path: App/Resources/Evade.storekit
         buildPhase: none
-      - path: ../assets/gameplay/Playfield.properties
+      - path: ../design/gameplay/Playfield.properties
         buildPhase: resources
       - path: Generated
     postBuildScripts:
       - name: Stamp build identity
         basedOnDependencyAnalysis: false
-        script: sh "$SRCROOT/scripts/stamp-build.sh"
+        script: sh "$SRCROOT/../app-machine/bin/stamp-build.sh"
     postCompileScripts:
       - name: Copy GoogleService-Info.plist
         basedOnDependencyAnalysis: false
