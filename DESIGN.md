@@ -8,7 +8,7 @@ Keep configuration and data isolated to Evade. Never reuse credentials or infras
 
 ## Approved visual direction: Hazard field
 
-`design.json` is the source of the palette and faces; the display face is Barlow Condensed.
+`design/tokens.json` is the source of the palette and faces; the display face is Barlow Condensed.
 
 Apply the actual Claude critique supplied at `/private/tmp/app-revival-proof/claude-ui-critique.txt`: black #0A0A0B, bone #EDEDE6, signal-yellow primary actions/best scores, danger-red fatal hazard outline. One self-hosted OFL Barlow Condensed Bold font. Existing shared controls become flat, square and accessible; no new UI framework or decorative sun/halos/glow. Main menu uses actual drifting hazard shapes, a 64px upper-left title, compact secondary row and bottom72px Play. Game over preserves the frozen field at40% visibility, shows a120px score/best, isolates the fatal hazard and anchors Retry above safe-area insets. Shop/settings retain every existing operation with the same concise chrome. Owned cosmetic options/colors/IDs, haptics, audio, commerce, tutorials and all engine mechanics stay intact. No new retry delay.
 

@@ -1,7 +1,7 @@
 import AppKitUI
 import SwiftUI
 
-/// Evade hazard-field palette (`design.json`).
+/// Evade hazard-field palette (`design/tokens.json`).
 enum Theme {
     static let ground = Color(light: 0xEDEDE6, dark: 0x0A0A0B)
     static let surface = Color(light: 0xE0E0D7, dark: 0x151516)
