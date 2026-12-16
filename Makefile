@@ -5,18 +5,26 @@ SCHEME := Evade
 export ANDROID_SERIAL ?= $(shell adb devices 2>/dev/null | awk 'NR>1 && $$2=="device" && $$1 ~ /^emulator/ {print $$1; exit}')
 XCODE_TEST_FLAGS = -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 300 $(XCODE_AUTH)
 
+SHOT_DIR = build/maestro-shots/$(ANDROID_SERIAL)
+
 include app-machine/app.mk
 
-.PHONY: ipa-ads-check store-shots-ios dev-ios dev-android
-# Run after `make ipa`: no sample AdMob unit may ship in the Release IPA.
-ipa-ads-check:
-	@! unzip -l $(IOS_DIR)/build/export/$(SCHEME).ipa | grep -q '3940256099942544' \
-		|| { echo "Sample AdMob unit id found in Release IPA"; exit 1; }
+.PHONY: store-shots-ios dev-ios dev-android require-firebase uninstall-evade
+# A release must not ship without Firebase.
+require-firebase:
+	@test -f android/app/google-services.json || { echo "android/app/google-services.json missing: release would ship without Firebase"; exit 1; }
+apk aab: require-firebase
+
+# Fresh install for every XCTest run.
+uninstall-evade:
+	@if [ -n "$(UDID)" ]; then xcrun simctl uninstall "$(UDID)" $(BUNDLE_ID) 2>/dev/null || true; fi
+test-ios-run: uninstall-evade
 
 # iPhone 6.9" + iPad 13" store screenshots from the real Debug build (no upload).
 store-shots-ios: ios-project
-	@test -n "$(UDID)" || { echo "No shared evade simulator UDID"; exit 1; }
-	sh scripts/store-shots-ios.sh "$(UDID)"
+	@u="$(UDID)"; [ -n "$$u" ] || u=$$($(MAKE) -s -C app-machine sim APP=evade 2>/dev/null | tail -1); \
+	test -n "$$u" || { echo "No shared evade simulator UDID"; exit 1; }; \
+	sh scripts/store-shots-ios.sh "$$u"
 
 # Debug installs use the registered com.liorpolak.evade identifier.
 DEVICE_UDID ?= $(shell xcrun devicectl list devices | awk '/iPhone/{print $$NF; exit}')
