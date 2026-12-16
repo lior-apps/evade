@@ -10,7 +10,7 @@ Evidence on disk:
 - `store/release-status.json`, `store/screenshots/`, `store/screenshots.json`: gate record and screenshot inventories. They predate the native shells (Expo build 9) and must be regenerated before any submission claim.
 - `store/evidence/review/`, `store/evidence/review-tour/`, `store/evidence/human-test-shots/`: review captures and the human-test fixes listed in `store/human-test.md`.
 - `store/privacy-label.md`, `store/data-safety.md`, `store/review-notes.md`, `store/listing.en-US.json`, `store/listing.es-MX.json`: store declarations and copy. Listing limits last asserted: name 20/30, subtitle 21/30, keywords 63/100, unique and comma-separated.
-- The IPA privacy check (`make ipa`) validates every `PrivacyInfo.xcprivacy`, ours and the SDKs'. Run `make ipa-ads-check` after it so no sample AdMob unit ships.
+- The IPA privacy check (`make ipa`) validates every `PrivacyInfo.xcprivacy`, ours and the SDKs'. `make gate-pre APP=evade` byte-scans the IPA for the sample AdMob unit.
 - Audio: three CC0 soundtracks by Juhani Junkala plus two synthesized effects, credits in `design/audio/`.
 
 Not re-verified on the native shells in this repo: physical-device passes, cold-launch timing, Dynamic Type and VoiceOver, offline and permission-denied runs, sandbox purchase and restore, store screenshots. See Open.
