@@ -1,3 +1,4 @@
+-include app-machine/xcode.mk  # $(XCODE_AUTH): App Store Connect key signing, never the Xcode Apple ID
 .PHONY: lint test check e2e-android e2e-ios dev-ios dev-android
 .DEFAULT_GOAL := check
 .PHONY: kit dupes core-fmt core-lint core-test core-check
@@ -20,7 +21,7 @@ LIB := evade_core
 IOS_DIR := ios-native
 IOS_GEN := $(IOS_DIR)/Generated
 IOS_FW := $(IOS_DIR)/Frameworks/EvadeCore.xcframework
-XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system -allowProvisioningUpdates
+XCODE_FLAGS := -jobs 4 -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages -scmProvider system $(XCODE_AUTH)
 export CARGO_BUILD_JOBS := 4
 
 UDID = $(shell make -C "$(CURDIR)/app-machine" sim APP=evade 2>/dev/null | tail -1)
@@ -87,17 +88,16 @@ privacy-ios: build-ios
 		$(IOS_DIR)/build/Build/Products/Debug-iphonesimulator/Evade.app
 
 # Release archive + export; fail if sample AdMob units ship in the IPA.
-# Optional ASC API key for headless provisioning: ASC_KEY_PATH ASC_KEY_ID ASC_ISSUER_ID
 ipa: ios-project
 	@grep -qE '^RC_IOS_KEY = appl_' $(IOS_DIR)/App/Config/Google.xcconfig \
 		|| { echo "RC_IOS_KEY (appl_...) missing in Google.xcconfig"; exit 1; }
 	cd $(IOS_DIR) && nice xcodebuild archive -project Evade.xcodeproj -scheme Evade \
 		-configuration Release -destination generic/platform=iOS \
-		-archivePath build/Evade.xcarchive $(XCODE_FLAGS) $(ASC_AUTH) \
+		-archivePath build/Evade.xcarchive $(XCODE_FLAGS) \
 		DEVELOPMENT_TEAM=KQU2J94F2F CODE_SIGN_STYLE=Automatic -quiet
 	cd $(IOS_DIR) && nice xcodebuild -exportArchive -archivePath build/Evade.xcarchive \
 		-exportPath build/export -exportOptionsPlist ../store/ios-ExportOptions.plist \
-		-jobs 4 -allowProvisioningUpdates $(ASC_AUTH) -quiet
+		-jobs 4 $(XCODE_AUTH) -quiet
 	python3 scripts/check-privacy-manifests.py $(IOS_DIR)/build/export/Evade.ipa
 	@! unzip -l $(IOS_DIR)/build/export/Evade.ipa | grep -q '3940256099942544' \
 		|| { echo "Sample AdMob unit id found in Release IPA"; exit 1; }
@@ -159,15 +159,9 @@ store-shots-ios: ios-project
 	sh scripts/store-shots-ios.sh "$(UDID)"
 
 # Debug installs use the registered com.liorpolak.evade identifier.
-# Optional ASC API key for headless provisioning (defaults match heyfitt / heatcheck).
-ASC_KEY_PATH ?= $(wildcard $(HOME)/Web/apps/AuthKey_8H24ZL2C5Q.p8)
-ASC_KEY_ID ?= 8H24ZL2C5Q
-ASC_ISSUER_ID ?= 90d2307d-d6aa-42cf-b719-8f5c4909b586
-ASC_AUTH = $(if $(ASC_KEY_PATH),-authenticationKeyPath $(ASC_KEY_PATH) -authenticationKeyID $(ASC_KEY_ID) -authenticationKeyIssuerID $(ASC_ISSUER_ID),)
-
 dev-ios: ios-project
 	cd $(IOS_DIR) && xcodebuild -project Evade.xcodeproj -scheme Evade -configuration Debug \
-		-destination 'generic/platform=iOS' $(XCODE_FLAGS) $(ASC_AUTH) \
+		-destination 'generic/platform=iOS' $(XCODE_FLAGS) \
 		DEVELOPMENT_TEAM=KQU2J94F2F CODE_SIGN_STYLE=Automatic build
 	xcrun devicectl device install app --device "$(DEVICE_UDID)" $(IOS_DIR)/build/Build/Products/Debug-iphoneos/Evade.app
 
