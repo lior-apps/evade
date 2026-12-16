@@ -4,21 +4,21 @@ pre-commit:
       run: gitleaks git --pre-commit --staged --redact
     core:
       glob: "app-machine"
-      run: make core-lint
+      run: make lint-rust
     kotlin:
-      glob: "android-native/**/*.{kt,kts}"
+      glob: "android/**/*.{kt,kts}"
       run: ktlint {staged_files}
     swiftformat:
-      glob: "ios-native/**/*.swift"
+      glob: "ios/**/*.swift"
       exclude:
-        - "ios-native/Generated/**"
-      run: swiftformat --config ios-native/.swiftformat {staged_files}
+        - "ios/Generated/**"
+      run: swiftformat --config ios/.swiftformat {staged_files}
       stage_fixed: true
     swiftlint:
-      glob: "ios-native/**/*.swift"
+      glob: "ios/**/*.swift"
       exclude:
-        - "ios-native/Generated/**"
-      run: swiftlint lint --strict --config ios-native/.swiftlint.yml {staged_files}
+        - "ios/Generated/**"
+      run: swiftlint lint --strict --config ios/.swiftlint.yml {staged_files}
 pre-push:
   commands:
     check:

@@ -27,15 +27,15 @@ Steps from fresh, then again after playing: open Settings; switch Appearance Sys
 ### Confusing or broken (fixed)
 
 1. **Remove ads clipped at XXXL** (“Remo / ve ads”) on the Plan row.
-   - Before: `store/screenshots/a11y/before-se/settings-top-light-clip.png`, `store/human-test-shots/fixes/before-remove-ads-clip.png`
+   - Before: `store/screenshots/a11y/before-se/settings-top-light-clip.png`, `store/evidence/human-test-shots/fixes/before-remove-ads-clip.png`
    - After: Plan stacks the CTA under Free when `fontScale >= 1.3`; button uses a lower max font multiplier.
-   - After shots: `store/screenshots/a11y/after-se/settings-top-light.png`, `store/human-test-shots/fixes/after-remove-ads.png`
+   - After shots: `store/screenshots/a11y/after-se/settings-top-light.png`, `store/evidence/human-test-shots/fixes/after-remove-ads.png`
 
 2. **Appearance label broke mid-word** (“Appearanc / e”).
    - Fix: `flex: 1` + `maxFontSizeMultiplier={2}` on the Appearance title.
 
 3. **Handedness labeled “Hand”** (too vague next to the help topic “Handedness”).
-   - Before mid scroll: `store/human-test-shots/fixes/before-hand-label.png`
+   - Before mid scroll: `store/evidence/human-test-shots/fixes/before-hand-label.png`
    - Fix in `src/i18n/locales/en.ts`: `handedness: 'Handedness'`.
 
 ### Settings layout check (rule 9)

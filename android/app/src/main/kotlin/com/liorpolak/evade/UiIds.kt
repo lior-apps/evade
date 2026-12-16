@@ -2,7 +2,7 @@ package com.liorpolak.evade
 
 /**
  * Accessibility / Maestro ids shared with the iOS shell (core contract strings).
- * Keep identical to ios-native accessibilityIdentifier values.
+ * Keep identical to ios accessibilityIdentifier values.
  */
 object UiIds {
     const val MENU_BALANCE = "menu.balance"

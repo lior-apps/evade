@@ -12,7 +12,7 @@ def write(name, samples):
         w.writeframes(b"".join(struct.pack("<h", int(s / peak * 0.89 * 32767)) for s in samples))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"/tmp/{name}.wav", "-codec:a", "libmp3lame", "-q:a", "4",
                     "-metadata", "artist=Lior Polak", "-metadata", "comment=Synthesized by scripts/gen-sfx.py",
-                    f"assets/audio/{name}.mp3"], check=True)
+                    f"design/audio/{name}.mp3"], check=True)
 
 def explosion(dur=1.3):
     rnd, out, lp, phase = random.Random(7), [], 0.0, 0.0
