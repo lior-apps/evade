@@ -34,6 +34,7 @@ struct PlayView: View {
         ZStack {
             skin.ground.ignoresSafeArea()
             field(session)
+                .accessibilityIdentifier("play.screen")
             hud(session)
             if !session.touching, session.state?.isGameOver != true, session.state?.hasStarted != true {
                 Text("Hold and drag to play")
@@ -42,17 +43,9 @@ struct PlayView: View {
                     .allowsHitTesting(false)
             }
         }
-        .accessibilityIdentifier("play.screen")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Exit") {
-                    session.leave(natural: false)
-                    dismiss()
-                }
-                .accessibilityIdentifier("play.exit")
-            }
-        }
+        // Full-screen field: no bar, no back chevron, no edge swipe out of a run.
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden()
         .onDisappear { session.leave(natural: false) }
         .sheet(isPresented: $session.showContinue) { continueSheet(session) }
         .sheet(isPresented: $session.showGameOver) { gameOverSheet(session) }
@@ -86,20 +79,33 @@ struct PlayView: View {
                     .font(theme.display(.title, size: 32))
                     .foregroundStyle(Theme.accent)
                     .accessibilityIdentifier("play.score")
+                    .allowsHitTesting(false)
                 Spacer()
                 if session.state?.activeEffects.shieldActive == true {
-                    Image(systemName: "shield.fill").foregroundStyle(Theme.accent)
+                    Image(systemName: "shield.fill").foregroundStyle(Theme.accent).allowsHitTesting(false)
                 }
                 if session.state?.activeEffects.multiplierActive == true {
                     Text("×\(Int(session.state?.activeEffects.multiplierValue ?? 1))")
                         .font(.headline)
                         .foregroundStyle(Theme.accent)
+                        .allowsHitTesting(false)
                 }
+                Button {
+                    session.leave(natural: false)
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.headline)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Exit")
+                .accessibilityIdentifier("play.exit")
             }
             .padding()
             Spacer()
         }
-        .allowsHitTesting(false)
     }
 
     private func continueSheet(_ session: PlaySession) -> some View {
