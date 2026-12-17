@@ -2,7 +2,7 @@
 
 Older entries, including the React Native and Expo era, live in git history (`git log -p -- DELIVERY.md`).
 
-## Current release: 1.0.0 (iOS build 22, Android versionCode 21)
+## Current release: 1.0.0 (iOS build 23, Android versionCode 22)
 
 Native SwiftUI and Compose shells over the shared Rust core. Both platforms are `unreleased` in `store/changelog.json`. Commit bc57271 prepared build 22 for app review. Nothing here records an upload, review submission or store-console change.
 
