@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -63,22 +62,12 @@ fun PlayScreen(
         if (session.showContinue) session.continuation.startCountdown() else session.continuation.cancelCountdown()
     }
 
+    // Full-screen field: no app bar or back arrow over a run.
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text("Play") },
-            navigationIcon = {
-                IconButton(
-                    onClick = {
-                        session.leave()
-                        navigator.back()
-                    },
-                    modifier = Modifier.testId(UiIds.PLAY_EXIT),
-                ) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Exit")
-                }
-            },
-        )
-        PlayArea(session, graph)
+        PlayArea(session, graph) {
+            session.leave()
+            navigator.back()
+        }
     }
 
     ContinueDialog(session)
@@ -88,7 +77,10 @@ fun PlayScreen(
 private fun stateScore(session: PlaySession): Long = session.state?.score?.toLong() ?: 0L
 
 @Composable
-private fun ScoreOverlay(state: uniffi.evade_core.GameState?) {
+private fun ScoreOverlay(
+    state: uniffi.evade_core.GameState?,
+    onExit: () -> Unit,
+) {
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
@@ -101,6 +93,9 @@ private fun ScoreOverlay(state: uniffi.evade_core.GameState?) {
                 if (state?.activeEffects?.shieldActive == true) Text("🛡", color = Accent)
                 if (state?.activeEffects?.multiplierActive == true) {
                     Text("×${state.activeEffects.multiplierValue.toInt()}", color = Accent)
+                }
+                IconButton(onClick = onExit, modifier = Modifier.testId(UiIds.PLAY_EXIT)) {
+                    Icon(Icons.Outlined.Close, contentDescription = "Exit", tint = Color.White.copy(alpha = 0.8f))
                 }
             }
         }
@@ -191,6 +186,7 @@ private fun GameOverDialog(
 private fun androidx.compose.foundation.layout.ColumnScope.PlayArea(
     session: PlaySession,
     graph: AppGraph,
+    onExit: () -> Unit,
 ) {
     Box(
         Modifier
@@ -212,7 +208,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PlayArea(
     ) {
         val state = session.state
         Playfield(state, graph.model.data.commerce.equipped, session.trail)
-        ScoreOverlay(state)
+        ScoreOverlay(state, onExit)
         if (!session.touching && state?.isGameOver != true && state?.hasStarted != true) {
             Text(
                 "Hold and drag to play",

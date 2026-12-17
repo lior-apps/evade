@@ -89,7 +89,6 @@ fun RootScreen(
             }
         }
     }
-    EvadeTutorial(graph.shell.tutorial)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
