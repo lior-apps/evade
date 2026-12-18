@@ -49,6 +49,15 @@ appId: ${APP_ID}
           visible:
             id: 'paywall.buy|paywall.removeAds|paywall.retry|paywall.purchase|store.retry'
           timeout: 12000
+# iOS prices the Remove-Ads-only sheet from Evade.storekit, so it must show the price card and Buy, not Retry.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: paywall.removeAds
+      - assertVisible:
+          id: paywall.buy
 - assertVisible:
     id: paywall.restore
 - assertVisible:

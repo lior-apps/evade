@@ -213,6 +213,8 @@ targets:
     platform: iOS
     sources:
       - path: Tests
+      - path: App/Resources/Evade.storekit
+        buildPhase: resources
     dependencies:
       - target: Evade
     settings:
