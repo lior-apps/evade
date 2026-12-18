@@ -16,3 +16,10 @@
   blocking choices and the Maestro ids sit on them.
 - The ads consent dialog can sit over the Android game-over dialog on a fresh install (seen in the consistency capture
   flow); `human-a11y.yaml` and `core-flow.yaml` handle it, ad hoc flows must too.
+- iOS Maestro paywall checks fail on am-evade (iOS 27 sim): the kit paywall opens with "Could not load prices" and
+  its Retry has no `paywall.retry` id, so `paywall.buy|...|store.retry` and `paywall.close` within 8 s are never
+  visible. Seen in `paywall.yaml` and `human-a11y.yaml` before #45 moved them; the same waits now sit in
+  `.maestro/screens.yaml:43` and `.maestro/shots/human-a11y.yaml:53`. The base build cecc804 fails the same
+  way on the same sim (rerun 2026-12-18 14:40), so it is not from this pass. Fix in app-kit `AppKitUI/PaywallView.swift`
+  (tag the price-error Retry `paywall.retry`) and check the StoreKit configuration on the sim. Evidence:
+  `ios/build/maestro/2026-12-18_143029/{paywall,human-a11y}/screenshots/`.
