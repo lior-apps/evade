@@ -3,15 +3,21 @@ package com.liorpolak.evade.ui
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +36,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.liorpolak.appkit.testId
 import uniffi.evade_core.EquippedCosmetics
 import uniffi.evade_core.Position
@@ -52,15 +56,12 @@ fun HazardShape(
     }
 }
 
-/** The display face for labels and numbers: Barlow Condensed, sized in sp so it follows the font-size setting. */
-fun display(size: Int): TextStyle = TextStyle(fontFamily = Display, fontSize = size.sp)
-
 /** The tracked, muted Barlow label over a group of content. */
 @Composable
 fun GroupLabel(text: String) {
     Text(
         text.uppercase(),
-        style = display(15).copy(letterSpacing = 1.8.sp),
+        style = Label,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.semantics { heading() },
     )
@@ -230,7 +231,7 @@ fun HazardField(
     }
 }
 
-/** The one yellow action on a screen: Play on the menu and empty scores, Next and Play in onboarding. */
+/** The one yellow action on a screen: Play, Next, Retry, Watch ad. */
 @Composable
 fun PrimaryButton(
     label: String,
@@ -247,6 +248,44 @@ fun PrimaryButton(
             .testId(testId),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = OnAccent, style = display(32))
+        Text(label, color = OnAccent, style = Title)
     }
 }
+
+/** Every other action: a square ink outline with the display label. Leaderboard, Share score, Menu, End run. */
+@Composable
+fun SecondaryButton(
+    label: String,
+    testId: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    Box(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .border(2.dp, ink)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testId(testId),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label.uppercase(), color = ink, style = Label)
+    }
+}
+
+/** The one banner (DESIGN.md "Art"): a still slice of the field, content width, 5:2, square corners. */
+@Composable
+fun FieldBanner(
+    equipped: EquippedCosmetics,
+    modifier: Modifier = Modifier,
+) {
+    LoadoutPreview(equipped, modifier.fillMaxWidth().aspectRatio(Art.BANNER))
+}
+
+/** The screen column: readable width, centred, with the screen margin. Apply after scrolling. */
+fun Modifier.screenColumn(): Modifier =
+    fillMaxWidth()
+        .wrapContentWidth(Alignment.CenterHorizontally)
+        .widthIn(max = Space.content)
+        .padding(horizontal = Space.margin)

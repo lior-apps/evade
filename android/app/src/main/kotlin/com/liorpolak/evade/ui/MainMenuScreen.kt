@@ -1,5 +1,7 @@
 package com.liorpolak.evade.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.Telemetry
 import com.liorpolak.appkit.testId
@@ -25,7 +26,7 @@ import com.liorpolak.evade.UiIds
 
 private val BACKDROP = HazardCrossing.field(15, 0.04f)
 
-/** Hazard-field menu (DESIGN.md): drifting hazards, 64 sp title upper left, compact secondary row, 72 dp Play. */
+/** Hazard-field menu (DESIGN.md): drifting hazards, the headline wordmark upper left, compact secondary row, primary Play. */
 @Composable
 fun MainMenuScreen(
     graph: AppGraph,
@@ -33,27 +34,30 @@ fun MainMenuScreen(
 ) {
     LaunchedScreen("MainMenu")
     val model = graph.model
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         HazardField(BACKDROP, model.data.commerce.equipped, radius = 16.dp, alpha = 0.22f)
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
+        Column(Modifier.fillMaxSize().screenColumn().padding(vertical = Space.item)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Evade", style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp))
+                Text("Evade", style = Headline)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = { navigator.open(ShopKey) }, modifier = Modifier.testId(UiIds.MENU_BALANCE)) {
-                    Text("◆ ${model.balance}", color = Accent, style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.gutter)) {
+                        DiamondMark(14.dp)
+                        Text("${model.balance}", color = AccentText, style = Title)
+                    }
                 }
             }
             if (model.bestScore > 0) {
                 Text(
                     "Best ${model.bestScore}",
-                    color = Accent,
-                    style = MaterialTheme.typography.headlineMedium,
+                    color = AccentText,
+                    style = Title,
                     modifier = Modifier.testId(UiIds.MENU_BEST),
                 )
             }
             Spacer(Modifier.weight(1f))
             PrimaryButton("Play", UiIds.MENU_PLAY) { navigator.open(PlayKey) }
-            FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            FlowRow(Modifier.fillMaxWidth().padding(top = Space.small)) {
                 MenuLink("Shop", UiIds.MENU_SHOP) { navigator.open(ShopKey) }
                 MenuLink("High scores", UiIds.MENU_SCORES) { navigator.open(ScoresKey) }
                 MenuLink("How to play", UiIds.MENU_INSTRUCTIONS) { navigator.open(InstructionsKey) }

@@ -11,15 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,10 +28,9 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
@@ -81,18 +79,18 @@ private fun ScoreOverlay(
     state: uniffi.evade_core.GameState?,
     onExit: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(Space.item)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 "${state?.score?.toInt() ?: 0}",
                 color = Accent,
-                fontSize = 32.sp,
+                style = Title,
                 modifier = Modifier.testId(UiIds.PLAY_SCORE),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (state?.activeEffects?.shieldActive == true) Text("🛡", color = Accent)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+                if (state?.activeEffects?.shieldActive == true) Icon(Icons.Filled.Shield, contentDescription = "Shield", tint = Accent)
                 if (state?.activeEffects?.multiplierActive == true) {
-                    Text("×${state.activeEffects.multiplierValue.toInt()}", color = Accent)
+                    Text("×${state.activeEffects.multiplierValue.toInt()}", color = Accent, style = Title)
                 }
                 IconButton(onClick = onExit, modifier = Modifier.testId(UiIds.PLAY_EXIT)) {
                     Icon(Icons.Outlined.Close, contentDescription = "Exit", tint = Color.White.copy(alpha = 0.8f))
@@ -107,28 +105,25 @@ private fun ContinueDialog(session: PlaySession) {
     if (session.showContinue) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Continue run") },
+            title = { Text("Continue run", style = Title) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.item)) {
                     Text("Watch an ad to continue.")
                     Text(
                         "${session.continuation.secondsLeft}",
-                        color = Accent,
-                        fontSize = 48.sp,
+                        color = AccentText,
+                        style = Hero,
                         modifier = Modifier.testId(UiIds.PLAY_CONTINUE_COUNTDOWN),
                     )
                 }
             },
             confirmButton = {
-                Button(onClick = session.continuation::watchAd, modifier = Modifier.testId(UiIds.PLAY_CONTINUE)) {
-                    Text("Watch ad to continue")
+                Column(verticalArrangement = Arrangement.spacedBy(Space.gutter)) {
+                    PrimaryButton("Watch ad to continue", UiIds.PLAY_CONTINUE, onClick = session.continuation::watchAd)
+                    SecondaryButton("End run", UiIds.PLAY_GIVE_UP, onClick = session.continuation::giveUp)
                 }
             },
-            dismissButton = {
-                TextButton(onClick = session.continuation::giveUp, modifier = Modifier.testId(UiIds.PLAY_GIVE_UP)) {
-                    Text("End run")
-                }
-            },
+            shape = RectangleShape,
         )
     }
 }
@@ -146,36 +141,43 @@ private fun GameOverDialog(
         val diamonds = session.diamondsEarned
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Game over") },
+            title = { Text("Game over", style = Title) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("$score", color = Accent, fontSize = 64.sp, modifier = Modifier.testId(UiIds.PLAY_FINAL_SCORE))
-                    Text("Best $best", modifier = Modifier.testId(UiIds.PLAY_BEST))
+                Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                    Text("$score", color = AccentText, style = Hero, modifier = Modifier.testId(UiIds.PLAY_FINAL_SCORE))
+                    Text(
+                        "Best $best",
+                        style = Title,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testId(UiIds.PLAY_BEST),
+                    )
                     if (diamonds > 0) {
-                        Text("+$diamonds diamonds", color = Accent, modifier = Modifier.testId(UiIds.PLAY_DIAMONDS_EARNED))
+                        Text(
+                            "+$diamonds diamonds",
+                            color = AccentText,
+                            style = Title,
+                            modifier = Modifier.testId(UiIds.PLAY_DIAMONDS_EARNED),
+                        )
                     }
                 }
             },
+            shape = RectangleShape,
             confirmButton = {
-                Column {
-                    TextButton(
-                        onClick = {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.gutter)) {
+                    PrimaryButton("Retry", UiIds.PLAY_RETRY, onClick = session::retry)
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.gutter)) {
+                        SecondaryButton("Share score", UiIds.PLAY_SHARE, Modifier.weight(1f)) {
                             val send =
                                 Intent(Intent.ACTION_SEND)
                                     .setType("text/plain")
                                     .putExtra(Intent.EXTRA_TEXT, "I scored $score in Evade.")
                             activity.startActivity(Intent.createChooser(send, "Share score"))
-                        },
-                        modifier = Modifier.testId(UiIds.PLAY_SHARE),
-                    ) { Text("Share score") }
-                    Button(onClick = session::retry, modifier = Modifier.testId(UiIds.PLAY_RETRY)) { Text("Retry") }
-                    TextButton(
-                        onClick = {
+                        }
+                        SecondaryButton("Menu", UiIds.PLAY_MENU, Modifier.weight(1f)) {
                             session.leave()
                             navigator.back()
-                        },
-                        modifier = Modifier.testId(UiIds.PLAY_MENU),
-                    ) { Text("Menu") }
+                        }
+                    }
                 }
             },
         )
@@ -213,7 +215,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PlayArea(
             Text(
                 "Hold and drag to play",
                 Modifier.align(Alignment.Center),
-                style = MaterialTheme.typography.titleLarge,
+                style = Title,
                 color = Color.White,
             )
         }

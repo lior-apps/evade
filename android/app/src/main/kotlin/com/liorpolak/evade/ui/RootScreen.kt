@@ -9,8 +9,10 @@ import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -109,9 +111,10 @@ internal fun EvadeTopBar(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    // The large bar's headline role is Barlow Condensed (Theme.kt), so titles match the iOS large titles.
-    LargeTopAppBar(
-        title = { Text(title) },
+    // Every bar title: small, start-aligned, the display Title token on the ground colour (DESIGN.md "Titles").
+    TopAppBar(
+        title = { Text(title, style = Title) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
         navigationIcon = {
             IconButton(onClick = navigator::back, modifier = modifier) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
