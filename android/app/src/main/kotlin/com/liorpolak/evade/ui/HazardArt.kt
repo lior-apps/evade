@@ -13,11 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -282,10 +279,3 @@ fun FieldBanner(
 ) {
     LoadoutPreview(equipped, modifier.fillMaxWidth().aspectRatio(Art.BANNER))
 }
-
-/** The screen column: readable width, centred, with the screen margin. Apply after scrolling. */
-fun Modifier.screenColumn(): Modifier =
-    fillMaxWidth()
-        .wrapContentWidth(Alignment.CenterHorizontally)
-        .widthIn(max = Space.content)
-        .padding(horizontal = Space.margin)

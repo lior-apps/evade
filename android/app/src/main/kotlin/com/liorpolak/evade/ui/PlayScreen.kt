@@ -142,25 +142,7 @@ private fun GameOverDialog(
         AlertDialog(
             onDismissRequest = {},
             title = { Text("Game over", style = Title) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
-                    Text("$score", color = AccentText, style = Hero, modifier = Modifier.testId(UiIds.PLAY_FINAL_SCORE))
-                    Text(
-                        "Best $best",
-                        style = Title,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testId(UiIds.PLAY_BEST),
-                    )
-                    if (diamonds > 0) {
-                        Text(
-                            "+$diamonds diamonds",
-                            color = AccentText,
-                            style = Title,
-                            modifier = Modifier.testId(UiIds.PLAY_DIAMONDS_EARNED),
-                        )
-                    }
-                }
-            },
+            text = { GameOverScore(score, best, diamonds) },
             shape = RectangleShape,
             confirmButton = {
                 Column(verticalArrangement = Arrangement.spacedBy(Space.gutter)) {
@@ -181,6 +163,31 @@ private fun GameOverDialog(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun GameOverScore(
+    score: Long,
+    best: Long,
+    diamonds: Long,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+        Text("$score", color = AccentText, style = Hero, modifier = Modifier.testId(UiIds.PLAY_FINAL_SCORE))
+        Text(
+            "Best $best",
+            style = Title,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testId(UiIds.PLAY_BEST),
+        )
+        if (diamonds > 0) {
+            Text(
+                "+$diamonds diamonds",
+                color = AccentText,
+                style = Title,
+                modifier = Modifier.testId(UiIds.PLAY_DIAMONDS_EARNED),
+            )
+        }
     }
 }
 
