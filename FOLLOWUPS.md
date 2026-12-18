@@ -29,4 +29,5 @@
   `.maestro/screens.yaml:43` and `.maestro/shots/human-a11y.yaml:53`. The base build cecc804 fails the same
   way on the same sim (rerun 2026-12-18 14:40), so it is not from this pass. Fix in app-kit `AppKitUI/PaywallView.swift`
   (tag the price-error Retry `paywall.retry`) and check the StoreKit configuration on the sim. Evidence:
-  `ios/build/maestro/2026-12-18_143029/{paywall,human-a11y}/screenshots/`.
+  `ios/build/maestro/2026-12-18_143029/{paywall,human-a11y}/screenshots/`. Round 2 (2026-12-18 15:47, tree 1b8e8a4) failed the same wait in `.maestro/screens.yaml`, after the
+  new Handedness help step passed: `ios/build/maestro/2026-12-18_154702/screens/`.
