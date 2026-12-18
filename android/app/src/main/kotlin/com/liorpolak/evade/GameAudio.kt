@@ -3,15 +3,27 @@ package com.liorpolak.evade
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.os.Build
 
-/** Soundtrack + SFX from assets. Silent when music/sfx prefs are off or under uitest. */
+/** Emulators share the Mac speakers: keep them silent. UI tests pass `uiTest` to [GameAudio]. */
+object AudioMute {
+    val isOn: Boolean =
+        Build.FINGERPRINT.startsWith("generic") ||
+            Build.FINGERPRINT.contains("emulator") ||
+            Build.HARDWARE in setOf("goldfish", "ranchu") ||
+            Build.PRODUCT.contains("sdk")
+}
+
+/** Soundtrack + SFX from assets. Silent when music/sfx prefs are off, under uitest or [AudioMute]. */
 class GameAudio(
     private val context: Context,
-    private val uiTest: Boolean,
+    uiTest: Boolean,
 ) {
     private companion object {
         const val MUSIC_VOLUME = 0.45f
     }
+
+    private val muted = uiTest || AudioMute.isOn
 
     private var music: MediaPlayer? = null
     private var gameOver: MediaPlayer? = null
@@ -20,7 +32,7 @@ class GameAudio(
     private var currentTrack: String? = null
 
     fun prepare() {
-        if (loaded || uiTest) return
+        if (loaded || muted) return
         loaded = true
         gameOver = player("audio/gameover.mp3")
         explosion = player("audio/explosion.mp3")
@@ -31,7 +43,7 @@ class GameAudio(
         soundtrack: String,
     ) {
         prepare()
-        if (!enabled) {
+        if (!enabled || muted) {
             music?.pause()
             return
         }
