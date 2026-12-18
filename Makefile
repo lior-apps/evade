@@ -10,6 +10,9 @@ SHOT_DIR = build/maestro-shots/$(ANDROID_SERIAL)
 include app-machine/app.mk
 
 .PHONY: store-shots-ios dev-ios dev-android require-firebase uninstall-evade
+# iOS Debug builds install as com.liorpolak.evade.dev beside the store app; Android debug keeps com.liorpolak.evade.
+IOS_DEBUG_ID = $(BUNDLE_ID).dev
+e2e-ios-run: E2E_APP_ID = $(IOS_DEBUG_ID)
 # A release must not ship without Firebase.
 require-firebase:
 	@test -f android/app/google-services.json || { echo "android/app/google-services.json missing: release would ship without Firebase"; exit 1; }
@@ -17,7 +20,7 @@ apk aab: require-firebase
 
 # Fresh install for every XCTest run.
 uninstall-evade:
-	@if [ -n "$(UDID)" ]; then xcrun simctl uninstall "$(UDID)" $(BUNDLE_ID) 2>/dev/null || true; fi
+	@if [ -n "$(UDID)" ]; then xcrun simctl uninstall "$(UDID)" $(IOS_DEBUG_ID) 2>/dev/null || true; fi
 test-ios-run: uninstall-evade
 
 # iPhone 6.9" + iPad 13" store screenshots from the real Debug build (no upload).
@@ -26,7 +29,7 @@ store-shots-ios: ios-project
 	test -n "$$u" || { echo "No shared evade simulator UDID"; exit 1; }; \
 	sh scripts/store-shots-ios.sh "$$u"
 
-# Debug installs use the registered com.liorpolak.evade identifier.
+# Debug installs as com.liorpolak.evade.dev, beside the App Store build.
 DEVICE_UDID ?= $(shell xcrun devicectl list devices | awk '/iPhone/{print $$NF; exit}')
 dev-ios: ios-project
 	cd $(IOS_DIR) && xcodebuild -project $(SCHEME).xcodeproj -scheme $(SCHEME) -configuration Debug \
