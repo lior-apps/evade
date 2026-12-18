@@ -95,7 +95,7 @@ struct PlayfieldSkin {
         }
     }
 
-    private func drawTrail(_ ctx: GraphicsContext, trail: [Position], radius: Double) {
+    func drawTrail(_ ctx: GraphicsContext, trail: [Position], radius: Double) {
         guard selection.playerTrail != "none" else { return }
         let ghost = selection.playerTrail == "ghost"
         let colors = PlayfieldArt.colors["trail." + selection.playerTrail] ?? [player]

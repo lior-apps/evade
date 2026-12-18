@@ -1,13 +1,9 @@
 package com.liorpolak.evade.ui
 
-import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -16,7 +12,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import uniffi.evade_core.EquippedCosmetics
 import uniffi.evade_core.GameState
 import uniffi.evade_core.Position
@@ -65,9 +60,16 @@ internal class PlayfieldArt(
     fun color(key: String): Color = palette(key).first()
 }
 
+/** The shared artwork, read once per composition from the bundled `Playfield.properties`. */
+@Composable
+internal fun rememberPlayfieldArt(): PlayfieldArt {
+    val assets = LocalContext.current.assets
+    return remember(assets) { assets.open("Playfield.properties").use { PlayfieldArt(it) } }
+}
+
 private fun Position.center(): Offset = Offset(x.toFloat(), y.toFloat())
 
-private fun DrawScope.paint(
+internal fun DrawScope.paint(
     art: PlayfieldArt,
     shape: String,
     position: Position,
@@ -101,7 +103,7 @@ internal fun glowColor(
         else -> null
     }
 
-private fun DrawScope.drawTrail(
+internal fun DrawScope.drawTrail(
     art: PlayfieldArt,
     skin: EquippedCosmetics,
     trail: List<Position>,
@@ -132,8 +134,7 @@ fun Playfield(
     skin: EquippedCosmetics,
     trail: List<Position>,
 ) {
-    val assets = LocalContext.current.assets
-    val art = remember(assets) { assets.open("Playfield.properties").use { PlayfieldArt(it) } }
+    val art = rememberPlayfieldArt()
     val playerRadius = remember { evadePlayerRadius().toFloat() }
     val enemyRadius = remember { evadeEnemyRadius().toFloat() }
     Canvas(Modifier.fillMaxSize()) {
@@ -158,34 +159,5 @@ fun Playfield(
         }
         paint(art, skin.playerShape, state.playerPosition, radius, player)
         if (effects.shieldActive) drawCircle(Accent, radius + SHIELD_MARGIN, center, style = Stroke(SHIELD_WIDTH))
-    }
-}
-
-private val DRIFT_SHAPES = listOf("triangle", "square", "diamond", "hexagon", "star").flatMap { listOf(it, it, it) }
-private const val DRIFT_ALPHA = 0.22f
-private const val DRIFT_SPEED = 0.00002f
-private const val GOLDEN = 0.618f
-
-/** The equipped hazards drifting down behind the main menu; still when animations are off. */
-@Composable
-fun HazardDrift(
-    skin: EquippedCosmetics,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val art = remember(context) { context.assets.open("Playfield.properties").use { PlayfieldArt(it) } }
-    val enemies = art.palette("enemy.${skin.enemyTheme}")
-    val still = remember(context) { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-    val time by produceState(0L, still) { if (!still) while (true) withFrameMillis { value = it } }
-    Canvas(modifier.fillMaxSize()) {
-        val margin = 40.dp.toPx()
-        DRIFT_SHAPES.forEachIndexed { index, shape ->
-            val seed = index + 1f
-            // Golden-ratio spread keeps the shapes apart without a random source.
-            val x = (seed * GOLDEN) % 1f * size.width
-            val y = ((seed * 0.37f) + time * DRIFT_SPEED * (1 + seed * 0.1f)) % 1f * (size.height + 2 * margin) - margin
-            val radius = (12 + seed * 0.8f).dp.toPx()
-            paint(art, shape, Position(x.toDouble(), y.toDouble()), radius, enemies[index % enemies.size].copy(alpha = DRIFT_ALPHA))
-        }
     }
 }

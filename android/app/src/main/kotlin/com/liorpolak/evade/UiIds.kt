@@ -47,10 +47,5 @@ object UiIds {
     const val PLAY_RETRY = "play.retry"
     const val PLAY_MENU = "play.menu"
 
-    const val INSTRUCTIONS_HELP_CONTROLS = "instructions.help.controlsText"
-    const val INSTRUCTIONS_HELP_ENLARGE = "instructions.help.enlarge"
-    const val INSTRUCTIONS_HELP_SHIELD = "instructions.help.shield"
-    const val INSTRUCTIONS_HELP_TIPS = "instructions.help.tips"
-
     fun scoresRow(index: Int): String = "scores.row.$index"
 }
