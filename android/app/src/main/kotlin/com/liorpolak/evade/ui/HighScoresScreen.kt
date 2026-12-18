@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -33,6 +36,7 @@ import uniffi.evade_core.HighscoreEntry
 import java.time.Instant
 
 /** Your best run as the hero, then each run against it. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HighScoresScreen(
     graph: AppGraph,
@@ -40,14 +44,15 @@ fun HighScoresScreen(
 ) {
     LaunchedScreen("HighScores")
     val scores = graph.model.highscores
-    Column(Modifier.fillMaxSize()) {
-        EvadeTopBar("High scores", navigator)
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
+        EvadeTopBar("High scores", navigator, scrollBehavior)
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .screenColumn()
-                .padding(bottom = Space.section),
+                .padding(top = Space.underBar, bottom = Space.section),
         ) {
             val best = scores.firstOrNull()
             if (best == null) {

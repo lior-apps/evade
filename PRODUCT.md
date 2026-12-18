@@ -24,7 +24,7 @@ Settings offers System, Light and Dark; Dark is the default for new installs, ex
 
 ### Screens: the game's art carries them
 
-Owner-approved mock, 2026-12-18. Menus draw the field's own outlines (`Playfield.properties`) in the equipped skin, so every screen looks like the game. No inset-grouped lists outside Settings. Labels and numbers are Barlow Condensed; body text keeps its face and follows Dynamic Type and the font-size setting. Navigation is the platform's own: a large title in Barlow on iOS (system back and edge swipe), a large top app bar on Android (system Back).
+Owner-approved mock, 2026-12-18. Menus draw the field's own outlines (`Playfield.properties`) in the equipped skin, so every screen looks like the game. No inset-grouped lists outside Settings. Labels and numbers are Barlow Condensed; body text keeps its face and follows Dynamic Type and the font-size setting. Navigation is the platform's own: the screen title sits in the bar in Barlow, an inline title on iOS (system back and edge swipe) and a small start-aligned top app bar on Android (system Back); the menu, onboarding, the run and game over have no bar.
 
 - **Onboarding**: four full-screen steps over the kit's `Tutorial`/`TutorialState`, which keep seen, replay and the `tutorial.*` ids. Steps: hold and drag, dodge (shapes cross from every side), green helps / red hurts, score buys style. Each step is a live mini-field with a two-line Barlow headline and one line under it. Segmented progress, Skip, a 72 pt yellow Next, and Play on the last step, which starts a run. Still frames under Reduce Motion or with animations off.
 - **How to play**: a field guide. Hold / drag / lift tiles, a speed ladder with each pair of shapes and a three-bar meter, the two octagons, three short tips.

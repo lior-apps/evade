@@ -13,11 +13,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.liorpolak.appkit.AppNavigator
@@ -108,18 +111,33 @@ fun RootScreen(
 internal fun EvadeTopBar(
     title: String,
     navigator: AppNavigator,
+    scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    // Every bar title: small, start-aligned, the display Title token on the ground colour (DESIGN.md "Titles").
+    // The one screen title: small, start-aligned, pinned, in the display face; the ground until content scrolls under it.
     TopAppBar(
-        title = { Text(title, style = Title) },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+        title = {
+            Text(
+                title,
+                Modifier.semantics { heading() },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = BarTitle,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+        },
+        colors =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
         navigationIcon = {
             IconButton(onClick = navigator::back, modifier = modifier) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
             }
         },
         actions = actions,
+        scrollBehavior = scrollBehavior,
     )
 }

@@ -81,6 +81,7 @@ struct InstructionsView: View {
                     }
                 }
             }
+            .padding(.top, Space.underBar)
             .padding(.bottom, Space.section)
             .screenColumn()
         }

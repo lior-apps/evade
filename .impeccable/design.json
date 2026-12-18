@@ -11,6 +11,7 @@
   "type": {
     "hero":     { "face": "display", "size": 96, "ios": "largeTitle", "android": "displayLarge" },
     "headline": { "face": "display", "size": 60, "ios": "largeTitle", "android": "displayMedium" },
+    "barTitle": { "face": "display", "size": 17, "ios": "headline", "android": "titleLarge" },
     "title":    { "face": "display", "size": 26, "ios": "title2", "android": "headlineSmall" },
     "label":    { "face": "display", "size": 17, "tracking": 1.2, "case": "upper", "ios": "headline", "android": "labelLarge" },
     "body":     { "face": "system", "ios": "body", "android": "bodyLarge" },
@@ -18,7 +19,7 @@
     "caption":  { "face": "system", "ios": "footnote", "android": "bodySmall" },
     "link":     { "face": "system", "weight": "semibold", "ios": "subheadline", "android": "titleSmall" }
   },
-  "space": { "margin": 24, "content": 600, "section": 28, "item": 16, "small": 10, "gutter": 6, "tight": 4 },
+  "space": { "margin": 24, "underBar": 8, "content": 600, "section": 28, "item": 16, "small": 10, "gutter": 6, "tight": 4 },
   "radius": 0,
   "art": { "banner": { "width": "content", "aspect": 2.5 }, "stage": { "width": "content", "aspect": 1.3333 }, "tile": { "aspect": 1.5 } },
   "buttons": {
@@ -26,6 +27,6 @@
     "secondary": { "outline": "ink", "stroke": 2, "height": 52, "font": "label" },
     "chip": { "fill": "surface|accent", "height": 44, "font": "label" }
   },
-  "titles": { "ios": "inline navigation title, display title token, transparent bar", "android": "small start-aligned TopAppBar, display title token" },
+  "titles": { "ios": "inline navigation title, display barTitle token, bar on the ground colour, no hairline, styled after launch", "android": "small start-aligned TopAppBar, pinnedScrollBehavior, display barTitle token, ground then surfaceContainer", "underBar": 8 },
   "minimumTarget": { "iosPt": 44, "androidDp": 48 }
 }

@@ -21,9 +21,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,6 +67,7 @@ import uniffi.evade_core.evadeShardPacks
  * The shop as a wardrobe: the current loadout on a slice of the field, then every item drawn as it would look on you.
  * Diamond packs and Remove Ads sit below.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShopScreen(
     graph: AppGraph,
@@ -72,14 +76,15 @@ fun ShopScreen(
     LaunchedScreen("Shop")
     var note by remember { mutableStateOf<String?>(null) }
     var category by remember { mutableStateOf(CosmeticCategory.PLAYER_COLOR) }
-    Column(Modifier.fillMaxSize()) {
-        EvadeTopBar("Shop", navigator, actions = { Balance(graph.model.balance) })
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
+        EvadeTopBar("Shop", navigator, scrollBehavior, actions = { Balance(graph.model.balance) })
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .screenColumn()
-                .padding(bottom = Space.section),
+                .padding(top = Space.underBar, bottom = Space.section),
         ) {
             Loadout(graph.model.data.commerce.equipped)
             CategoryChips(category) {

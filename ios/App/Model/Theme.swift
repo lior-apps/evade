@@ -26,7 +26,7 @@ enum Theme {
     static let hero = Font.custom(displayFace, size: 96, relativeTo: .largeTitle)
     /// Menu wordmark, onboarding step headline, empty-state headline.
     static let headline = Font.custom(displayFace, size: 60, relativeTo: .largeTitle)
-    /// Bar, sheet and dialog titles; row, pack, balance and HUD numbers.
+    /// Sheet and dialog titles; row, pack, balance and HUD numbers.
     static let title = Font.custom(displayFace, size: 26, relativeTo: .title2)
     /// The tracked uppercase label (`.displayLabel()`): group labels, chips, tile states, button labels.
     static let label = Font.custom(displayFace, size: 17, relativeTo: .headline)
@@ -47,23 +47,46 @@ enum Theme {
         return theme
     }
 
-    /// Every bar title: inline, in the display `title` token, over a transparent bar. The system bar, back button and
-    /// edge swipe stay; screens set `.navigationBarTitleDisplayMode(.inline)`.
-    @MainActor static func styleNavigationTitles() {
-        guard let face = UIFont(name: displayFace, size: 26) else { return }
+    /// The inline bar title: the display face at 17 pt, scaled with `.headline`.
+    static let barTitleSize: CGFloat = 17
+
+    /// Styles the bar once UIKit has launched. Set straight from `App.init`, it left the AccentColor asset at
+    /// system blue.
+    static func styleNavigationBarAfterLaunch() {
+        _ = NotificationCenter.default.addObserver(
+            forName: UIApplication.didFinishLaunchingNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { styleNavigationBar() }
+        }
+    }
+
+    /// Every bar: the screen ground behind an inline title in the display face, no hairline. The system bar, back
+    /// button and edge swipe stay; screens set `.navigationBarTitleDisplayMode(.inline)`.
+    @MainActor static func styleNavigationBar() {
+        let face = UIFont(name: displayFace, size: barTitleSize) ?? .systemFont(ofSize: barTitleSize, weight: .bold)
         let look = UINavigationBarAppearance()
         look.configureWithTransparentBackground()
-        look.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .title2).scaledFont(for: face)]
+        look.backgroundColor = UIColor(ground)
+        look.shadowColor = .clear
+        look.titleTextAttributes = [
+            .font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: face),
+            .foregroundColor: UIColor(ink)
+        ]
         let bar = UINavigationBar.appearance()
         bar.standardAppearance = look
         bar.scrollEdgeAppearance = look
         bar.compactAppearance = look
+        bar.compactScrollEdgeAppearance = look
     }
 }
 
 /// Spacing and shape (DESIGN.md "Space and shape"). Every corner is square.
 enum Space {
     static let margin: CGFloat = 24
+    /// First content under the system bar.
+    static let underBar: CGFloat = 8
     /// Readable column; on iPad the column centres.
     static let content: CGFloat = 600
     static let section: CGFloat = 28

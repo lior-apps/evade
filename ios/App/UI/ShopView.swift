@@ -85,6 +85,7 @@ struct ShopView: View {
                 .padding(.top, Space.gutter)
                 .accessibilityIdentifier("shop.removeAds")
             }
+            .padding(.top, Space.underBar)
             .padding(.bottom, Space.section)
             .screenColumn()
         }

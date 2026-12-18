@@ -30,7 +30,8 @@ text style, Android `sp` sizes in the Material type scale.
 |---|---|---|---|---|---|
 | hero | display | 96 | largeTitle | displayLarge | score hero, game-over score, continue countdown |
 | headline | display | 60 | largeTitle | displayMedium | menu wordmark, onboarding step headline and its 100 → 1 art, empty-state headline |
-| title | display | 26 | title2 | headlineSmall | every bar title, sheet and dialog titles, row and pack numbers, balances, HUD score, Best |
+| barTitle | display | 17 iOS / 22 Android | headline | titleLarge size (`BarTitle`) | the screen title in the system bar |
+| title | display | 26 | title2 | headlineSmall | sheet and dialog titles, row and pack numbers, balances, HUD score, Best |
 | label | display, uppercase, tracking 1.2 | 17 | headline | `Label` (not mapped) | group labels, chips, tile states, controls and hazard labels, button labels |
 | body | system | 17 | body | bodyLarge | sentences, tips, onboarding detail |
 | detail | system | 15 | subheadline | bodyMedium | dates under the hero, notes, prices |
@@ -48,16 +49,20 @@ the world (owner, 2026-12-18: refine, do not redesign), so it is one token, the 
 
 ## Titles
 
-Every pushed screen puts its title in the system bar in the display `title` token: iOS inline navigation title over a
-transparent bar (`Theme.styleNavigationTitles`), Android a small start-aligned M3 `TopAppBar` on the ground colour
-(`EvadeTopBar`). No large titles, no title block under a bar. Brand moments stay content: the menu wordmark and the
-score hero. The run screen has no bar.
+Every non-game screen (settings, high scores, shop, how to play) puts its title in the system bar in the display
+`barTitle` token. iOS: inline navigation title; `Theme.styleNavigationBar` sets a UINavigationBarAppearance once,
+after `UIApplication.didFinishLaunchingNotification` (from `App.init` it left the AccentColor at system blue): the
+screen ground behind the bar, no hairline, Barlow 17 pt scaled with `.headline`. Android: `EvadeTopBar`, a small
+start-aligned M3 `TopAppBar` with `pinnedScrollBehavior`, container the ground, scrolled container `surfaceContainer`
+(the surface colour). First content sits `underBar` (8) under the bar. No large titles, no title block under a bar.
+Brand moments stay full-bleed without a bar: main menu, onboarding, the run and game over.
 
 ## Space and shape
 
 | Token | Value | Use |
 |---|---|---|
 | margin | 24 | screen side margin, every screen and sheet |
+| underBar | 8 | first content under the system bar |
 | content | 600 | readable column width plus the margins (648 overall), the same on both platforms; on iPad and tablets the column centres, Settings included |
 | section | 28 | between groups |
 | item | 16 | card padding, stack gaps |

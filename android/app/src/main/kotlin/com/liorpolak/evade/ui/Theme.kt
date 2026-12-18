@@ -49,6 +49,7 @@ private val DarkColors =
         onPrimary = OnAccent,
         background = Background,
         surface = Surface,
+        surfaceContainer = Surface,
         onBackground = Ink,
         onSurface = Ink,
         onSurfaceVariant = InkSecondary,
@@ -61,6 +62,7 @@ private val LightColors =
         onPrimary = Color(0xFFEDEDE6),
         background = Color(0xFFEDEDE6),
         surface = Color(0xFFE0E0D7),
+        surfaceContainer = Color(0xFFE0E0D7),
         onBackground = Color(0xFF0A0A0B),
         onSurface = Color(0xFF0A0A0B),
         onSurfaceVariant = Color(0xFF494943),
@@ -75,8 +77,11 @@ val Hero = TextStyle(fontFamily = Display, fontSize = 96.sp, lineHeight = 96.sp)
 /** Menu wordmark, onboarding step headline, empty-state headline. */
 val Headline = TextStyle(fontFamily = Display, fontSize = 60.sp, lineHeight = 56.sp)
 
-/** Bar, sheet and dialog titles; row, pack, balance and HUD numbers. */
+/** Sheet and dialog titles; row, pack, balance and HUD numbers. */
 val Title = TextStyle(fontFamily = Display, fontSize = 26.sp, lineHeight = 30.sp)
+
+/** The top app bar title: the display face at Material's titleLarge size (the iOS bar uses 17 pt scaled with .headline). */
+val BarTitle = TextStyle(fontFamily = Display, fontSize = 22.sp, lineHeight = 28.sp)
 
 /** The tracked uppercase Barlow label: group labels, chips, tile states, button labels. Callers upper-case the text. */
 val Label = TextStyle(fontFamily = Display, fontSize = 17.sp, lineHeight = 20.sp, letterSpacing = 1.2.sp)
@@ -87,6 +92,9 @@ val Link = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeig
 /** Spacing and shape (DESIGN.md "Space and shape"). Every corner is square. */
 object Space {
     val margin = 24.dp
+
+    /** First content under the top app bar. */
+    val underBar = 8.dp
     val content = 600.dp
     val section = 28.dp
     val item = 16.dp

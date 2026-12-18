@@ -31,6 +31,7 @@ struct HighScoresView: View {
                     empty
                 }
             }
+            .padding(.top, Space.underBar)
             .padding(.bottom, Space.section)
             .screenColumn()
         }

@@ -89,6 +89,7 @@ struct SettingsView: View {
         }
         .listStyle(.insetGrouped)
         .contentMargins(.horizontal, Space.margin, for: .scrollContent)
+        .contentMargins(.top, Space.underBar, for: .scrollContent)
         .frame(maxWidth: Space.content + 2 * Space.margin)
         .frame(maxWidth: .infinity)
         .scrollContentBackground(.hidden)

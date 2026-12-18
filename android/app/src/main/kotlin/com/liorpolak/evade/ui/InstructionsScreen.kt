@@ -17,13 +17,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DoNotTouch
 import androidx.compose.material.icons.outlined.OpenWith
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -39,6 +42,7 @@ private val SPEEDS =
     )
 
 /** How to play as a field guide: the game's own shapes carry it, words are cut to labels. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstructionsScreen(
     graph: AppGraph,
@@ -46,14 +50,15 @@ fun InstructionsScreen(
 ) {
     LaunchedScreen("Instructions")
     val skin = graph.model.data.commerce.equipped
-    Column(Modifier.fillMaxSize()) {
-        EvadeTopBar("How to play", navigator)
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
+        EvadeTopBar("How to play", navigator, scrollBehavior)
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .screenColumn()
-                .padding(bottom = Space.section),
+                .padding(top = Space.underBar, bottom = Space.section),
             verticalArrangement = Arrangement.spacedBy(Space.section),
         ) {
             Group("Controls") { Controls(skin) }
