@@ -7,6 +7,10 @@ export ANDROID_SERIAL ?= $(shell adb devices 2>/dev/null | awk 'NR>1 && $$2=="de
 XCODE_TEST_FLAGS = -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 300 $(XCODE_AUTH)
 
 SHOT_DIR = build/maestro-shots/$(ANDROID_SERIAL)
+# app.mk's default e2e-android branch is an empty `then ;`, a shell syntax error; supplying the command skips it.
+E2E_ANDROID_CMD = ( $(GRADLE) installDebug ) && rm -rf $(ANDROID_DIR)/build/maestro && \
+	maestro --device $(ANDROID_SERIAL) test -e APP_ID=$(E2E_APP_ID) -e PLATFORM=android \
+	--test-output-dir $(ANDROID_DIR)/build/maestro .maestro
 
 include app-machine/app.mk
 
