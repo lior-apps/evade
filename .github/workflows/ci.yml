@@ -2,9 +2,13 @@ name: Evade native checks
 on: [push, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   core:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/create-github-app-token@v2
         id: kit
@@ -23,6 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app-machine/app-kit
       - run: command -v zsh || (sudo apt-get update && sudo apt-get install -y zsh)
       - uses: taiki-e/install-action@v2
         with:
