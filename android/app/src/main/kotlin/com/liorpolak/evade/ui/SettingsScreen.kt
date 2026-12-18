@@ -11,8 +11,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.Handshake
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -129,7 +130,7 @@ private fun HandednessSetting(model: AppModel) {
     Row(Modifier.fillMaxWidth()) {
         Setting(
             "Handedness",
-            Icons.Outlined.Handshake,
+            Icons.Outlined.PanTool,
             Modifier
                 .weight(1f)
                 .testId(UiIds.SETTINGS_HANDEDNESS)
@@ -186,7 +187,7 @@ private fun SoundSettings(model: AppModel) {
     }
     ToggleSetting(
         "Sound effects",
-        Icons.AutoMirrored.Outlined.VolumeUp,
+        Icons.Outlined.GraphicEq,
         model.sfxEnabled,
         Modifier.testId(UiIds.SETTINGS_SFX),
     ) { model.sfxEnabled = it }

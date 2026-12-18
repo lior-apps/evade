@@ -27,10 +27,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.style.TextAlign
 import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
@@ -82,7 +82,7 @@ private fun ScoreOverlay(
     Column(Modifier.fillMaxWidth().padding(Space.item)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                "${state?.score?.toInt() ?: 0}",
+                (state?.score?.toLong() ?: 0L).grouped(),
                 color = Accent,
                 style = Title,
                 modifier = Modifier.testId(UiIds.PLAY_SCORE),
@@ -93,7 +93,7 @@ private fun ScoreOverlay(
                     Text("×${state.activeEffects.multiplierValue.toInt()}", color = Accent, style = Title)
                 }
                 IconButton(onClick = onExit, modifier = Modifier.testId(UiIds.PLAY_EXIT)) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Exit", tint = Color.White.copy(alpha = 0.8f))
+                    Icon(Icons.Outlined.Close, contentDescription = "Exit", tint = Ink.copy(alpha = 0.8f))
                 }
             }
         }
@@ -141,7 +141,7 @@ private fun GameOverDialog(
         val diamonds = session.diamondsEarned
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Game over", style = Title) },
+            title = { Text("Game over", style = Title, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
             text = { GameOverScore(score, best, diamonds) },
             shape = RectangleShape,
             confirmButton = {
@@ -172,17 +172,21 @@ private fun GameOverScore(
     best: Long,
     diamonds: Long,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
-        Text("$score", color = AccentText, style = Hero, modifier = Modifier.testId(UiIds.PLAY_FINAL_SCORE))
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Space.small),
+    ) {
+        Text(score.grouped(), color = AccentText, style = Hero, modifier = Modifier.testId(UiIds.PLAY_FINAL_SCORE))
         Text(
-            "Best $best",
+            "Best ${best.grouped()}",
             style = Title,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testId(UiIds.PLAY_BEST),
         )
         if (diamonds > 0) {
             Text(
-                "+$diamonds diamonds",
+                "+${diamonds.grouped()} diamonds",
                 color = AccentText,
                 style = Title,
                 modifier = Modifier.testId(UiIds.PLAY_DIAMONDS_EARNED),
@@ -223,7 +227,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.PlayArea(
                 "Hold and drag to play",
                 Modifier.align(Alignment.Center),
                 style = Title,
-                color = Color.White,
+                color = Ink,
             )
         }
     }

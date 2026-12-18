@@ -28,14 +28,10 @@ appId: ${APP_ID}
     visible:
       id: settings.handedness
     timeout: 10000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          id: settings.help.handedness
-      - tapOn:
-          id: help.done
+- tapOn:
+    id: settings.help.handedness
+- tapOn:
+    id: help.done
 - tapOn:
     id: settings.unlock
 - extendedWaitUntil:

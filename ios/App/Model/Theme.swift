@@ -70,6 +70,8 @@ enum Space {
     static let item: CGFloat = 16
     static let small: CGFloat = 10
     static let gutter: CGFloat = 6
+    /// Text stacked under text inside one row or tile (name over state, number over caption).
+    static let tight: CGFloat = 4
 }
 
 /// Art aspect ratios (DESIGN.md "Art"): banner 5:2, onboarding stage 4:3, shop tile 3:2.

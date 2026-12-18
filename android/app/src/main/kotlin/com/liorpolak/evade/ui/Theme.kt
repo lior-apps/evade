@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.liorpolak.evade.R
@@ -80,6 +81,9 @@ val Title = TextStyle(fontFamily = Display, fontSize = 26.sp, lineHeight = 30.sp
 /** The tracked uppercase Barlow label: group labels, chips, tile states, button labels. Callers upper-case the text. */
 val Label = TextStyle(fontFamily = Display, fontSize = 17.sp, lineHeight = 20.sp, letterSpacing = 1.2.sp)
 
+/** Menu links and Skip: Roboto semibold, the same role as iOS `Theme.link` (.subheadline semibold). */
+val Link = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+
 /** Spacing and shape (DESIGN.md "Space and shape"). Every corner is square. */
 object Space {
     val margin = 24.dp
@@ -88,14 +92,20 @@ object Space {
     val item = 16.dp
     val small = 10.dp
     val gutter = 6.dp
+
+    /** Text stacked under text inside one row or tile (name over state, number over caption). */
+    val tight = 4.dp
 }
 
 /** The screen column: readable width, centred, with the screen margin. Apply after scrolling. */
 fun Modifier.screenColumn(): Modifier =
     fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
-        .widthIn(max = Space.content)
+        .widthIn(max = Space.content + Space.margin * 2)
         .padding(horizontal = Space.margin)
+
+/** Grouped digits in the device locale ("1,500"), as SwiftUI prints an interpolated integer on iOS. */
+fun Long.grouped(): String = "%,d".format(this)
 
 /** Art aspect ratios (DESIGN.md "Art"): banner 5:2, onboarding stage 4:3, shop tile 3:2. */
 object Art {

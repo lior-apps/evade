@@ -20,7 +20,7 @@ appId: ${APP_ID}
     id: play.best
 - assertVisible:
     id: play.finalScore
-    text: '[0-9]+'
+    text: '[0-9][0-9,]*'
 - scrollUntilVisible:
     element:
       id: play.share

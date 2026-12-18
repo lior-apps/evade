@@ -37,19 +37,19 @@ fun MainMenuScreen(
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         HazardField(BACKDROP, model.data.commerce.equipped, radius = 16.dp, alpha = 0.22f)
         Column(Modifier.fillMaxSize().screenColumn().padding(vertical = Space.item)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Evade", style = Headline)
+            Row(Modifier.fillMaxWidth()) {
+                Text("Evade", style = Headline, modifier = Modifier.alignByBaseline())
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { navigator.open(ShopKey) }, modifier = Modifier.testId(UiIds.MENU_BALANCE)) {
+                TextButton(onClick = { navigator.open(ShopKey) }, modifier = Modifier.alignByBaseline().testId(UiIds.MENU_BALANCE)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.gutter)) {
                         DiamondMark(14.dp)
-                        Text("${model.balance}", color = AccentText, style = Title)
+                        Text(model.balance.grouped(), color = AccentText, style = Title)
                     }
                 }
             }
             if (model.bestScore > 0) {
                 Text(
-                    "Best ${model.bestScore}",
+                    "Best ${model.bestScore.grouped()}",
                     color = AccentText,
                     style = Title,
                     modifier = Modifier.testId(UiIds.MENU_BEST),
@@ -74,7 +74,7 @@ private fun MenuLink(
     onClick: () -> Unit,
 ) {
     TextButton(onClick, Modifier.heightIn(min = 48.dp).testId(id)) {
-        Text(title, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleSmall)
+        Text(title, color = MaterialTheme.colorScheme.onBackground, style = Link)
     }
 }
 

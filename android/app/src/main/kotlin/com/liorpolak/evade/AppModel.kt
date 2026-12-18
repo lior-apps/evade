@@ -115,6 +115,22 @@ class AppModel(
         return amount
     }
 
+    /**
+     * UI-test fixture (`--ez uitest true --es scores_fixture seeded`): four past runs so High scores, the menu and the
+     * shop show data in captures. Fixed tx ids keep it idempotent; it never runs outside offline UI tests.
+     */
+    fun seedScoresFixture() {
+        if (data.highscores.isNotEmpty()) return
+        listOf(1840L, 1325L, 960L, 410L).forEachIndexed { index, score ->
+            val date =
+                java.time.Instant
+                    .now()
+                    .minus(java.time.Duration.ofDays(index + 1L))
+                    .toString()
+            grantScoreShards(score, "tx:fixture:score-$index", date)
+        }
+    }
+
     fun buyCosmetic(
         category: CosmeticCategory,
         id: String,

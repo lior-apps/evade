@@ -119,6 +119,16 @@ final class AppModel {
         return amount
     }
 
+    /// UI-test fixture (`-uitest -scores_fixture seeded`): four past runs so High scores, the menu and the shop show
+    /// data in captures. Fixed tx ids keep it idempotent; it never runs outside offline UI tests.
+    func seedScoresFixture() {
+        guard data.highscores.isEmpty else { return }
+        for (index, score) in [Int64(1840), 1325, 960, 410].enumerated() {
+            let date = Date().addingTimeInterval(-Double(index + 1) * 86400).ISO8601Format()
+            grantScoreShards(score: score, txId: "tx:fixture:score-\(index)", dateISO: date)
+        }
+    }
+
     func buyCosmetic(category: CosmeticCategory, id: String) -> Bool {
         let now = UInt64(Date().timeIntervalSince1970 * 1000)
         let tx = "tx:cosmetic:\(category)-\(id)-\(now)"

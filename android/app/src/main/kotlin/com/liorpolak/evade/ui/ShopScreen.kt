@@ -223,7 +223,7 @@ private fun CosmeticTile(
             showsEnemies = category == CosmeticCategory.ENEMY_THEME,
             playerRadius = 14.dp,
         )
-        Column(Modifier.padding(Space.small), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(Space.small), verticalArrangement = Arrangement.spacedBy(Space.tight)) {
             Text(
                 item.name,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -247,10 +247,10 @@ private fun TileStatus(
             isEquipped -> "EQUIPPED" to AccentText
             owned -> "EQUIP" to MaterialTheme.colorScheme.onSurfaceVariant
             item.price == 0u -> "FREE" to MaterialTheme.colorScheme.onSurface
-            affordable -> "${item.price}" to MaterialTheme.colorScheme.onSurface
-            else -> "${item.price}" to MaterialTheme.colorScheme.onSurfaceVariant
+            affordable -> item.price.toLong().grouped() to MaterialTheme.colorScheme.onSurface
+            else -> item.price.toLong().grouped() to MaterialTheme.colorScheme.onSurfaceVariant
         }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.tight)) {
         if (!owned && item.price > 0u) DiamondMark(9.dp)
         Text(label, color = color, style = Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -333,7 +333,7 @@ private fun PackButton(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.gutter)) {
             DiamondMark(14.dp)
-            Text("${pack.shards}", color = AccentText, style = Title)
+            Text(pack.shards.toLong().grouped(), color = AccentText, style = Title)
         }
         if (busy) CircularProgressIndicator(Modifier.size(20.dp)) else Text("BUY", style = Label)
     }

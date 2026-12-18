@@ -74,7 +74,7 @@ private fun Hero(best: HighscoreEntry) {
         HazardShape("star", Accent.copy(alpha = 0.12f), 150.dp, Modifier.align(Alignment.TopEnd).offset(26.dp, (-18).dp))
         Column(Modifier.padding(Space.item)) {
             GroupLabel("Your best")
-            Text("${best.score}", color = AccentText, style = Hero, maxLines = 1)
+            Text(best.score.grouped(), color = AccentText, style = Hero, maxLines = 1)
             Text(relative(best.date), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -102,9 +102,9 @@ private fun ScoreRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.widthIn(min = 28.dp),
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.gutter)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("${entry.score}", style = Title, modifier = Modifier.weight(1f))
+                Text(entry.score.grouped(), style = Title, modifier = Modifier.weight(1f))
                 Text(relative(entry.date), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box(Modifier.fillMaxWidth().height(3.dp).background(ink.copy(alpha = 0.08f))) {

@@ -125,7 +125,7 @@ private fun StepTabs(
             Text(
                 "Skip",
                 color = if (last) Color.Transparent else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.titleSmall,
+                style = Link,
             )
         }
     }
@@ -246,7 +246,7 @@ private fun DodgeStage(skin: EquippedCosmetics) {
             listOf("SLOW", "FAST", "FASTEST").forEachIndexed { index, label ->
                 Row(
                     Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(label, color = Ink, style = Label)
@@ -278,17 +278,17 @@ private fun PickupsStage() {
 @Composable
 private fun DiamondsStage() {
     val art = rememberPlayfieldArt()
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.gutter)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             Text("100", color = Ink, style = Headline)
             Text("PTS", color = Ink.copy(alpha = 0.7f), style = Label, modifier = Modifier.padding(bottom = Space.small))
         }
         Icon(Icons.Filled.ArrowDownward, null, tint = Ink.copy(alpha = 0.7f))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.item)) {
             DiamondMark(40.dp)
             Text("1", color = Accent, style = Headline)
         }
-        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.padding(top = Space.item), horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             listOf("cyan", "pink", "orange", "purple", "ice").forEach {
                 Box(Modifier.size(22.dp).background(art.color("player.$it"), CircleShape))
             }
@@ -305,12 +305,12 @@ private fun Pickup(
     modifier: Modifier,
     text: Color = color,
 ) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.item)) {
         Box(Modifier.scale(scale), contentAlignment = Alignment.Center) {
             HazardShape("octagon", color, 96.dp)
             Icon(icon, null, tint = Color.Black, modifier = Modifier.size(36.dp))
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.tight)) {
             lines.forEach { Text(it, color = text, style = Label) }
         }
     }

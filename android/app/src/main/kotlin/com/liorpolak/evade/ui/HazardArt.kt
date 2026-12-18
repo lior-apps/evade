@@ -239,7 +239,7 @@ fun PrimaryButton(
     Box(
         modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .heightIn(min = 72.dp)
             .background(Accent)
             .clickable(role = Role.Button, onClick = onClick)
             .testId(testId),

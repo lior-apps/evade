@@ -88,7 +88,7 @@ struct HighScoresView: View {
                 .displayLabel()
                 .foregroundStyle(theme.inkSecondary)
                 .frame(minWidth: 28, alignment: .leading)
-            VStack(spacing: 6) {
+            VStack(spacing: Space.gutter) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(entry.score)").font(Theme.title)
                     Spacer()

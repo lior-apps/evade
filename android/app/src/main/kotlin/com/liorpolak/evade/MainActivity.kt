@@ -26,6 +26,7 @@ class MainActivity : AppCompatActivity() {
         val app = application as? EvadeApplication ?: return
         val graph = app.graph(intent.launchOptions(BuildConfig.DEBUG))
         graph.startAccounts(this)
+        if (graph.options.uiTest && intent.getStringExtra("scores_fixture") == "seeded") graph.model.seedScoresFixture()
         setContent {
             EvadeTheme(graph.model.appearance) {
                 RootScreen(graph, openPlay, openSettings)

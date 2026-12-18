@@ -39,7 +39,7 @@ struct PlayView: View {
             if !session.touching, session.state?.isGameOver != true, session.state?.hasStarted != true {
                 Text("Hold and drag to play")
                     .font(Theme.title)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.bone)
                     .allowsHitTesting(false)
             }
         }
@@ -96,7 +96,7 @@ struct PlayView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.headline)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(Theme.bone.opacity(0.8))
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }

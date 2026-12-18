@@ -172,7 +172,7 @@ private struct OnboardingStage: View {
                 }
             HStack {
                 ForEach(Array(["Slow", "Fast", "Fastest"].enumerated()), id: \.offset) { index, label in
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.small) {
                         Text(label).displayLabel()
                         SpeedMeter(level: index + 1, tint: Theme.bone)
                     }
@@ -201,13 +201,13 @@ private struct OnboardingStage: View {
     }
 
     private func pickup(_ shape: String, _ color: Color, symbol: String, lines: [String], scale: Double) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Space.item) {
             HazardShape(name: shape)
                 .fill(color)
                 .overlay { Image(systemName: symbol).font(.title.weight(.heavy)).foregroundStyle(.black) }
                 .frame(width: 96, height: 96)
                 .scaleEffect(scale)
-            VStack(spacing: 4) {
+            VStack(spacing: Space.tight) {
                 ForEach(lines, id: \.self) { Text($0) }
             }
             .displayLabel()
@@ -217,23 +217,23 @@ private struct OnboardingStage: View {
     }
 
     private func diamonds(_ skin: PlayfieldSkin) -> some View {
-        VStack(spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(spacing: Space.gutter) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.small) {
                 Text("100").font(Theme.headline)
                 Text("Pts").displayLabel().opacity(0.7)
             }
             .foregroundStyle(Theme.bone)
             Image(systemName: "arrow.down").font(.title2.weight(.bold)).foregroundStyle(Theme.bone.opacity(0.7))
-            HStack(spacing: 14) {
+            HStack(spacing: Space.item) {
                 DiamondMark(size: 40)
                 Text("1").font(Theme.headline).foregroundStyle(Theme.accent)
             }
-            HStack(spacing: 10) {
+            HStack(spacing: Space.small) {
                 ForEach(["cyan", "pink", "orange", "purple", "ice"], id: \.self) { id in
                     Circle().fill(PlayfieldArt.palette("player." + id)[0]).frame(width: 22, height: 22)
                 }
             }
-            .padding(.top, 18)
+            .padding(.top, Space.item)
         }
         .minimumScaleFactor(0.6)
     }

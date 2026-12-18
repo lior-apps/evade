@@ -139,12 +139,12 @@ struct ShopView: View {
                     playerRadius: 14
                 )
                 .aspectRatio(Art.tile, contentMode: .fit)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.tight) {
                     Text(item.name)
                         .font(.footnote.weight(.semibold))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 4) {
+                    HStack(spacing: Space.tight) {
                         if !owned, item.price > 0 { DiamondMark(size: 9) }
                         Text(isEquipped ? "Equipped" : owned ? "Equip" : item.price == 0 ? "Free" : "\(item.price)")
                             .displayLabel()

@@ -23,16 +23,23 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settings.appearance")
 
-                Picker(selection: Binding(
-                    get: { model.handedness },
-                    set: { model.handedness = $0 }
-                )) {
-                    Text("Right").tag("right")
-                    Text("Left").tag("left")
-                } label: {
-                    SettingLabel("Handedness", "hand.raised")
+                HStack {
+                    Picker(selection: Binding(
+                        get: { model.handedness },
+                        set: { model.handedness = $0 }
+                    )) {
+                        Text("Right").tag("right")
+                        Text("Left").tag("left")
+                    } label: {
+                        SettingLabel("Handedness", "hand.raised")
+                    }
+                    .accessibilityIdentifier("settings.handedness")
+                    HelpButton(
+                        topic: "Handedness",
+                        text: "Right-handed puts primary controls on the right; left-handed mirrors them.",
+                        id: "settings.help.handedness"
+                    )
                 }
-                .accessibilityIdentifier("settings.handedness")
 
                 Toggle(isOn: Binding(
                     get: { model.musicEnabled },
@@ -64,12 +71,12 @@ struct SettingsView: View {
 
                 ReplayTutorialRow()
             } header: {
-                Text("Preferences")
+                header("Preferences")
             }
 
-            Section("Privacy") { PrivacyRows() }
-            Section("Support") { SupportRows(identity: EvadeApp.identity) }
-            Section("Purchases") { RestoreRow() }
+            Section { PrivacyRows() } header: { header("Privacy") }
+            Section { SupportRows(identity: EvadeApp.identity) } header: { header("Support") }
+            Section { RestoreRow() } header: { header("Purchases") }
             Section {
                 Button(role: .destructive) {
                     confirmReset = true
@@ -78,10 +85,12 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settings.reset")
             }
-            Section("About") { AboutRows(identity: EvadeApp.identity, icon: "shield.fill") }
+            Section { AboutRows(identity: EvadeApp.identity, icon: "shield.fill") } header: { header("About") }
         }
         .listStyle(.insetGrouped)
         .contentMargins(.horizontal, Space.margin, for: .scrollContent)
+        .frame(maxWidth: Space.content + 2 * Space.margin)
+        .frame(maxWidth: .infinity)
         .scrollContentBackground(.hidden)
         .background(theme.background)
         .navigationTitle("Settings")
@@ -97,6 +106,11 @@ struct SettingsView: View {
             Text("Scores and settings will reset. Diamonds and owned cosmetics will be kept.")
         }
         .trackScreen("Settings", class: "SettingsView")
+    }
+
+    /// The kit's Plan and Account headers: ink `.headline`, not the default grey footnote caps.
+    private func header(_ title: String) -> some View {
+        Text(title).font(.headline).foregroundStyle(theme.ink)
     }
 
     private func soundtrackLabel(_ id: String) -> String {

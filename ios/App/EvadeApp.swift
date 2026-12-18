@@ -39,6 +39,7 @@ struct EvadeApp: App {
         let defaults = evadeDefaultFlags()
         let monetization = Monetization(flags: RemoteFlags.resolve(defaults: defaults))
         let offline = LaunchFlags.offline
+        if offline, UserDefaults.standard.string(forKey: "scores_fixture") == "seeded" { model.seedScoresFixture() }
         if !offline { GameCenter.shared.authenticate() }
         let purchases = Purchases(
             ids: evadeProductIds(),
