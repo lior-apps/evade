@@ -4,22 +4,33 @@ import AppKitUI
 import Foundation
 import Observation
 
-/// Owns the arcade tick, continue/game-over flags and score recording for `PlayView`.
+/// Owns the arcade tick, the continue/game-over sheet and score recording for `PlayView`.
 @MainActor
 @Observable
 final class PlaySession {
+    /// What the one sheet over the run shows. Continue turns into game over inside the same presentation: two
+    /// sheets on one view raced (the second could not present while the first was still leaving).
+    enum Sheet {
+        case continueRun
+        case gameOver
+    }
+
     var arcade: Arcade?
     var state: GameState?
     private(set) var trail: [Position] = []
     var touching = false
-    var showContinue = false
-    var showGameOver = false
+    var sheet: Sheet?
+    /// Menu was tapped on game over: `PlayView` leaves once the sheet has finished going away.
+    private(set) var leavesAfterSheet = false
     var continueUsed = false
     var continueSecondsLeft = 5
     var diamondsEarned: Int64 = 0
     var size: CGSize = .zero
 
     private var lastTick: Date?
+    /// The run ended; the monetization machine hears about it once the game-over sheet is gone, so its paywall,
+    /// interstitial or rating prompt never presents over (or under) the sheet.
+    private var sessionEndPending = false
     private var continueTask: Task<Void, Never>?
     private let audio = GameAudio()
     private let model: AppModel
@@ -38,11 +49,14 @@ final class PlaySession {
         model.handedness == "left" ? .left : .right
     }
 
+    var showContinue: Bool { sheet == .continueRun }
+    var showGameOver: Bool { sheet == .gameOver }
+
     func bootstrap() {
         audio.prepare()
         continueUsed = false
-        showContinue = false
-        showGameOver = false
+        sheet = nil
+        leavesAfterSheet = false
         diamondsEarned = 0
     }
 
@@ -59,7 +73,7 @@ final class PlaySession {
     }
 
     func tick(_ date: Date) {
-        guard let arcade, touching, !showContinue, !showGameOver else {
+        guard let arcade, touching, sheet == nil else {
             lastTick = date
             return
         }
@@ -102,8 +116,8 @@ final class PlaySession {
     func watchContinue() async {
         cancelContinueCountdown()
         let earned = await ads.watchForOneTimeUse("continue")
-        showContinue = false
         if earned {
+            sheet = nil
             continueUsed = true
             arcade?.continueRun(nowMs: Self.nowMs())
             state = arcade?.state()
@@ -115,7 +129,6 @@ final class PlaySession {
 
     func giveUp() {
         cancelContinueCountdown()
-        showContinue = false
         finishGame()
     }
 
@@ -142,7 +155,7 @@ final class PlaySession {
 
     func retry() {
         trail.removeAll(keepingCapacity: true)
-        showGameOver = false
+        sheet = nil
         continueUsed = false
         touching = false
         lastTick = nil
@@ -154,6 +167,21 @@ final class PlaySession {
         state = arcade?.state()
     }
 
+    /// Game over → Menu: close the sheet first; `PlayView` pops in the sheet's `onDismiss`. Popping while the sheet
+    /// was still up left it hanging over the menu for most of a second.
+    func goToMenu() {
+        leave(natural: false)
+        leavesAfterSheet = true
+        sheet = nil
+    }
+
+    /// The sheet finished going away (Retry, Menu or a continued run).
+    func sheetDismissed() {
+        guard sessionEndPending else { return }
+        sessionEndPending = false
+        endSession()
+    }
+
     func leave(natural: Bool) {
         cancelContinueCountdown()
         audio.stopMusic()
@@ -162,11 +190,11 @@ final class PlaySession {
     }
 
     private func handleDeath() {
-        guard !showGameOver, !showContinue else { return }
+        guard sheet == nil else { return }
         audio.playExplosion(sfx: model.sfxEnabled)
         if model.hapticsEnabled { Haptics.reject(true) }
         if !continueUsed, ads.rewardedAvailable {
-            showContinue = true
+            sheet = .continueRun
         } else {
             finishGame()
         }
@@ -176,8 +204,8 @@ final class PlaySession {
         audio.playGameOver(sfx: model.sfxEnabled)
         audio.stopMusic()
         recordScore()
-        endSession()
-        showGameOver = true
+        sessionEndPending = true
+        sheet = .gameOver
     }
 
     private func endSession() {

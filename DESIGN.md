@@ -83,12 +83,25 @@ drifting hazards.
 | Role | Shape | Use |
 |---|---|---|
 | primary | accent fill, square, 72 high, `title` | Play, Next, Retry, Watch ad |
-| secondary | 2 pt ink outline, square, 52 high, `label` | Game Center leaderboard, Share score, Menu, End run |
+| secondary | 2 pt ink outline, square, 52 high, `label` | Game Center leaderboard, Share score, Menu, End run; the main menu's Shop, High scores, How to play, Settings |
 | chip | surface fill or accent when selected, square, 44 high, `label` | shop categories |
-| link | plain text, `link` | menu secondary row, Skip |
+| link | plain text, `link` | Skip |
+
+Main menu: Play and the four secondary buttons stack full width at the bottom of the column, `small` (10) apart. The
+secondary buttons there sit on a ground fill so the drifting hazards pass behind their labels; the column scrolls when
+landscape or large type would clip it.
+
+## Pickups
+
+The green booster and red debuff octagons (`booster`, `debuff` in `Playfield.properties`) twinkle: radius 28 grows and
+shrinks by 14% on a 900 ms sine of play time, with a radial glow of the same colour out to 1.9 × the radius whose
+strength breathes 0.25–0.75 with it. One gradient fill and one octagon per pickup, the same numbers on both canvases.
+Reduce Motion (iOS) or animations off (Android): the static glow at 0.5, no pulse. This is the field's only glow besides
+the player's equipped glow cosmetic.
 
 ## Sheets
 
-iOS: continue and game over are sheets over the run; onboarding stays a full-screen cover (first-run, immersive live
+iOS: continue and game over are one sheet over the run (its content switches; two sheets on one view raced), not
+swipe-dismissable, and Menu pops only once the sheet has gone; onboarding stays a full-screen cover (first-run, immersive live
 field; Android draws it full screen too). Android: continue and game over stay Material alert dialogs (blocking choice),
 styled with the same tokens.

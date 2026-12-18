@@ -11,6 +11,7 @@ struct PlayView: View {
     @Environment(Ads.self) private var ads
     @Environment(\.dismiss) private var dismiss
     @Environment(\.shellTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var session: PlaySession?
 
@@ -28,9 +29,7 @@ struct PlayView: View {
         }
     }
 
-    @ViewBuilder
     private func playContent(_ session: PlaySession) -> some View {
-        @Bindable var session = session
         ZStack {
             skin.ground.ignoresSafeArea()
             field(session)
@@ -47,15 +46,42 @@ struct PlayView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
         .onDisappear { session.leave(natural: false) }
-        .sheet(isPresented: $session.showContinue) { continueSheet(session) }
-        .sheet(isPresented: $session.showGameOver) { gameOverSheet(session) }
+        // One sheet for continue and game over; Menu pops only after it has gone (see `PlaySession.goToMenu`).
+        .sheet(isPresented: sheetShown(session), onDismiss: { sheetGone(session) }, content: { sheet(session) })
         .trackScreen("Play", class: "PlayView")
     }
 
+    private func sheet(_ session: PlaySession) -> some View {
+        Group {
+            switch session.sheet {
+            case .continueRun: continueSheet(session)
+            case .gameOver, nil: gameOverSheet(session)
+            }
+        }
+        .presentationDetents([.medium, .large])
+        // A swipe-down left a dead field behind; the sheet's own buttons are the way out (Android: dialogs).
+        .interactiveDismissDisabled()
+    }
+
+    private func sheetGone(_ session: PlaySession) {
+        session.sheetDismissed()
+        if session.leavesAfterSheet { dismiss() }
+    }
+
+    private func sheetShown(_ session: PlaySession) -> Binding<Bool> {
+        Binding(get: { session.sheet != nil }, set: { if !$0 { session.sheet = nil } })
+    }
+
     private func field(_ session: PlaySession) -> some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: session.showContinue || session.showGameOver)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: session.sheet != nil)) { context in
             Canvas { ctx, _ in
-                skin.draw(ctx, state: session.state, trail: session.trail, time: context.date.timeIntervalSinceReferenceDate)
+                skin.draw(
+                    ctx,
+                    state: session.state,
+                    trail: session.trail,
+                    time: context.date.timeIntervalSinceReferenceDate,
+                    still: reduceMotion
+                )
             }
             .background(
                 GeometryReader { geo in
@@ -125,7 +151,6 @@ struct PlayView: View {
                 .accessibilityIdentifier("play.giveUp")
         }
         .padding(Space.margin)
-        .presentationDetents([.medium, .large])
         .onAppear { session.startContinueCountdown() }
         .onDisappear { session.cancelContinueCountdown() }
     }
@@ -159,16 +184,12 @@ struct PlayView: View {
                 }
                 .buttonStyle(.secondary)
                 .accessibilityIdentifier("play.share")
-                Button("Menu") {
-                    session.leave(natural: false)
-                    dismiss()
-                }
-                .buttonStyle(.secondary)
-                .accessibilityIdentifier("play.menu")
+                Button("Menu") { session.goToMenu() }
+                    .buttonStyle(.secondary)
+                    .accessibilityIdentifier("play.menu")
             }
         }
         .padding(Space.margin)
-        .presentationDetents([.medium, .large])
     }
 }
 
