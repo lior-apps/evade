@@ -62,11 +62,8 @@ appId: ${APP_ID}
 - takeScreenshot: 18-paywall
 - tapOn:
     id: paywall.close
-- scrollUntilVisible:
-    element:
-      id: settings.restore
-    direction: DOWN
 - takeScreenshot: 04-settings
+# Replay tutorial sits in Preferences, just below the plan and account rows.
 - scrollUntilVisible:
     element:
       id: settings.replayTutorial
