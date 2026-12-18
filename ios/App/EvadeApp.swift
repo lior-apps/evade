@@ -31,6 +31,7 @@ struct EvadeApp: App {
     init() {
         // LaunchFlags.prepare configures Firebase when GoogleService-Info.plist is bundled.
         LaunchFlags.prepare()
+        Theme.styleNavigationTitles()
         let tutorial = Tutorial(app: "evade")
         let model = AppModel()
         let sync = EvadeAccountSync(model: model)

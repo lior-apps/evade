@@ -1,13 +1,16 @@
 package com.liorpolak.evade.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -70,23 +73,30 @@ fun RootScreen(
         }
     }
     // Single-tab scaffold (Evade is stack-based like iOS NavigationStack).
-    AppScaffold(
-        graph.shell,
-        navigator,
-        paywall,
-        bannerOn = { false },
-        modifier = Modifier.semantics { testTagsAsResourceId = true },
-    ) { key ->
-        NavEntry(key) {
-            when (key) {
-                MenuKey -> MainMenuScreen(graph, navigator)
-                ShopKey -> ShopScreen(graph, navigator)
-                SettingsKey -> SettingsScreen(graph, navigator)
-                ScoresKey -> HighScoresScreen(graph, navigator)
-                InstructionsKey -> InstructionsScreen(navigator)
-                PlayKey -> PlayScreen(graph, navigator)
-                else -> MainMenuScreen(graph, navigator)
+    Box(Modifier.fillMaxSize()) {
+        AppScaffold(
+            graph.shell,
+            navigator,
+            paywall,
+            bannerOn = { false },
+            modifier = Modifier.semantics { testTagsAsResourceId = true },
+        ) { key ->
+            NavEntry(key) {
+                when (key) {
+                    MenuKey -> MainMenuScreen(graph, navigator)
+                    ShopKey -> ShopScreen(graph, navigator)
+                    SettingsKey -> SettingsScreen(graph, navigator)
+                    ScoresKey -> HighScoresScreen(graph, navigator)
+                    InstructionsKey -> InstructionsScreen(graph, navigator)
+                    PlayKey -> PlayScreen(graph, navigator)
+                    else -> MainMenuScreen(graph, navigator)
+                }
             }
+        }
+        // Onboarding is the full-screen first run (and Settings > Replay tutorial); the kit's TutorialState marks it seen.
+        val tutorial = graph.shell.tutorial
+        if (tutorial.showing) {
+            OnboardingScreen(tutorial, graph.model.data.commerce.equipped) { navigator.open(PlayKey) }
         }
     }
 }
@@ -97,13 +107,16 @@ internal fun EvadeTopBar(
     title: String,
     navigator: AppNavigator,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
-    TopAppBar(
+    // The large bar's headline role is Barlow Condensed (Theme.kt), so titles match the iOS large titles.
+    LargeTopAppBar(
         title = { Text(title) },
         navigationIcon = {
             IconButton(onClick = navigator::back, modifier = modifier) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
             }
         },
+        actions = actions,
     )
 }

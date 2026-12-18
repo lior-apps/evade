@@ -5,13 +5,6 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(Tutorial.self) private var tutorial
 
-    private var steps: [TutorialStep] {
-        [
-            TutorialStep("Drag to dodge the shapes and keep your finger down."),
-            TutorialStep("Collect green octagons and avoid red ones.")
-        ]
-    }
-
     var body: some View {
         @Bindable var model = model
         @Bindable var tutorial = tutorial
@@ -24,6 +17,7 @@ struct RootView: View {
                     }
                 }
         }
-        .tutorial(steps: steps, isPresented: $tutorial.isPresented)
+        // Onboarding is the full-screen first run (and Settings > Replay tutorial); the kit's Tutorial marks it seen.
+        .fullScreenCover(isPresented: $tutorial.isPresented) { OnboardingView() }
     }
 }

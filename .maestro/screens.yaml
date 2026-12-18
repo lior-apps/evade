@@ -14,26 +14,8 @@ appId: ${APP_ID}
 - tapOn:
     id: menu.instructions
 - takeScreenshot: 10-instructions
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          id: instructions.help.controlsText
-      - takeScreenshot: 11-controls-help
-      - tapOn:
-          id: help.done
-      - scrollUntilVisible:
-          element:
-            id: instructions.help.enlarge
-          direction: DOWN
-      - takeScreenshot: instructions-items
-      - tapOn:
-          id: instructions.help.shield
-      - assertVisible:
-          id: help.done
-      - tapOn:
-          id: help.done
+- scroll
+- takeScreenshot: 11-instructions-items
 - tapOn:
     text: 'Back'
 - tapOn:
@@ -44,6 +26,7 @@ appId: ${APP_ID}
     direction: DOWN
 - tapOn:
     id: settings.replayTutorial
+# Onboarding replays as four full-screen steps; Play on the last one starts a run.
 - assertVisible:
     id: tutorial.step.1
 - takeScreenshot: 12-tutorial-move
@@ -51,8 +34,20 @@ appId: ${APP_ID}
     id: tutorial.next
 - assertVisible:
     id: tutorial.step.2
-- takeScreenshot: 13-tutorial-items
+- takeScreenshot: 13-tutorial-dodge
+- tapOn:
+    id: tutorial.next
+- assertVisible:
+    id: tutorial.step.3
+- takeScreenshot: 14-tutorial-pickups
+- tapOn:
+    id: tutorial.next
+- assertVisible:
+    id: tutorial.step.4
+- takeScreenshot: 15-tutorial-diamonds
 - tapOn:
     id: tutorial.next
 - assertNotVisible:
     id: tutorial.next
+- assertVisible:
+    id: play.exit

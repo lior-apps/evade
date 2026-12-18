@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Hazard-field menu (DESIGN.md): drifting hazards, 64 pt title upper left, compact secondary row, 72 pt Play.
 struct MainMenuView: View {
+    private static let backdrop = HazardCrossing.field(15, speed: 0.04)
     @Environment(AppModel.self) private var model
     @Environment(\.shellTheme) private var theme
 
@@ -35,16 +36,9 @@ struct MainMenuView: View {
                 PlayView()
             } label: {
                 Text("Play")
-                    .font(theme.display(.title, size: 32))
-                    .foregroundStyle(Theme.onAccent)
-                    .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(Theme.accent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.primary)
             .accessibilityIdentifier("menu.play")
-            // Both steps explain the run that Play starts.
-            .tutorialTip(0)
-            .tutorialTip(1)
             ViewThatFits {
                 HStack(spacing: 0) { secondary }
                 VStack(alignment: .leading, spacing: 0) { secondary }
@@ -53,7 +47,7 @@ struct MainMenuView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 16)
-        .background { HazardDrift().ignoresSafeArea() }
+        .background { HazardField(crossings: Self.backdrop, radius: 16, opacity: 0.22).ignoresSafeArea() }
         .toolbar(.hidden, for: .navigationBar)
         .trackScreen("MainMenu", class: "MainMenuView")
     }
@@ -73,33 +67,5 @@ struct MainMenuView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .accessibilityIdentifier(id)
-    }
-}
-
-/// The equipped hazards drifting down behind the menu; still under Reduce Motion.
-private struct HazardDrift: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let shapes = ["triangle", "square", "diamond", "hexagon", "star"].flatMap { [$0, $0, $0] }
-
-    var body: some View {
-        let skin = PlayfieldSkin(model.data.commerce.equipped)
-        TimelineView(.animation(paused: reduceMotion)) { context in
-            Canvas { ctx, size in
-                let time = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-                for (index, shape) in Self.shapes.enumerated() {
-                    let seed = Double(index) + 1
-                    // Golden-ratio spread keeps the shapes apart without a random source.
-                    let x = (seed * 0.618).truncatingRemainder(dividingBy: 1) * size.width
-                    let y = ((seed * 0.37) + time * 0.02 * (1 + seed * 0.1)).truncatingRemainder(dividingBy: 1)
-                        * (size.height + 80) - 40
-                    let color = skin.enemies[index % skin.enemies.count].opacity(0.22)
-                    ctx.fill(PlayfieldArt.path(shape, Position(x: x, y: y), 12 + seed * 0.8), with: .color(color))
-                }
-            }
-        }
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
     }
 }
