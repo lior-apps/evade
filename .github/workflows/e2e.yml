@@ -1,0 +1,116 @@
+name: e2e
+on:
+  push:
+    branches: [stg]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            runner: xcode-27
+            target: e2e-ios
+          - device: ipad
+            runner: xcode-27
+            target: e2e-ipad
+          - device: android-phone
+            runner: ubuntu-latest
+            profile: pixel_7
+          - device: android-tablet
+            runner: ubuntu-latest
+            profile: pixel_tablet
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_VERSION: 2.13.0
+      RUSTUP_TOOLCHAIN: 1.99.1
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: kit
+        with:
+          app-id: ${{ vars.APP_KIT_APP_ID }}
+          private-key: ${{ secrets.APP_KIT_APP_KEY }}
+          owner: lior-apps
+          repositories: app-machine
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned app-machine
+        env:
+          KIT_TOKEN: ${{ steps.kit.outputs.token }}
+        run: |
+          git -c url."https://x-access-token:${KIT_TOKEN}@github.com/".insteadOf=git@github.com: submodule update --init app-machine
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            app-machine/app-kit/target
+            ios/build/SourcePackages
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: e2e-${{ runner.os }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('app-machine/app-kit/Cargo.lock', 'ios/project.yml', 'android/**/*.gradle.kts') }}
+      - name: Install Rust and Maestro
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          curl -fsSL "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip" -o "$RUNNER_TEMP/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Run XCTest and Maestro
+        if: runner.os == 'macOS'
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          brew install xcodegen
+          make ${{ matrix.target }} XCODE_AUTH=
+      - name: Prepare Android
+        if: runner.os == 'Linux'
+        run: |
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+          sdkmanager "ndk;30.0.16248370" "platforms;android-37.2"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: runner.os == 'Linux'
+        with:
+          api-level: 36
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          target: google_apis
+          script: make e2e-android
+      - name: Require fresh store shots
+        run: |
+          dir=ios/build/maestro
+          if [[ "$RUNNER_OS" == Linux ]]; then dir=android/build/maestro; fi
+          find "$dir" -path '*/takeScreenshot/[0-9][0-9]-*.png' > shots.txt
+          test "$(wc -l < shots.txt)" -ge 5
+      - name: Record evidence
+        if: always()
+        run: |
+          echo "${GITHUB_SHA} ${{ matrix.device }} ${{ job.status }} ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" | tee summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ github.sha }}-${{ matrix.device }}-${{ github.run_attempt }}
+          retention-days: 14
+          path: |
+            summary.txt
+            shots.txt
+            ios/build/maestro
+            ios/build/Test.xcresult
+            ios/build/screenshots
+            android/build/maestro
+            ~/.maestro/tests
