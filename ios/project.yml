@@ -222,28 +222,12 @@ targets:
         BUNDLE_LOADER: $(TEST_HOST)
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Evade.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Evade
         TARGETED_DEVICE_FAMILY: "1"
-  EvadeUITests:
-    type: bundle.ui-testing
-    platform: iOS
-    sources:
-      - path: UITests
-      - path: App/Resources/Evade.storekit
-        buildPhase: resources
-    dependencies:
-      - target: Evade
-    settings:
-      base:
-        TARGETED_DEVICE_FAMILY: "1"
-        PRODUCT_BUNDLE_IDENTIFIER: com.liorpolak.evade.uitests
-        GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: Evade
 schemes:
   Evade:
     build:
       targets:
         Evade: all
         EvadeTests: [test]
-        EvadeUITests: [test]
     run:
       config: Debug
       storeKitConfiguration: App/Resources/Evade.storekit
@@ -253,6 +237,5 @@ schemes:
         "-uitest": true
       targets:
         - EvadeTests
-        - EvadeUITests
     archive:
       config: Release

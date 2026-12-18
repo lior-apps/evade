@@ -1,5 +1,6 @@
 APP := evade
 SCHEME := Evade
+SWIFT_FORMAT_PATHS = ios/App ios/Tests
 .DEFAULT_GOAL := check
 # Emulators only: Evade's Maestro run never takes the shared phone.
 export ANDROID_SERIAL ?= $(shell adb devices 2>/dev/null | awk 'NR>1 && $$2=="device" && $$1 ~ /^emulator/ {print $$1; exit}')
