@@ -1,7 +1,7 @@
 import AppKitUI
 import SwiftUI
 
-/// Hazard-field menu (DESIGN.md): drifting hazards, 64 pt title upper left, compact secondary row, 72 pt Play.
+/// Hazard-field menu (DESIGN.md): drifting hazards, the headline wordmark upper left, compact secondary row, primary Play.
 struct MainMenuView: View {
     private static let backdrop = HazardCrossing.field(15, speed: 0.04)
     @Environment(AppModel.self) private var model
@@ -11,27 +11,28 @@ struct MainMenuView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Evade")
-                    .font(theme.display(.largeTitle, size: 64))
+                    .font(Theme.headline)
                     .foregroundStyle(theme.ink)
                 Spacer()
                 NavigationLink {
                     ShopView()
                 } label: {
-                    Label("\(model.balance)", systemImage: "diamond.fill")
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(Theme.accent)
-                        .frame(minWidth: 44, minHeight: 44)
+                    HStack(spacing: Space.gutter) {
+                        DiamondMark(size: 14)
+                        Text("\(model.balance)").font(Theme.title.monospacedDigit()).foregroundStyle(Theme.accentText)
+                    }
+                    .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("\(model.balance) diamonds, shop")
                 .accessibilityIdentifier("menu.balance")
             }
             if model.bestScore > 0 {
                 Text("Best \(model.bestScore)")
-                    .font(theme.display(.title3, size: 22))
-                    .foregroundStyle(Theme.accent)
+                    .font(Theme.title)
+                    .foregroundStyle(Theme.accentText)
                     .accessibilityIdentifier("menu.best")
             }
-            Spacer(minLength: 24)
+            Spacer(minLength: Space.section)
             NavigationLink {
                 PlayView()
             } label: {
@@ -43,11 +44,17 @@ struct MainMenuView: View {
                 HStack(spacing: 0) { secondary }
                 VStack(alignment: .leading, spacing: 0) { secondary }
             }
-            .padding(.top, 8)
+            .padding(.top, Space.small)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 16)
-        .background { HazardField(crossings: Self.backdrop, radius: 16, opacity: 0.22).ignoresSafeArea() }
+        .frame(maxWidth: Space.content, alignment: .leading)
+        .padding(.horizontal, Space.margin)
+        .padding(.vertical, Space.item)
+        .frame(maxWidth: .infinity)
+        .background {
+            HazardField(crossings: Self.backdrop, radius: 16, opacity: 0.22)
+                .background(theme.background)
+                .ignoresSafeArea()
+        }
         .toolbar(.hidden, for: .navigationBar)
         .trackScreen("MainMenu", class: "MainMenuView")
     }
@@ -62,7 +69,7 @@ struct MainMenuView: View {
     private func link(_ title: String, id: String, destination: @escaping () -> some View) -> some View {
         NavigationLink(destination: destination) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(Theme.link)
                 .foregroundStyle(theme.ink)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }

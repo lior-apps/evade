@@ -14,7 +14,7 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: Space.gutter) {
                 ForEach(steps.indices, id: \.self) { index in
                     Button {
                         withAnimation(.snappy) { step = index }
@@ -29,15 +29,15 @@ struct OnboardingView: View {
                     .accessibilityLabel("Step \(index + 1) of \(steps.count)")
                 }
                 Button("Skip") { tutorial.isPresented = false }
-                    .font(.subheadline.weight(.semibold))
+                    .font(Theme.link)
                     .foregroundStyle(theme.inkSecondary)
                     .frame(minWidth: 44, minHeight: 44)
-                    .padding(.leading, 6)
+                    .padding(.leading, Space.gutter)
                     .opacity(isLast ? 0 : 1)
                     .disabled(isLast)
                     .testId(ShellID.tutorialSkip)
             }
-            .padding(.horizontal, 24)
+            .screenColumn()
 
             TabView(selection: $step) {
                 ForEach(steps.indices, id: \.self) { index in
@@ -48,8 +48,8 @@ struct OnboardingView: View {
 
             Button(isLast ? "Play" : "Next", action: advance)
                 .buttonStyle(.primary)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 8)
+                .screenColumn()
+                .padding(.bottom, Space.small)
                 .testId(ShellID.tutorialNext)
         }
         .background(theme.background.ignoresSafeArea())
@@ -78,7 +78,8 @@ private struct OnboardingPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             OnboardingStage(step: step)
-                .frame(maxWidth: .infinity, minHeight: 200, maxHeight: 380)
+                .aspectRatio(Art.stage, contentMode: .fit)
+                .frame(maxWidth: .infinity)
                 .clipped()
             // One Text per line: SwiftUI has no negative leading, and the display lines sit tight (DESIGN.md).
             VStack(alignment: .leading, spacing: -6) {
@@ -86,9 +87,9 @@ private struct OnboardingPage: View {
                     Text(line.text).foregroundStyle(line.color ?? theme.ink)
                 }
             }
-            .font(theme.display(.largeTitle, size: 60))
+            .font(Theme.headline)
             .textCase(.uppercase)
-            .padding(.top, 28)
+            .padding(.top, Space.section)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
@@ -96,11 +97,11 @@ private struct OnboardingPage: View {
             Text(detail)
                 .font(.body)
                 .foregroundStyle(theme.inkSecondary)
-                .padding(.top, 10)
-            Spacer(minLength: 16)
+                .padding(.top, Space.small)
+            Spacer(minLength: Space.item)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 16)
+        .padding(.top, Space.item)
+        .screenColumn()
     }
 
     private var headline: [(text: String, color: Color?)] {
@@ -108,7 +109,7 @@ private struct OnboardingPage: View {
         case .move: [("Hold", nil), ("& drag", nil)]
         case .dodge: [("Dodge", nil), ("the shapes", nil)]
         case .pickups: [("Green helps.", nil), ("Red hurts.", Theme.danger)]
-        case .diamonds: [("Score buys", nil), ("style", Theme.accent)]
+        case .diamonds: [("Score buys", nil), ("style", Theme.accentText)]
         }
     }
 
@@ -172,7 +173,7 @@ private struct OnboardingStage: View {
             HStack {
                 ForEach(Array(["Slow", "Fast", "Fastest"].enumerated()), id: \.offset) { index, label in
                     HStack(spacing: 8) {
-                        Text(label.uppercased()).font(theme.display(.body, size: 16)).tracking(1)
+                        Text(label).displayLabel()
                         SpeedMeter(level: index + 1, tint: Theme.bone)
                     }
                     .frame(maxWidth: .infinity)
@@ -203,14 +204,13 @@ private struct OnboardingStage: View {
         VStack(spacing: 16) {
             HazardShape(name: shape)
                 .fill(color)
-                .overlay { Image(systemName: symbol).font(.system(size: 30, weight: .heavy)).foregroundStyle(.black) }
+                .overlay { Image(systemName: symbol).font(.title.weight(.heavy)).foregroundStyle(.black) }
                 .frame(width: 96, height: 96)
                 .scaleEffect(scale)
             VStack(spacing: 4) {
-                ForEach(lines, id: \.self) { Text($0.uppercased()) }
+                ForEach(lines, id: \.self) { Text($0) }
             }
-            .font(theme.display(.body, size: 18))
-            .tracking(0.8)
+            .displayLabel()
             .foregroundStyle(color)
         }
         .frame(maxWidth: .infinity)
@@ -219,14 +219,14 @@ private struct OnboardingStage: View {
     private func diamonds(_ skin: PlayfieldSkin) -> some View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("100").font(theme.display(.body, size: 104))
-                Text("PTS").font(theme.display(.body, size: 22)).opacity(0.7)
+                Text("100").font(Theme.headline)
+                Text("Pts").displayLabel().opacity(0.7)
             }
             .foregroundStyle(Theme.bone)
             Image(systemName: "arrow.down").font(.title2.weight(.bold)).foregroundStyle(Theme.bone.opacity(0.7))
             HStack(spacing: 14) {
-                DiamondMark(size: 52)
-                Text("1").font(theme.display(.body, size: 92)).foregroundStyle(Theme.accent)
+                DiamondMark(size: 40)
+                Text("1").font(Theme.headline).foregroundStyle(Theme.accent)
             }
             HStack(spacing: 10) {
                 ForEach(["cyan", "pink", "orange", "purple", "ice"], id: \.self) { id in

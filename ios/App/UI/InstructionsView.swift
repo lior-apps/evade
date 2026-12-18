@@ -15,9 +15,9 @@ struct InstructionsView: View {
     var body: some View {
         let skin = PlayfieldSkin(model.data.commerce.equipped)
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: Space.section) {
                 group("Controls") {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.gutter) {
                         tile("Hold") {
                             ZStack {
                                 Circle().stroke(theme.ink.opacity(0.6), lineWidth: 2).frame(width: 30, height: 30)
@@ -34,21 +34,20 @@ struct InstructionsView: View {
                 }
 
                 group("Hazards") {
-                    VStack(spacing: 4) {
+                    VStack(spacing: Space.gutter) {
                         ForEach(Array(Self.speeds.enumerated()), id: \.offset) { level, speed in
-                            HStack(spacing: 14) {
+                            HStack(spacing: Space.item) {
                                 ForEach(Array(speed.shapes.enumerated()), id: \.offset) { index, shape in
                                     HazardShape(name: shape)
                                         .fill(skin.enemies[(level * 2 + index) % skin.enemies.count])
                                         .frame(width: 24, height: 24)
                                 }
-                                Text(speed.label.uppercased())
-                                    .font(theme.display(.title3, size: 20))
-                                    .tracking(0.8)
+                                Text(speed.label)
+                                    .displayLabel()
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 SpeedMeter(level: level + 1)
                             }
-                            .padding(.horizontal, 14)
+                            .padding(.horizontal, Space.item)
                             .frame(minHeight: 48)
                             .background(Theme.surface)
                             .accessibilityElement(children: .ignore)
@@ -58,7 +57,7 @@ struct InstructionsView: View {
                 }
 
                 group("Octagons") {
-                    HStack(alignment: .top, spacing: 6) {
+                    HStack(alignment: .top, spacing: Space.gutter) {
                         octagon(
                             PlayfieldArt.palette("booster")[0],
                             text: "+10 · Shield\n3× for 5 s",
@@ -75,65 +74,61 @@ struct InstructionsView: View {
                 }
 
                 group("Tips") {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: Space.small) {
                         tip("Stay near the centre.")
                         tip("Move early, not late.")
                         tip("Boxed in? Grab a shield.")
                     }
                 }
             }
-            .frame(maxWidth: 560, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity)
+            .padding(.bottom, Space.section)
+            .screenColumn()
         }
         .foregroundStyle(theme.ink)
         .background(theme.background.ignoresSafeArea())
         .navigationTitle("How to play")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .trackScreen("Instructions", class: "InstructionsView")
     }
 
     private func group(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.small) {
             GroupLabel(title)
             content()
         }
     }
 
     private func tile(_ label: String, tint: Color? = nil, @ViewBuilder icon: () -> some View) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.small) {
             icon().frame(height: 32)
-            Text(label.uppercased())
-                .font(theme.display(.headline, size: 18))
-                .tracking(0.6)
+            Text(label)
+                .displayLabel()
                 .multilineTextAlignment(.center)
         }
         .foregroundStyle(tint ?? theme.ink)
         .frame(maxWidth: .infinity, minHeight: 88)
-        .padding(.vertical, 8)
+        .padding(.vertical, Space.small)
         .background(Theme.surface)
         .accessibilityElement(children: .combine)
     }
 
     private func octagon(_ color: Color, text: String, label: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.small) {
             HazardShape(name: "octagon").fill(color).frame(width: 40, height: 40)
-            Text(text.uppercased())
-                .font(theme.display(.headline, size: 18))
-                .tracking(0.6)
+            Text(text)
+                .displayLabel()
                 .foregroundStyle(tint)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
+        .padding(Space.item)
         .background(Theme.surface)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(label): \(text.replacingOccurrences(of: "\n", with: ", "))")
     }
 
     private func tip(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.small) {
             DiamondMark(size: 10)
             Text(text).font(.body)
         }

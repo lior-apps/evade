@@ -102,7 +102,7 @@ struct EvadeApp: App {
                 .ads(ads)
                 .environment(\.shellTheme, Theme.shell)
                 .preferredColorScheme(model.appearance.scheme)
-                .tint(Theme.accent)
+                .tint(Theme.accentText)
         }
     }
 }

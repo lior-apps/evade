@@ -26,38 +26,31 @@ struct HighScoresView: View {
                     ForEach(Array(scores.enumerated().dropFirst()), id: \.offset) { index, entry in
                         row(index: index, entry: entry, best: best.score)
                     }
-                    .padding(.top, 4)
+                    .padding(.top, Space.small)
                 } else {
                     empty
                 }
             }
-            .frame(maxWidth: 560, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 24)
-            .frame(maxWidth: .infinity)
+            .padding(.bottom, Space.section)
+            .screenColumn()
         }
         .foregroundStyle(theme.ink)
         .background(theme.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             if gameCenter.isAuthenticated {
                 Button { gameCenter.showLeaderboard() } label: {
-                    Label("GAME CENTER LEADERBOARD", systemImage: "chart.bar")
-                        .font(theme.display(.title3, size: 20))
-                        .tracking(1)
-                        .foregroundStyle(theme.ink)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .overlay { Rectangle().strokeBorder(theme.ink, lineWidth: 2) }
+                    Label("Game Center leaderboard", systemImage: "chart.bar")
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 8)
+                .buttonStyle(.secondary)
+                .screenColumn()
+                .padding(.bottom, Space.small)
                 .background(theme.background)
                 .accessibilityLabel("View Game Center leaderboard")
                 .accessibilityIdentifier("scores.leaderboard")
             }
         }
         .navigationTitle("High scores")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .trackScreen("HighScores", class: "HighScoresView")
     }
 
@@ -65,8 +58,8 @@ struct HighScoresView: View {
         VStack(alignment: .leading, spacing: 0) {
             GroupLabel("Your best")
             Text("\(best.score)")
-                .font(theme.display(.largeTitle, size: 112))
-                .foregroundStyle(Theme.accent)
+                .font(Theme.hero)
+                .foregroundStyle(Theme.accentText)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
             Text(Self.when(best.date))
@@ -74,8 +67,7 @@ struct HighScoresView: View {
                 .foregroundStyle(theme.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 16)
+        .padding(Space.item)
         .background(alignment: .topTrailing) {
             HazardShape(name: "star")
                 .fill(Theme.accent.opacity(0.12))
@@ -91,14 +83,14 @@ struct HighScoresView: View {
     }
 
     private func row(index: Int, entry: HighscoreEntry, best: Int64) -> some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Space.item) {
             Text(String(format: "%02d", index + 1))
-                .font(theme.display(.headline, size: 16))
+                .displayLabel()
                 .foregroundStyle(theme.inkSecondary)
-                .frame(width: 26, alignment: .leading)
+                .frame(minWidth: 28, alignment: .leading)
             VStack(spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(entry.score)").font(theme.display(.title2, size: 26))
+                    Text("\(entry.score)").font(Theme.title)
                     Spacer()
                     Text(Self.when(entry.date)).font(.footnote).foregroundStyle(theme.inkSecondary)
                 }
@@ -119,11 +111,10 @@ struct HighScoresView: View {
     }
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            LoadoutPreview(selection: model.data.commerce.equipped)
-                .frame(height: 180)
+        VStack(alignment: .leading, spacing: Space.item) {
+            FieldBanner(selection: model.data.commerce.equipped)
             Text("NO RUNS YET")
-                .font(theme.display(.title, size: 36))
+                .font(Theme.headline)
             NavigationLink {
                 PlayView()
             } label: {

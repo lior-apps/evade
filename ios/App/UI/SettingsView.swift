@@ -64,7 +64,7 @@ struct SettingsView: View {
 
                 ReplayTutorialRow()
             } header: {
-                Text("Preferences").foregroundStyle(theme.ink)
+                Text("Preferences")
             }
 
             Section("Privacy") { PrivacyRows() }
@@ -81,6 +81,7 @@ struct SettingsView: View {
             Section("About") { AboutRows(identity: EvadeApp.identity, icon: "shield.fill") }
         }
         .listStyle(.insetGrouped)
+        .contentMargins(.horizontal, Space.margin, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(theme.background)
         .navigationTitle("Settings")

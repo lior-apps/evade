@@ -16,52 +16,50 @@ struct ShopView: View {
 
     private var packs: [ShardPack] { evadeShardPacks() }
     private var catalog: [CosmeticItem] { evadeCosmeticCatalog() }
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.gutter), count: 3)
 
     var body: some View {
         let equipped = model.data.commerce.equipped
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                LoadoutPreview(selection: equipped)
-                    .frame(height: 132)
+                FieldBanner(selection: equipped)
                     .overlay(alignment: .topLeading) {
-                        Text("YOUR LOADOUT")
-                            .font(theme.display(.caption, size: 13))
-                            .tracking(1.6)
+                        Text("Your loadout")
+                            .displayLabel()
                             .foregroundStyle(Theme.bone.opacity(0.75))
-                            .padding(10)
+                            .padding(Space.small)
                     }
                     .accessibilityElement()
                     .accessibilityLabel("Your loadout")
 
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.gutter) {
                         ForEach(CosmeticCategory.allCases, id: \.self) { item in
                             chip(item)
                         }
                     }
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, Space.margin)
                 }
-                .padding(.horizontal, -24)
-                .padding(.top, 16)
+                .padding(.horizontal, -Space.margin)
+                .padding(.top, Space.item)
 
-                LazyVGrid(columns: columns, spacing: 6) {
+                LazyVGrid(columns: columns, spacing: Space.gutter) {
                     ForEach(catalog.filter { $0.category == category.wireName }, id: \.id) { item in
                         tile(item, equipped: equipped)
                     }
                 }
-                .padding(.top, 14)
+                .padding(.top, Space.gutter)
 
                 if let note {
                     Text(note)
                         .font(.subheadline)
                         .foregroundStyle(Theme.danger)
-                        .padding(.top, 10)
+                        .padding(.top, Space.small)
                         .accessibilityIdentifier("shop.note")
                 }
 
-                GroupLabel("Get diamonds").padding(.top, 28).padding(.bottom, 10)
-                HStack(spacing: 6) {
+                GroupLabel("Get diamonds").padding(.top, Space.section).padding(.bottom, Space.small)
+                HStack(spacing: Space.gutter) {
                     ForEach(packs, id: \.productId) { pack in
                         packButton(pack)
                     }
@@ -69,40 +67,37 @@ struct ShopView: View {
                 Button {
                     _ = presentPaywall("shop")
                 } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Space.small) {
                         Image(systemName: "nosign").font(.title3)
-                        Text("REMOVE ADS")
-                            .font(theme.display(.title3, size: 20))
-                            .tracking(1)
+                        Text("Remove ads")
+                            .displayLabel()
                             .frame(maxWidth: .infinity, alignment: .leading)
                         let price = purchases.price(.removeAds)
                         if !price.isEmpty { Text(price).font(.subheadline.weight(.semibold)) }
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(theme.inkSecondary)
                     }
                     .foregroundStyle(theme.ink)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Space.item)
                     .frame(minHeight: 60)
                     .background(Theme.surface)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 6)
+                .padding(.top, Space.gutter)
                 .accessibilityIdentifier("shop.removeAds")
             }
-            .frame(maxWidth: 640, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity)
+            .padding(.bottom, Space.section)
+            .screenColumn()
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle("Shop")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 6) {
+                HStack(spacing: Space.gutter) {
                     DiamondMark(size: 14)
                     Text("\(model.balance)")
-                        .font(theme.display(.title3, size: 24).monospacedDigit())
-                        .foregroundStyle(Theme.accent)
+                        .font(Theme.title.monospacedDigit())
+                        .foregroundStyle(Theme.accentText)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(model.balance) diamonds")
@@ -118,11 +113,10 @@ struct ShopView: View {
             category = item
             note = nil
         } label: {
-            Text(item.title.uppercased())
-                .font(theme.display(.headline, size: 18))
-                .tracking(0.9)
+            Text(item.title)
+                .displayLabel()
                 .foregroundStyle(selected ? Theme.onAccent : theme.ink)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Space.item)
                 .frame(minHeight: 44)
                 .background(selected ? Theme.accent : Theme.surface)
         }
@@ -144,26 +138,26 @@ struct ShopView: View {
                     showsEnemies: category == .enemyTheme,
                     playerRadius: 14
                 )
-                .frame(height: 76)
+                .aspectRatio(Art.tile, contentMode: .fit)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
                         .font(.footnote.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 4) {
                         if !owned, item.price > 0 { DiamondMark(size: 9) }
-                        Text(isEquipped ? "EQUIPPED" : owned ? "EQUIP" : item.price == 0 ? "FREE" : "\(item.price)")
-                            .font(theme.display(.caption, size: 14))
-                            .tracking(0.8)
-                            .foregroundStyle(isEquipped ? Theme.accent : (owned || !affordable) ? theme.inkSecondary : theme.ink)
+                        Text(isEquipped ? "Equipped" : owned ? "Equip" : item.price == 0 ? "Free" : "\(item.price)")
+                            .displayLabel()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundStyle(isEquipped ? Theme.accentText : (owned || !affordable) ? theme.inkSecondary : theme.ink)
                     }
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 8)
+                .padding(Space.small)
             }
             .foregroundStyle(theme.ink)
             .background(Theme.surface)
-            .overlay { Rectangle().strokeBorder(isEquipped ? Theme.accent : .clear, lineWidth: 2) }
+            .overlay { Rectangle().strokeBorder(isEquipped ? Theme.accentText : .clear, lineWidth: 2) }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -177,15 +171,15 @@ struct ShopView: View {
         Button {
             Task { await buy(pack) }
         } label: {
-            VStack(spacing: 6) {
-                HStack(spacing: 6) {
+            VStack(spacing: Space.gutter) {
+                HStack(spacing: Space.gutter) {
                     DiamondMark(size: 14)
-                    Text("\(pack.shards)").font(theme.display(.title, size: 30)).foregroundStyle(Theme.accent)
+                    Text("\(pack.shards)").font(Theme.title).foregroundStyle(Theme.accentText)
                 }
                 if busyPack == pack.packageId {
                     ProgressView()
                 } else {
-                    Text("Buy").font(.subheadline.weight(.semibold)).foregroundStyle(theme.ink)
+                    Text("Buy").displayLabel().foregroundStyle(theme.ink)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 96)

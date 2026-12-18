@@ -20,9 +20,8 @@ struct GroupLabel: View {
     }
 
     var body: some View {
-        Text(text.uppercased())
-            .font(theme.display(.subheadline, size: 15))
-            .tracking(1.8)
+        Text(text)
+            .displayLabel()
             .foregroundStyle(theme.inkSecondary)
             .accessibilityAddTraits(.isHeader)
     }
@@ -98,6 +97,17 @@ struct LoadoutPreview: View {
     }
 }
 
+/// The one banner (DESIGN.md "Art"): a still slice of the field, content width, 5:2, square corners.
+struct FieldBanner: View {
+    let selection: EquippedCosmetics
+
+    var body: some View {
+        LoadoutPreview(selection: selection)
+            .aspectRatio(Art.banner, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+    }
+}
+
 /// A hazard crossing its rect from one side to the opposite one, as in a run. `from` and `to` are unit points on
 /// the edges (0 or 1 on one axis); a shape starts and ends just outside the rect, so it pops in from that side.
 struct HazardCrossing {
@@ -167,13 +177,11 @@ struct HazardField: View {
     }
 }
 
-/// The one yellow action on a screen: Play on the menu and empty scores, Next and Play in onboarding.
+/// The one yellow action on a screen: Play, Next, Retry, Watch ad.
 struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.shellTheme) private var theme
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(theme.display(.title, size: 32))
+            .font(Theme.title)
             .foregroundStyle(Theme.onAccent)
             .frame(maxWidth: .infinity, minHeight: 72)
             .background(Theme.accent.opacity(configuration.isPressed ? 0.8 : 1))
@@ -182,4 +190,23 @@ struct PrimaryButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primary: PrimaryButtonStyle { PrimaryButtonStyle() }
+}
+
+/// Every other action: a square ink outline with the display label. Leaderboard, Share score, Menu, End run.
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.shellTheme) private var theme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .displayLabel()
+            .foregroundStyle(theme.ink)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .contentShape(Rectangle())
+            .overlay { Rectangle().strokeBorder(theme.ink, lineWidth: 2) }
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+extension ButtonStyle where Self == SecondaryButtonStyle {
+    static var secondary: SecondaryButtonStyle { SecondaryButtonStyle() }
 }
