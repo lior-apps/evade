@@ -100,6 +100,8 @@ final class EvadeUITests: XCTestCase {
             app.staticTexts["Hold and drag to play"].waitForExistence(timeout: 5)
                 || app.descendants(matching: .any)["play.score"].exists
         )
+        // A fresh install can still be settling the field when the label appears; tapping then misses the button.
+        wait(for: [expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: exit)], timeout: 5)
         exit.tap()
         XCTAssertTrue(waitId(app, "menu.play", timeout: 8).exists)
     }
