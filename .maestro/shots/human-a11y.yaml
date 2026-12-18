@@ -8,6 +8,7 @@ appId: ${APP_ID}
     stopApp: true
     arguments:
       uitest: "1"
+      storekit-fixture: "1"
       rc.rating_prompt_after_tasks: "0"
 - runFlow:
     when:

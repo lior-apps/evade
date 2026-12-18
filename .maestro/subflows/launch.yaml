@@ -1,11 +1,14 @@
 appId: ${APP_ID}
 ---
 # Offline launch (-uitest / --ez uitest true): no ads, analytics or rating prompt. Keeps state between flows.
+# iOS: -storekit-fixture prices the paywall from Evade.storekit, which StoreKitFixtureTests registers on the
+# simulator during the XCTest run before Maestro. Without it the forced free plan skips the store entirely.
 - launchApp:
     clearState: false
     stopApp: true
     arguments:
       uitest: "1"
+      storekit-fixture: "1"
       rc.rating_prompt_after_tasks: "0"
 - runFlow:
     when:
