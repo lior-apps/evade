@@ -31,11 +31,17 @@ text style, Android `sp` sizes in the Material type scale.
 | hero | display | 96 | largeTitle | displayLarge | score hero, game-over score, continue countdown |
 | headline | display | 60 | largeTitle | displayMedium | menu wordmark, onboarding step headline and its 100 → 1 art, empty-state headline |
 | title | display | 26 | title2 | headlineSmall | every bar title, sheet and dialog titles, row and pack numbers, balances, HUD score, Best |
-| label | display, uppercase, tracking 1.2 | 17 | headline | labelLarge (Barlow) | group labels, chips, tile states, controls and hazard labels, button labels |
+| label | display, uppercase, tracking 1.2 | 17 | headline | `Label` (not mapped) | group labels, chips, tile states, controls and hazard labels, button labels |
 | body | system | 17 | body | bodyLarge | sentences, tips, onboarding detail |
 | detail | system | 15 | subheadline | bodyMedium | dates under the hero, notes, prices |
 | caption | system | 13 | footnote | bodySmall | row dates, tile names |
-| link | system semibold | 15 | subheadline | titleSmall | menu links, Skip |
+| link | system semibold | 15 | subheadline | `Link` (Roboto semibold) | menu links, Skip |
+
+Material `labelLarge` stays Roboto on purpose: it styles system dialog actions (the reset confirmation), which iOS draws
+in SF as a system confirmation dialog. Evade's own buttons and labels apply `Label` or `Title` directly.
+
+Numbers are grouped in the device locale on both platforms ("1,840"): SwiftUI prints an interpolated integer that way;
+Android uses `Long.grouped()` in `Theme.kt`.
 
 Evade exception to the portfolio rule "display for titles and hero numbers only": the tracked Barlow label is part of
 the world (owner, 2026-12-18: refine, do not redesign), so it is one token, the same everywhere.
@@ -52,11 +58,12 @@ score hero. The run screen has no bar.
 | Token | Value | Use |
 |---|---|---|
 | margin | 24 | screen side margin, every screen and sheet |
-| content | 600 | readable column width; on iPad and tablets the column centres |
+| content | 600 | readable column width plus the margins (648 overall), the same on both platforms; on iPad and tablets the column centres, Settings included |
 | section | 28 | between groups |
 | item | 16 | card padding, stack gaps |
 | small | 10 | label to its content, tips |
-| gutter | 6 | between tiles, chips and rows of a grid |
+| gutter | 6 | between tiles, chips and rows of a grid; a row's number over its bar |
+| tight | 4 | text stacked under text inside a tile or row (name over state, diamond to price) |
 | radius | 0 | every card, tile, chip, banner and button |
 
 ## Art

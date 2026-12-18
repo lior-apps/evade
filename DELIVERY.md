@@ -23,7 +23,14 @@ the system bar (iOS inline display title over a transparent bar, Android small s
 scale (hero 96, headline 60, title 26, label 17 tracked Barlow; system for sentences); one margin (24), one readable
 column (600, centred on iPad and tablets), one banner (5:2), square primary and secondary buttons in the run sheets,
 and `accentText` (#6B5300 on bone) so yellow-as-text passes AA in light mode. Before/after contact sheets:
-`app-machine/ops/consistency-2026-12-16/runs/evade/`. Store screenshots not refreshed (FOLLOWUPS.md).
+`app-machine/ops/consistency-2026-12-16/runs/evade/`.
+
+Round 2 (independent review, 2026-12-18): one Settings header style on iOS and the 648 column on iPad Settings; the
+same column width on Android; grouped numbers on Android ("1,840"); centred game over on Android; the Handedness help
+on both platforms; matching Settings icons; a `Link` text style and a `tight` (4) spacing token; bone instead of white
+on the run screen; the menu balance on the wordmark baseline; a primary button that grows with font scale. A
+`scores_fixture=seeded` launch switch (UI tests only) seeds four runs for captures. The store screenshots are not
+reshot in this pass (FOLLOWUPS.md).
 
 ## Open
 

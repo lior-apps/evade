@@ -18,7 +18,7 @@
     "caption":  { "face": "system", "ios": "footnote", "android": "bodySmall" },
     "link":     { "face": "system", "weight": "semibold", "ios": "subheadline", "android": "titleSmall" }
   },
-  "space": { "margin": 24, "content": 600, "section": 28, "item": 16, "small": 10, "gutter": 6 },
+  "space": { "margin": 24, "content": 600, "section": 28, "item": 16, "small": 10, "gutter": 6, "tight": 4 },
   "radius": 0,
   "art": { "banner": { "width": "content", "aspect": 2.5 }, "stage": { "width": "content", "aspect": 1.3333 }, "tile": { "aspect": 1.5 } },
   "buttons": {
