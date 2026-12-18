@@ -83,9 +83,13 @@ drifting hazards.
 | Role | Shape | Use |
 |---|---|---|
 | primary | accent fill, square, 72 high, `title` | Play, Next, Retry, Watch ad |
-| secondary | 2 pt ink outline, square, 52 high, `label` | Game Center leaderboard, Share score, Menu, End run |
+| secondary | 2 pt ink outline, square, 52 high, `label` | Game Center leaderboard, Share score, Menu, End run; the main menu's Shop, High scores, How to play, Settings |
 | chip | surface fill or accent when selected, square, 44 high, `label` | shop categories |
-| link | plain text, `link` | menu secondary row, Skip |
+| link | plain text, `link` | Skip |
+
+Main menu: Play and the four secondary buttons stack full width at the bottom of the column, `small` (10) apart. The
+secondary buttons there sit on a ground fill so the drifting hazards pass behind their labels; the column scrolls when
+landscape or large type would clip it.
 
 ## Pickups
 
