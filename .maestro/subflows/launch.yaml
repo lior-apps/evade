@@ -1,9 +1,9 @@
 appId: ${APP_ID}
-tags:
-  - smoke
 ---
+# Offline launch (-uitest / --ez uitest true): no ads, analytics or rating prompt. Keeps state between flows.
 - launchApp:
     clearState: false
+    stopApp: true
     arguments:
       uitest: "1"
       rc.rating_prompt_after_tasks: "0"
@@ -18,6 +18,3 @@ tags:
     visible:
       id: menu.play
     timeout: 30000
-- assertVisible:
-    id: menu.settings
-- takeScreenshot: 01-menu

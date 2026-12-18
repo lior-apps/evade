@@ -1,25 +1,72 @@
 appId: ${APP_ID}
 ---
-- runFlow: smoke.yaml
+# Every screen reachable from the menu in one launch: shop, scores, how to play, settings, paywall, tutorial.
+- runFlow: subflows/launch.yaml
+- assertVisible:
+    id: menu.settings
+- takeScreenshot: 01-menu
 - tapOn:
     id: menu.shop
+- assertVisible:
+    id: shop.balance
 - takeScreenshot: 08-shop
-- tapOn:
-    text: 'Back'
+- tapOn: Back
 - tapOn:
     id: menu.scores
+# Signed out: no Game Center / Play Games leaderboard row.
+- assertNotVisible:
+    id: scores.leaderboard
 - takeScreenshot: 09-scores
-- tapOn:
-    text: 'Back'
+- tapOn: Back
 - tapOn:
     id: menu.instructions
 - takeScreenshot: 10-instructions
-- scroll
-- takeScreenshot: 11-instructions-items
-- tapOn:
-    text: 'Back'
+- tapOn: Back
 - tapOn:
     id: menu.settings
+- extendedWaitUntil:
+    visible:
+      id: settings.handedness
+    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: settings.help.handedness
+      - tapOn:
+          id: help.done
+- tapOn:
+    id: settings.unlock
+- extendedWaitUntil:
+    visible:
+      id: 'paywall.buy|paywall.removeAds|paywall.retry|paywall.purchase|store.retry'
+    timeout: 12000
+- runFlow:
+    when:
+      visible:
+        id: 'paywall.retry|store.retry'
+    commands:
+      - tapOn:
+          id: 'paywall.retry|store.retry'
+      - extendedWaitUntil:
+          visible:
+            id: 'paywall.buy|paywall.removeAds|paywall.retry|paywall.purchase|store.retry'
+          timeout: 12000
+- assertVisible:
+    id: paywall.restore
+- assertVisible:
+    id: paywall.privacy
+- assertVisible:
+    id: paywall.terms
+- takeScreenshot: 18-paywall
+- tapOn:
+    id: paywall.close
+- scrollUntilVisible:
+    element:
+      id: settings.restore
+    direction: DOWN
+- takeScreenshot: 04-settings
 - scrollUntilVisible:
     element:
       id: settings.replayTutorial
@@ -34,20 +81,22 @@ appId: ${APP_ID}
     id: tutorial.next
 - assertVisible:
     id: tutorial.step.2
-- takeScreenshot: 13-tutorial-dodge
 - tapOn:
     id: tutorial.next
 - assertVisible:
     id: tutorial.step.3
-- takeScreenshot: 14-tutorial-pickups
 - tapOn:
     id: tutorial.next
 - assertVisible:
     id: tutorial.step.4
-- takeScreenshot: 15-tutorial-diamonds
 - tapOn:
     id: tutorial.next
 - assertNotVisible:
     id: tutorial.next
-- assertVisible:
+# Exit returns to the screen that opened the run (Settings on Android, the menu on iOS).
+- tapOn:
     id: play.exit
+- extendedWaitUntil:
+    visible:
+      id: 'menu.play|settings.replayTutorial'
+    timeout: 5000

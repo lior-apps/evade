@@ -1,5 +1,6 @@
 appId: ${APP_ID}
 ---
+# Screenshot-only review pass (store/human-test.md); not part of the default e2e run.
 # Keep launch snappy: long optional "Open" waits can sit on the home screen until the
 # process is killed (seen on Android emulator under suite load).
 - launchApp:

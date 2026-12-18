@@ -1,48 +1,37 @@
 appId: ${APP_ID}
 ---
-- runFlow: smoke.yaml
-- tapOn:
-    id: menu.settings
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - scrollUntilVisible:
-          element:
-            id: settings.account.google
-          direction: DOWN
-      - assertVisible:
-          id: settings.account.google
-      - takeScreenshot: 05-accounts
-      - tapOn:
-          id: settings.help.account
-      - assertVisible: Account
-      - takeScreenshot: 06-account-help
-      - tapOn: Done
+# Cold deep link into account settings, signed-out providers, then a signed-in session: delete dialog and sign out.
+- runFlow: subflows/launch.yaml
+- stopApp
+- openLink: evade://settings/account
+- runFlow: subflows/dismiss-open.yaml
+- extendedWaitUntil:
+    visible:
+      id: settings.account.google
+    timeout: 20000
 - runFlow:
     when:
       platform: iOS
     commands:
       - assertVisible:
           id: settings.account.apple
-      - assertVisible:
-          id: settings.account.google
       - assertNotVisible:
           id: settings.account.delete
-      - takeScreenshot: 05-accounts
-- stopApp
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: settings.help.account
+      - assertVisible: Account
+      - tapOn: Done
+- takeScreenshot: 05-accounts
 - launchApp:
     clearState: false
+    stopApp: true
     arguments:
       uitest: "1"
       account_fixture: signed-in
-- runFlow:
-    when:
-      visible:
-        id: tutorial.skip
-    commands:
-      - tapOn:
-          id: tutorial.skip
 - extendedWaitUntil:
     visible:
       id: menu.play
@@ -53,18 +42,24 @@ appId: ${APP_ID}
     element:
       id: settings.account.delete
     direction: DOWN
+- tapOn:
+    id: settings.account.delete
+- assertVisible: 'Remove your account and synced data. Data on this device stays.'
+- takeScreenshot: 07-delete-account
+- tapOn: Cancel
 - runFlow:
     when:
       platform: iOS
     commands:
       - assertVisible:
           id: settings.account.link-google
-      - assertVisible:
-          id: settings.account.sign-out
-      - takeScreenshot: signed-in-session
+- scrollUntilVisible:
+    element:
+      id: settings.account.sign-out
+    direction: UP
 - tapOn:
-    id: settings.account.delete
-- assertVisible: 'Remove your account and synced data. Data on this device stays.'
-- takeScreenshot: 07-delete-account
-- tapOn: Cancel
-- tapOn: Back
+    id: settings.account.sign-out
+- extendedWaitUntil:
+    visible:
+      id: settings.account.google
+    timeout: 10000
