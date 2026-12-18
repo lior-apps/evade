@@ -2,7 +2,18 @@ import AppKitShell
 import AVFoundation
 import Foundation
 
-/// Soundtrack + SFX from the Expo asset set. Silent when music/sfx prefs are off or under `-uitest`.
+/// Simulators and UI-test runs never reach the speakers: they play through the Mac, which has no mute.
+enum AudioMute {
+    static let isOn: Bool = {
+        #if targetEnvironment(simulator)
+            true
+        #else
+            LaunchFlags.isUITest
+        #endif
+    }()
+}
+
+/// Soundtrack + SFX from the Expo asset set. Silent when music/sfx prefs are off or `AudioMute.isOn`.
 @MainActor
 final class GameAudio {
     private var music: AVAudioPlayer?
@@ -11,7 +22,7 @@ final class GameAudio {
     private var loaded = false
 
     func prepare() {
-        guard !loaded, !LaunchFlags.isUITest else { return }
+        guard !loaded, !AudioMute.isOn else { return }
         loaded = true
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
         try? AVAudioSession.sharedInstance().setActive(true)
@@ -26,7 +37,7 @@ final class GameAudio {
 
     func setMusic(enabled: Bool, soundtrack: String) {
         prepare()
-        guard enabled else {
+        guard enabled, !AudioMute.isOn else {
             music?.stop()
             return
         }
