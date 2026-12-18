@@ -41,7 +41,7 @@ build_and_install "$phone"
 if command -v maestro >/dev/null 2>&1; then
   rm -rf "$ios/build/maestro-shots"
   maestro --device "$phone" test -e APP_ID=com.liorpolak.evade.dev -e PLATFORM=ios \
-    --test-output-dir "$ios/build/maestro-shots" "$root/.maestro/store-shots.yaml" || true
+    --test-output-dir "$ios/build/maestro-shots" "$root/.maestro/shots/store-shots.yaml" || true
   find "$ios/build/maestro-shots" -name '*.png' 2>/dev/null | head -6 | while read -r f; do
     cp "$f" "$out_phone/$(basename "$f")"
   done

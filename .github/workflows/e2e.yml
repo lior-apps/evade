@@ -1,36 +1,38 @@
 name: e2e
+# Push to stg: one iPhone and one Android phone. Dispatch (release gate): add the iPad and Android tablet Evade ships.
 on:
   push:
     branches: [stg]
   workflow_dispatch:
+    inputs:
+      tablets:
+        description: Also run the iPad and the Android tablet
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   ui:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - device: iphone
-            runner: xcode-27
-            target: e2e-ios
-          - device: ipad
-            runner: xcode-27
-            target: e2e-ipad
-          - device: android-phone
-            runner: ubuntu-latest
-            profile: pixel_7
-          - device: android-tablet
-            runner: ubuntu-latest
-            profile: pixel_tablet
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+        device: ${{ fromJSON(inputs.tablets && '["iphone","ipad","android-phone","android-tablet"]' || '["iphone","android-phone"]') }}
+    runs-on: ${{ startsWith(matrix.device, 'android') && 'ubuntu-latest' || 'xcode-27' }}
+    timeout-minutes: 15
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_DISABLE_UPDATE_CHECK: "true"
       MAESTRO_VERSION: 2.13.0
       RUSTUP_TOOLCHAIN: 1.99.1
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      # The emulator is x86_64; skip the arm64 cargo-ndk build.
+      ABIS: x86_64
     steps:
       - uses: actions/create-github-app-token@v2
         id: kit
@@ -43,54 +45,144 @@ jobs:
         with:
           persist-credentials: false
       - name: Fetch pinned app-machine
+        id: pin
         env:
           KIT_TOKEN: ${{ steps.kit.outputs.token }}
         run: |
           git -c url."https://x-access-token:${KIT_TOKEN}@github.com/".insteadOf=git@github.com: submodule update --init app-machine
+          echo "kit=$(git -C app-machine rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
+        if: runner.os == 'Linux'
         with:
           distribution: temurin
           java-version: '21'
-      - uses: actions/cache@v4
+      # Restore and save are split so a failing or cancelled test still leaves a warm core build for the next run.
+      - uses: actions/cache/restore@v4
+        id: core-cache
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
+            ~/.cargo/bin/cargo-ndk
             app-machine/app-kit/target
-            ios/build/SourcePackages
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: e2e-${{ runner.os }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('app-machine/app-kit/Cargo.lock', 'ios/project.yml', 'android/**/*.gradle.kts') }}
+          key: core-${{ runner.os }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('app-machine/app-kit/Cargo.lock') }}-${{ steps.pin.outputs.kit }}
+          restore-keys: core-${{ runner.os }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('app-machine/app-kit/Cargo.lock') }}-
       - name: Install Rust and Maestro
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           curl -fsSL "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip" -o "$RUNNER_TEMP/maestro.zip"
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      - name: Run XCTest and Maestro
+
+      # iOS
+      - uses: actions/cache/restore@v4
         if: runner.os == 'macOS'
-        env:
-          DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+        id: xcode-cache
+        with:
+          path: |
+            ios/build
+            !ios/build/maestro
+            !ios/build/Test.xcresult
+          key: xcode-${{ hashFiles('ios/project.yml') }}-${{ steps.pin.outputs.kit }}
+          restore-keys: xcode-${{ hashFiles('ios/project.yml') }}-
+      - name: Build core
+        if: runner.os == 'macOS'
         run: |
           rustup target add aarch64-apple-ios aarch64-apple-ios-sim
           brew install xcodegen
-          make ${{ matrix.target }} XCODE_AUTH=
-      - name: Prepare Android
+          make ios-project
+      - uses: actions/cache/save@v4
+        if: runner.os == 'macOS' && steps.core-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/cargo-ndk
+            app-machine/app-kit/target
+          key: ${{ steps.core-cache.outputs.cache-primary-key }}
+      - name: XCTest and Maestro
+        if: runner.os == 'macOS'
+        run: make ${{ matrix.device == 'ipad' && 'e2e-ipad' || 'e2e-ios' }} XCODE_AUTH=
+      - uses: actions/cache/save@v4
+        if: always() && runner.os == 'macOS' && steps.xcode-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ios/build
+            !ios/build/maestro
+            !ios/build/Test.xcresult
+          key: ${{ steps.xcode-cache.outputs.cache-primary-key }}
+
+      # Android: core and APK build before the emulator boots, so it only installs and runs Maestro.
+      - uses: actions/cache/restore@v4
+        if: runner.os == 'Linux'
+        id: gradle-cache
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/**') }}
+      - name: Build core and APK
         if: runner.os == 'Linux'
         run: |
-          rustup target add aarch64-linux-android x86_64-linux-android
-          cargo install cargo-ndk --version 4.1.2 --locked
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;30.0.16248370" "platforms;android-37.2"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
-          sudo chmod 666 /dev/kvm
+          rustup target add x86_64-linux-android
+          command -v cargo-ndk || cargo install cargo-ndk --version 4.1.2 --locked
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;30.0.16248370" "platforms;android-37.2" > /dev/null
+          export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
+          # app.mk hands uniffi-bindgen the macOS library name; on Linux the host library is a .so.
+          cargo build --manifest-path app-machine/app-kit/apps/evade/Cargo.toml --release --lib
+          ln -sf libevade_core.so app-machine/app-kit/target/release/libevade_core.dylib
+          make android-firebase core-android
+          cd android && ./gradlew --console=plain assembleDebug
+      - uses: actions/cache/save@v4
+        if: runner.os == 'Linux' && steps.core-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/cargo-ndk
+            app-machine/app-kit/target
+          key: ${{ steps.core-cache.outputs.cache-primary-key }}
+      - uses: actions/cache/save@v4
+        if: runner.os == 'Linux' && steps.gradle-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+      - name: Enable KVM
+        if: runner.os == 'Linux'
+        run: sudo chmod 666 /dev/kvm
+      - uses: actions/cache@v4
+        if: runner.os == 'Linux'
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-36-${{ matrix.device }}
+      - name: Snapshot the emulator
+        if: runner.os == 'Linux' && steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          profile: ${{ matrix.device == 'android-tablet' && 'pixel_tablet' || 'pixel_7' }}
+          target: google_apis
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: echo "AVD snapshot saved"
       - uses: reactivecircus/android-emulator-runner@v2
         if: runner.os == 'Linux'
         with:
           api-level: 36
           arch: x86_64
-          profile: ${{ matrix.profile }}
+          profile: ${{ matrix.device == 'android-tablet' && 'pixel_tablet' || 'pixel_7' }}
           target: google_apis
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: make e2e-android
+
       - name: Require fresh store shots
         run: |
           dir=ios/build/maestro
@@ -111,6 +203,5 @@ jobs:
             shots.txt
             ios/build/maestro
             ios/build/Test.xcresult
-            ios/build/screenshots
             android/build/maestro
             ~/.maestro/tests

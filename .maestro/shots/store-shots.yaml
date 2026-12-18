@@ -1,10 +1,12 @@
 appId: ${APP_ID}
 ---
-- runFlow: smoke.yaml
+# Store screenshots only (scripts/store-shots-ios.sh); not part of the default e2e run.
+- runFlow: ../subflows/launch.yaml
 - takeScreenshot: store-01-menu
 - tapOn:
     id: menu.shop
-- tapOn: Shapes
+- tapOn:
+    id: shop.category.playerShape
 - takeScreenshot: store-02-shop
 - tapOn: Back
 - tapOn:

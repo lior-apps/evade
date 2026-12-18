@@ -1,6 +1,6 @@
 appId: ${APP_ID}
 ---
-- runFlow: smoke.yaml
+- runFlow: subflows/launch.yaml
 - tapOn:
     id: menu.play
 - extendedWaitUntil:
@@ -34,7 +34,6 @@ appId: ${APP_ID}
     commands:
       - assertVisible: Copy
       - waitForAnimationToEnd
-      - takeScreenshot: score-share
       - tapOn:
           point: "50%,20%"
 - runFlow:
@@ -43,7 +42,6 @@ appId: ${APP_ID}
     commands:
       - assertVisible:
           id: ".*:id/chooser_header"
-      - takeScreenshot: score-share
       - back
 - scrollUntilVisible:
     element:
