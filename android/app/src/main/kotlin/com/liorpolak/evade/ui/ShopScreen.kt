@@ -113,7 +113,7 @@ private fun Balance(balance: Long) {
         horizontalArrangement = Arrangement.spacedBy(Space.gutter),
     ) {
         DiamondMark(14.dp)
-        Text("$balance", color = AccentText, style = Title)
+        Text(balance.grouped(), color = AccentText, style = Title)
     }
 }
 
