@@ -31,7 +31,7 @@ struct EvadeApp: App {
     init() {
         // LaunchFlags.prepare configures Firebase when GoogleService-Info.plist is bundled.
         LaunchFlags.prepare()
-        Theme.styleNavigationTitles()
+        Theme.styleNavigationBarAfterLaunch()
         let tutorial = Tutorial(app: "evade")
         let model = AppModel()
         let sync = EvadeAccountSync(model: model)
@@ -39,6 +39,7 @@ struct EvadeApp: App {
         let defaults = evadeDefaultFlags()
         let monetization = Monetization(flags: RemoteFlags.resolve(defaults: defaults))
         let offline = LaunchFlags.offline
+        if offline, UserDefaults.standard.string(forKey: "scores_fixture") == "seeded" { model.seedScoresFixture() }
         if !offline { GameCenter.shared.authenticate() }
         let purchases = Purchases(
             ids: evadeProductIds(),
@@ -102,7 +103,7 @@ struct EvadeApp: App {
                 .ads(ads)
                 .environment(\.shellTheme, Theme.shell)
                 .preferredColorScheme(model.appearance.scheme)
-                .tint(Theme.accent)
+                .tint(Theme.accentText)
         }
     }
 }

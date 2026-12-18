@@ -9,22 +9,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -43,9 +45,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
@@ -65,6 +67,7 @@ import uniffi.evade_core.evadeShardPacks
  * The shop as a wardrobe: the current loadout on a slice of the field, then every item drawn as it would look on you.
  * Diamond packs and Remove Ads sit below.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShopScreen(
     graph: AppGraph,
@@ -73,15 +76,15 @@ fun ShopScreen(
     LaunchedScreen("Shop")
     var note by remember { mutableStateOf<String?>(null) }
     var category by remember { mutableStateOf(CosmeticCategory.PLAYER_COLOR) }
-    Column(Modifier.fillMaxSize()) {
-        EvadeTopBar("Shop", navigator, actions = { Balance(graph.model.balance) })
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
+        EvadeTopBar("Shop", navigator, scrollBehavior, actions = { Balance(graph.model.balance) })
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
-                .widthIn(max = 640.dp),
+                .screenColumn()
+                .padding(top = Space.underBar, bottom = Space.section),
         ) {
             Loadout(graph.model.data.commerce.equipped)
             CategoryChips(category) {
@@ -94,10 +97,10 @@ fun ShopScreen(
                     it,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier = Modifier.padding(top = Space.small).semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            Box(Modifier.padding(top = 28.dp, bottom = 10.dp)) { GroupLabel("Get diamonds") }
+            Box(Modifier.padding(top = Space.section, bottom = Space.small)) { GroupLabel("Get diamonds") }
             DiamondPacks(graph) { note = it }
             RemoveAds(graph)
         }
@@ -108,26 +111,26 @@ fun ShopScreen(
 private fun Balance(balance: Long) {
     Row(
         Modifier
-            .padding(end = 16.dp)
+            .padding(end = Space.item)
             .testId(UiIds.SHOP_BALANCE)
             .clearAndSetSemantics { contentDescription = "$balance diamonds" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.gutter),
     ) {
         DiamondMark(14.dp)
-        Text("$balance", color = Accent, style = display(24))
+        Text(balance.grouped(), color = AccentText, style = Title)
     }
 }
 
 @Composable
 private fun Loadout(equipped: EquippedCosmetics) {
-    Box(Modifier.fillMaxWidth().height(132.dp).semantics { contentDescription = "Your loadout" }) {
-        LoadoutPreview(equipped, Modifier.fillMaxSize())
+    Box(Modifier.fillMaxWidth().semantics { contentDescription = "Your loadout" }) {
+        FieldBanner(equipped)
         Text(
             "YOUR LOADOUT",
             color = Ink.copy(alpha = 0.75f),
-            style = display(13).copy(letterSpacing = 1.6.sp),
-            modifier = Modifier.padding(10.dp),
+            style = Label,
+            modifier = Modifier.padding(Space.small),
         )
     }
 }
@@ -139,9 +142,9 @@ private fun CategoryChips(
 ) {
     Row(
         Modifier
-            .padding(top = 16.dp)
+            .padding(top = Space.item)
             .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.gutter),
     ) {
         CosmeticCategory.entries.forEach { item ->
             val on = item == category
@@ -151,14 +154,14 @@ private fun CategoryChips(
                     .background(if (on) Accent else MaterialTheme.colorScheme.surface)
                     .clickable(role = Role.Tab) { onSelect(item) }
                     .semantics { selected = on }
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = Space.item)
                     .testId("shop.category.${item.wireName()}"),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     categoryTitle(item).uppercase(),
                     color = if (on) OnAccent else MaterialTheme.colorScheme.onBackground,
-                    style = display(18).copy(letterSpacing = 0.9.sp),
+                    style = Label,
                 )
             }
         }
@@ -174,9 +177,9 @@ private fun CosmeticGrid(
 ) {
     val catalog = remember { evadeCosmeticCatalog() }
     val items = catalog.filter { it.category == category.wireName() }
-    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.padding(top = Space.gutter), verticalArrangement = Arrangement.spacedBy(Space.gutter)) {
         items.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.gutter)) {
                 row.forEach { item -> CosmeticTile(graph, item, category, Modifier.weight(1f), onNote) }
                 repeat(3 - row.size) { Box(Modifier.weight(1f)) }
             }
@@ -198,7 +201,7 @@ private fun CosmeticTile(
     Column(
         modifier
             .background(MaterialTheme.colorScheme.surface)
-            .border(2.dp, if (isEquipped) Accent else Color.Transparent)
+            .border(2.dp, if (isEquipped) AccentText else Color.Transparent)
             .clickable {
                 onNote(null)
                 if (owned) {
@@ -221,17 +224,15 @@ private fun CosmeticTile(
         LoadoutPreview(
             model.data.commerce.equipped
                 .with(category, item.id),
-            Modifier.fillMaxWidth().height(76.dp),
+            Modifier.fillMaxWidth().aspectRatio(Art.TILE),
             showsEnemies = category == CosmeticCategory.ENEMY_THEME,
             playerRadius = 14.dp,
         )
-        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(Space.small), verticalArrangement = Arrangement.spacedBy(Space.tight)) {
             Text(
                 item.name,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
             )
             TileStatus(item, owned, isEquipped, affordable = model.balance >= item.price.toLong())
         }
@@ -248,15 +249,15 @@ private fun TileStatus(
 ) {
     val (label, color) =
         when {
-            isEquipped -> "EQUIPPED" to Accent
+            isEquipped -> "EQUIPPED" to AccentText
             owned -> "EQUIP" to MaterialTheme.colorScheme.onSurfaceVariant
             item.price == 0u -> "FREE" to MaterialTheme.colorScheme.onSurface
-            affordable -> "${item.price}" to MaterialTheme.colorScheme.onSurface
-            else -> "${item.price}" to MaterialTheme.colorScheme.onSurfaceVariant
+            affordable -> item.price.toLong().grouped() to MaterialTheme.colorScheme.onSurface
+            else -> item.price.toLong().grouped() to MaterialTheme.colorScheme.onSurfaceVariant
         }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.tight)) {
         if (!owned && item.price > 0u) DiamondMark(9.dp)
-        Text(label, color = color, style = display(14).copy(letterSpacing = 0.8.sp))
+        Text(label, color = color, style = Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -264,20 +265,20 @@ private fun TileStatus(
 private fun RemoveAds(graph: AppGraph) {
     Row(
         Modifier
-            .padding(top = 6.dp)
+            .padding(top = Space.gutter)
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(role = Role.Button) { graph.shell.monetization.paywall = "shop" }
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = Space.item)
             .testId(UiIds.SHOP_REMOVE_ADS),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.small),
     ) {
         Icon(Icons.Outlined.Block, null)
-        Text("REMOVE ADS", style = display(20).copy(letterSpacing = 1.sp), modifier = Modifier.weight(1f))
+        Text("REMOVE ADS", style = Label, modifier = Modifier.weight(1f))
         graph.shell.purchases.price(ProductKind.REMOVE_ADS)?.let {
-            Text(it, style = MaterialTheme.typography.labelLarge)
+            Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -291,7 +292,7 @@ private fun DiamondPacks(
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
     var busyPack by remember { mutableStateOf<String?>(null) }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.gutter)) {
         evadeShardPacks().forEach { pack ->
             PackButton(
                 pack,
@@ -333,12 +334,12 @@ private fun PackButton(
                 contentDescription = "Buy ${pack.shards} diamonds"
             }.testId(UiIds.shopPack(pack.packageId)),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(Space.gutter, Alignment.CenterVertically),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.gutter)) {
             DiamondMark(14.dp)
-            Text("${pack.shards}", color = Accent, style = display(30))
+            Text(pack.shards.toLong().grouped(), color = AccentText, style = Title)
         }
-        if (busy) CircularProgressIndicator(Modifier.size(20.dp)) else Text("Buy", style = MaterialTheme.typography.labelLarge)
+        if (busy) CircularProgressIndicator(Modifier.size(20.dp)) else Text("BUY", style = Label)
     }
 }

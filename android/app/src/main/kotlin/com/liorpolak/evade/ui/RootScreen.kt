@@ -9,13 +9,18 @@ import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.liorpolak.appkit.AppNavigator
@@ -106,17 +111,33 @@ fun RootScreen(
 internal fun EvadeTopBar(
     title: String,
     navigator: AppNavigator,
+    scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    // The large bar's headline role is Barlow Condensed (Theme.kt), so titles match the iOS large titles.
-    LargeTopAppBar(
-        title = { Text(title) },
+    // The one screen title: small, start-aligned, pinned, in the display face; the ground until content scrolls under it.
+    TopAppBar(
+        title = {
+            Text(
+                title,
+                Modifier.semantics { heading() },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = BarTitle,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+        },
+        colors =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
         navigationIcon = {
             IconButton(onClick = navigator::back, modifier = modifier) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
             }
         },
         actions = actions,
+        scrollBehavior = scrollBehavior,
     )
 }

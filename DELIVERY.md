@@ -15,6 +15,23 @@ Evidence on disk:
 
 Not re-verified on the native shells in this repo: physical-device passes, cold-launch timing, Dynamic Type and VoiceOver, offline and permission-denied runs, sandbox purchase and restore, store screenshots. See Open.
 
+## Next version: consistency pass (branch style/consistency, not shipped)
+
+Refinement on top of 1.0.0, no new design language. `DESIGN.md` and `.impeccable/design.json` record the hazard-field
+tokens; `ios/App/Model/Theme.swift` and `android/.../ui/Theme.kt` hold them in code. Every pushed screen now titles in
+the system bar (iOS inline display title over a transparent bar, Android small start-aligned TopAppBar); one type
+scale (hero 96, headline 60, title 26, label 17 tracked Barlow; system for sentences); one margin (24), one readable
+column (600, centred on iPad and tablets), one banner (5:2), square primary and secondary buttons in the run sheets,
+and `accentText` (#6B5300 on bone) so yellow-as-text passes AA in light mode. Before/after contact sheets:
+`app-machine/ops/consistency-2026-12-16/runs/evade/`.
+
+Round 2 (independent review, 2026-12-18): one Settings header style on iOS and the 648 column on iPad Settings; the
+same column width on Android; grouped numbers on Android ("1,840"); centred game over on Android; the Handedness help
+on both platforms; matching Settings icons; a `Link` text style and a `tight` (4) spacing token; bone instead of white
+on the run screen; the menu balance on the wordmark baseline; a primary button that grows with font scale. A
+`scores_fixture=seeded` launch switch (UI tests only) seeds four runs for captures. The store screenshots are not
+reshot in this pass (FOLLOWUPS.md).
+
 ## Open
 
 - Firebase's Apple provider has no code-flow team and key configuration, so Apple token revocation on account deletion cannot complete. Fix in the console before release.

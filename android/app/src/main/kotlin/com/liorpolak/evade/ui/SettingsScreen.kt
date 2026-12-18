@@ -12,22 +12,25 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Contrast
-import androidx.compose.material.icons.outlined.Handshake
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import com.liorpolak.appkit.AboutSettings
 import com.liorpolak.appkit.AccountSettings
 import com.liorpolak.appkit.AppNavigator
@@ -47,6 +50,7 @@ import com.liorpolak.evade.AppModel
 import com.liorpolak.evade.R
 import com.liorpolak.evade.UiIds
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     graph: AppGraph,
@@ -57,14 +61,16 @@ fun SettingsScreen(
     val shell = graph.shell
     var confirmReset by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize()) {
-        EvadeTopBar("Settings", navigator, Modifier.testId(UiIds.SETTINGS_BACK))
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
+        EvadeTopBar("Settings", navigator, scrollBehavior, Modifier.testId(UiIds.SETTINGS_BACK))
         Column(
             Modifier
                 .weight(1f)
                 .testId(UiIds.SETTINGS_SCROLL)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .screenColumn()
+                .padding(top = Space.underBar),
         ) {
             PlanSettings(shell.purchases, shell.app.name) { shell.monetization.paywall = "settings" }
             graph.accounts?.let { AccountSettings(it) }
@@ -131,7 +137,7 @@ private fun HandednessSetting(model: AppModel) {
     Row(Modifier.fillMaxWidth()) {
         Setting(
             "Handedness",
-            Icons.Outlined.Handshake,
+            Icons.Outlined.PanTool,
             Modifier
                 .weight(1f)
                 .testId(UiIds.SETTINGS_HANDEDNESS)
@@ -188,7 +194,7 @@ private fun SoundSettings(model: AppModel) {
     }
     ToggleSetting(
         "Sound effects",
-        Icons.AutoMirrored.Outlined.VolumeUp,
+        Icons.Outlined.GraphicEq,
         model.sfxEnabled,
         Modifier.testId(UiIds.SETTINGS_SFX),
     ) { model.sfxEnabled = it }

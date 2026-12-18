@@ -38,8 +38,8 @@ struct PlayView: View {
             hud(session)
             if !session.touching, session.state?.isGameOver != true, session.state?.hasStarted != true {
                 Text("Hold and drag to play")
-                    .font(theme.display(.title2, size: 22))
-                    .foregroundStyle(.white)
+                    .font(Theme.title)
+                    .foregroundStyle(Theme.bone)
                     .allowsHitTesting(false)
             }
         }
@@ -76,7 +76,7 @@ struct PlayView: View {
         VStack {
             HStack {
                 Text("\(Int(session.state?.score ?? 0))")
-                    .font(theme.display(.title, size: 32))
+                    .font(Theme.title)
                     .foregroundStyle(Theme.accent)
                     .accessibilityIdentifier("play.score")
                     .allowsHitTesting(false)
@@ -86,7 +86,7 @@ struct PlayView: View {
                 }
                 if session.state?.activeEffects.multiplierActive == true {
                     Text("×\(Int(session.state?.activeEffects.multiplierValue ?? 1))")
-                        .font(.headline)
+                        .font(Theme.title)
                         .foregroundStyle(Theme.accent)
                         .allowsHitTesting(false)
                 }
@@ -96,37 +96,36 @@ struct PlayView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.headline)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(Theme.bone.opacity(0.8))
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Exit")
                 .accessibilityIdentifier("play.exit")
             }
-            .padding()
+            .padding(Space.item)
             Spacer()
         }
     }
 
     private func continueSheet(_ session: PlaySession) -> some View {
-        VStack(spacing: 20) {
-            Text("Continue run").font(theme.display(.title, size: 28))
+        VStack(spacing: Space.item) {
+            Text("Continue run").font(Theme.title)
             Text("Watch an ad to continue.")
                 .foregroundStyle(theme.inkSecondary)
             Text("\(session.continueSecondsLeft)")
-                .font(theme.display(.largeTitle, size: 48))
-                .foregroundStyle(Theme.accent)
+                .font(Theme.hero)
+                .foregroundStyle(Theme.accentText)
                 .accessibilityIdentifier("play.continueCountdown")
             Button("Watch ad to continue") { Task { await session.watchContinue() } }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
-                .foregroundStyle(Theme.onAccent)
+                .buttonStyle(.primary)
                 .accessibilityIdentifier("play.continue")
             Button("End run") { session.giveUp() }
+                .buttonStyle(.secondary)
                 .accessibilityIdentifier("play.giveUp")
         }
-        .padding(32)
-        .presentationDetents([.medium])
+        .padding(Space.margin)
+        .presentationDetents([.medium, .large])
         .onAppear { session.startContinueCountdown() }
         .onDisappear { session.cancelContinueCountdown() }
     }
@@ -135,39 +134,41 @@ struct PlayView: View {
         let score = Int(session.state?.score ?? 0)
         let best = max(Int(model.bestScore), score)
         let diamonds = session.diamondsEarned
-        return VStack(spacing: 16) {
-            Text("Game over").font(theme.display(.title, size: 28))
+        return VStack(spacing: Space.item) {
+            Text("Game over").font(Theme.title)
             Text("\(score)")
-                .font(theme.display(.largeTitle, size: 64))
-                .foregroundStyle(Theme.accent)
+                .font(Theme.hero)
+                .foregroundStyle(Theme.accentText)
                 .accessibilityIdentifier("play.finalScore")
             Text("Best \(best)")
-                .font(.headline)
+                .font(Theme.title)
                 .foregroundStyle(theme.inkSecondary)
                 .accessibilityIdentifier("play.best")
             if diamonds > 0 {
                 Text("+\(diamonds) diamonds")
-                    .font(.headline)
-                    .foregroundStyle(Theme.accent)
+                    .font(Theme.title)
+                    .foregroundStyle(Theme.accentText)
                     .accessibilityIdentifier("play.diamondsEarned")
             }
-            ShareLink(item: "I scored \(score) in Evade.") {
-                Text("Share score")
-            }
-            .accessibilityIdentifier("play.share")
             Button("Retry") { session.retry() }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
-                .foregroundStyle(Theme.onAccent)
+                .buttonStyle(.primary)
                 .accessibilityIdentifier("play.retry")
-            Button("Menu") {
-                session.leave(natural: false)
-                dismiss()
+            HStack(spacing: Space.gutter) {
+                ShareLink(item: "I scored \(score) in Evade.") {
+                    Text("Share score")
+                }
+                .buttonStyle(.secondary)
+                .accessibilityIdentifier("play.share")
+                Button("Menu") {
+                    session.leave(natural: false)
+                    dismiss()
+                }
+                .buttonStyle(.secondary)
+                .accessibilityIdentifier("play.menu")
             }
-            .accessibilityIdentifier("play.menu")
         }
-        .padding(32)
-        .presentationDetents([.medium])
+        .padding(Space.margin)
+        .presentationDetents([.medium, .large])
     }
 }
 

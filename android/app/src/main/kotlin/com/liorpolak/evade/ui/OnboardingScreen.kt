@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,7 +50,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.liorpolak.appkit.TestTags
 import com.liorpolak.appkit.TutorialState
 import com.liorpolak.appkit.testId
@@ -83,7 +83,7 @@ fun OnboardingScreen(
     ) {
         StepTabs(pager.currentPage, onSkip = tutorial::skip) { scope.launch { pager.animateScrollToPage(it) } }
         HorizontalPager(pager, Modifier.weight(1f)) { page -> OnboardingPage(page, skin) }
-        PrimaryButton(if (last) "Play" else "Next", TestTags.TUTORIAL_NEXT, Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
+        PrimaryButton(if (last) "Play" else "Next", TestTags.TUTORIAL_NEXT, Modifier.screenColumn().padding(bottom = Space.small)) {
             if (last) {
                 tutorial.skip()
                 onPlay()
@@ -102,7 +102,7 @@ private fun StepTabs(
     onOpen: (Int) -> Unit,
 ) {
     val last = current == STEPS - 1
-    Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.screenColumn(), verticalAlignment = Alignment.CenterVertically) {
         repeat(STEPS) { index ->
             Box(
                 Modifier
@@ -122,7 +122,11 @@ private fun StepTabs(
             }
         }
         TextButton(onClick = onSkip, enabled = !last, modifier = Modifier.testId(TestTags.TUTORIAL_SKIP)) {
-            Text("Skip", color = if (last) Color.Transparent else MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Skip",
+                color = if (last) Color.Transparent else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = Link,
+            )
         }
     }
 }
@@ -155,7 +159,7 @@ private fun headline(page: Int): AnnotatedString {
 
             else -> {
                 append("SCORE BUYS\n")
-                withStyle(SpanStyle(color = Accent)) { append("STYLE") }
+                withStyle(SpanStyle(color = AccentText)) { append("STYLE") }
             }
         }
     }
@@ -166,13 +170,13 @@ private fun OnboardingPage(
     page: Int,
     skin: EquippedCosmetics,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = 16.dp)) {
+    Column(Modifier.fillMaxSize().screenColumn().padding(top = Space.item)) {
         // The live field above each step, drawn with the equipped skin; still when animations are off.
         Box(
             Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = false)
-                .heightIn(min = 200.dp, max = 380.dp)
+                .aspectRatio(Art.STAGE)
                 .background(rememberPlayfieldArt().color("ground.${skin.backgroundTheme}"))
                 .clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
@@ -187,10 +191,10 @@ private fun OnboardingPage(
         Text(
             headline(page),
             color = MaterialTheme.colorScheme.onBackground,
-            style = display(60).copy(lineHeight = 56.sp),
+            style = Headline,
             modifier =
                 Modifier
-                    .padding(top = 28.dp)
+                    .padding(top = Space.section)
                     .semantics { heading() }
                     .testId(TestTags.tutorialStep(page + 1)),
         )
@@ -198,9 +202,9 @@ private fun OnboardingPage(
             DETAILS[page],
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 10.dp),
+            modifier = Modifier.padding(top = Space.small),
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Space.item))
     }
 }
 
@@ -242,10 +246,10 @@ private fun DodgeStage(skin: EquippedCosmetics) {
             listOf("SLOW", "FAST", "FASTEST").forEachIndexed { index, label ->
                 Row(
                     Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(label, color = Ink, style = display(16).copy(letterSpacing = 1.sp))
+                    Text(label, color = Ink, style = Label)
                     SpeedMeter(index + 1, Ink)
                 }
             }
@@ -274,17 +278,17 @@ private fun PickupsStage() {
 @Composable
 private fun DiamondsStage() {
     val art = rememberPlayfieldArt()
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("100", color = Ink, style = display(104).copy(lineHeight = 100.sp))
-            Text("PTS", color = Ink.copy(alpha = 0.7f), style = display(22), modifier = Modifier.padding(bottom = 16.dp))
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.gutter)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+            Text("100", color = Ink, style = Headline)
+            Text("PTS", color = Ink.copy(alpha = 0.7f), style = Label, modifier = Modifier.padding(bottom = Space.small))
         }
         Icon(Icons.Filled.ArrowDownward, null, tint = Ink.copy(alpha = 0.7f))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            DiamondMark(52.dp)
-            Text("1", color = Accent, style = display(92).copy(lineHeight = 92.sp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.item)) {
+            DiamondMark(40.dp)
+            Text("1", color = Accent, style = Headline)
         }
-        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.padding(top = Space.item), horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             listOf("cyan", "pink", "orange", "purple", "ice").forEach {
                 Box(Modifier.size(22.dp).background(art.color("player.$it"), CircleShape))
             }
@@ -301,13 +305,13 @@ private fun Pickup(
     modifier: Modifier,
     text: Color = color,
 ) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.item)) {
         Box(Modifier.scale(scale), contentAlignment = Alignment.Center) {
             HazardShape("octagon", color, 96.dp)
             Icon(icon, null, tint = Color.Black, modifier = Modifier.size(36.dp))
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            lines.forEach { Text(it, color = text, style = display(18).copy(letterSpacing = 0.8.sp)) }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.tight)) {
+            lines.forEach { Text(it, color = text, style = Label) }
         }
     }
 }
