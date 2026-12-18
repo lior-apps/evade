@@ -87,6 +87,14 @@ drifting hazards.
 | chip | surface fill or accent when selected, square, 44 high, `label` | shop categories |
 | link | plain text, `link` | menu secondary row, Skip |
 
+## Pickups
+
+The green booster and red debuff octagons (`booster`, `debuff` in `Playfield.properties`) twinkle: radius 28 grows and
+shrinks by 14% on a 900 ms sine of play time, with a radial glow of the same colour out to 1.9 × the radius whose
+strength breathes 0.25–0.75 with it. One gradient fill and one octagon per pickup, the same numbers on both canvases.
+Reduce Motion (iOS) or animations off (Android): the static glow at 0.5, no pulse. This is the field's only glow besides
+the player's equipped glow cosmetic.
+
 ## Sheets
 
 iOS: continue and game over are one sheet over the run (its content switches; two sheets on one view raced), not

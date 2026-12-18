@@ -1,6 +1,5 @@
 package com.liorpolak.evade.ui
 
-import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +27,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -194,8 +192,7 @@ data class HazardCrossing(
 /** Seconds since this composable appeared; stays at 0 when the system's animations are off. */
 @Composable
 fun rememberFieldSeconds(): Float {
-    val context = LocalContext.current
-    val still = remember(context) { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    val still = rememberAnimationsOff()
     val millis by produceState(0L, still) {
         if (still) return@produceState
         val start = withFrameMillis { it }

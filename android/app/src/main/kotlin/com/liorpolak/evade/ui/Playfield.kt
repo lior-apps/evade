@@ -1,5 +1,6 @@
 package com.liorpolak.evade.ui
 
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import uniffi.evade_core.evadeEnemyRadius
 import uniffi.evade_core.evadePlayerRadius
 import java.io.InputStream
 import java.util.Properties
+import kotlin.math.PI
 import kotlin.math.sin
 
 private const val PICKUP_RADIUS = 28f
@@ -33,6 +35,12 @@ private const val GLOW_SCALE = 1.9f
 private const val PULSE_PERIOD = 200f
 private const val RGB_PERIOD = 3000f
 private const val FULL_CIRCLE = 360f
+private const val PICKUP_PERIOD_MS = 900f
+private const val PICKUP_GROW = 0.14f
+private const val PICKUP_GLOW_SCALE = 1.9f
+private const val PICKUP_GLOW = 0.5f
+private const val PICKUP_GLOW_SWING = 0.25f
+private const val PICKUP_GLOW_FADE = 0.45f
 private const val CIRCLE = "circle"
 private const val OCTAGON = "octagon"
 
@@ -58,6 +66,13 @@ internal class PlayfieldArt(
     fun palette(key: String): List<Color> = colors[key] ?: listOf(if (key.startsWith("ground.")) Color.Black else Color.White)
 
     fun color(key: String): Color = palette(key).first()
+}
+
+/** True when the system's animations are off (Android's Reduce Motion). */
+@Composable
+fun rememberAnimationsOff(): Boolean {
+    val context = LocalContext.current
+    return remember(context) { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
 }
 
 /** The shared artwork, read once per composition from the bundled `Playfield.properties`. */
@@ -89,6 +104,33 @@ internal fun DrawScope.paint(
         path.close()
         drawPath(path, color)
     }
+}
+
+/** -1..1 over [PICKUP_PERIOD_MS] of play time, so pickups hold still while a dialog is up. iOS uses the same numbers. */
+internal fun pickupPulse(playTimeMs: Float): Float = sin(playTimeMs / PICKUP_PERIOD_MS * 2f * PI.toFloat())
+
+/**
+ * Pickups twinkle (owner, 2026-12-18): the octagon grows and shrinks with a soft glow of its own colour that breathes
+ * with it. A radial gradient, not a blur, so it stays two fills per pickup.
+ */
+internal fun DrawScope.paintPickup(
+    art: PlayfieldArt,
+    position: Position,
+    color: Color,
+    pulse: Float,
+) {
+    val radius = PICKUP_RADIUS * (1f + PICKUP_GROW * pulse)
+    val glowRadius = radius * PICKUP_GLOW_SCALE
+    val strength = PICKUP_GLOW + PICKUP_GLOW_SWING * pulse
+    val center = position.center()
+    val glow =
+        Brush.radialGradient(
+            listOf(color.copy(alpha = strength), color.copy(alpha = strength * PICKUP_GLOW_FADE), Color.Transparent),
+            center,
+            glowRadius,
+        )
+    drawCircle(glow, glowRadius, center)
+    paint(art, OCTAGON, position, radius, color)
 }
 
 internal fun glowColor(
@@ -135,6 +177,8 @@ fun Playfield(
     trail: List<Position>,
 ) {
     val art = rememberPlayfieldArt()
+    // Animations off (the system's Reduce Motion): the pickups keep their glow and stop pulsing.
+    val still = rememberAnimationsOff()
     val playerRadius = remember { evadePlayerRadius().toFloat() }
     val enemyRadius = remember { evadeEnemyRadius().toFloat() }
     Canvas(Modifier.fillMaxSize()) {
@@ -149,8 +193,9 @@ fun Playfield(
             val color = enemies[it.colorVariant.toInt() % enemies.size]
             paint(art, it.shape.name.lowercase(), it.position, enemyRadius, color)
         }
-        state.boosters.forEach { paint(art, OCTAGON, it.position, PICKUP_RADIUS, art.color("booster")) }
-        state.debuffs.forEach { paint(art, OCTAGON, it.position, PICKUP_RADIUS, art.color("debuff")) }
+        val pulse = if (still) 0f else pickupPulse(state.playTime.toFloat())
+        state.boosters.forEach { paintPickup(art, it.position, art.color("booster"), pulse) }
+        state.debuffs.forEach { paintPickup(art, it.position, art.color("debuff"), pulse) }
         val center = state.playerPosition.center()
         glowColor(skin.playerGlow, player, state.playTime.toFloat())?.let {
             val size = radius * GLOW_SCALE

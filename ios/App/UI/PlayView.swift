@@ -11,6 +11,7 @@ struct PlayView: View {
     @Environment(Ads.self) private var ads
     @Environment(\.dismiss) private var dismiss
     @Environment(\.shellTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var session: PlaySession?
 
@@ -74,7 +75,13 @@ struct PlayView: View {
     private func field(_ session: PlaySession) -> some View {
         TimelineView(.animation(minimumInterval: 1 / 60, paused: session.sheet != nil)) { context in
             Canvas { ctx, _ in
-                skin.draw(ctx, state: session.state, trail: session.trail, time: context.date.timeIntervalSinceReferenceDate)
+                skin.draw(
+                    ctx,
+                    state: session.state,
+                    trail: session.trail,
+                    time: context.date.timeIntervalSinceReferenceDate,
+                    still: reduceMotion
+                )
             }
             .background(
                 GeometryReader { geo in

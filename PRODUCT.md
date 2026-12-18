@@ -16,7 +16,7 @@ Firebase Analytics through the shared app-kit event names, snake_case, flat valu
 
 ## Design
 
-Hazard field: a black ground with bone type, signal yellow for primary actions and best scores, and a danger red outline on the fatal hazard. Values live in `design/tokens.json`; the display face is Barlow Condensed Bold and the text face Archivo, both OFL, licences beside the files. Controls are flat, square and accessible. No halos, suns or glow.
+Hazard field: a black ground with bone type, signal yellow for primary actions and best scores, and a danger red outline on the fatal hazard. Values live in `design/tokens.json`; the display face is Barlow Condensed Bold and the text face Archivo, both OFL, licences beside the files. Controls are flat, square and accessible. No halos, suns or glow, except on the field's pickups: the green and red octagons pulse, growing and shrinking with a glow of their own colour that breathes with them (owner, 2026-12-18), and hold a static glow under Reduce Motion.
 
 Main menu drifts real hazard shapes behind a large upper-left title, a compact secondary row and a Play button at the bottom. Game over keeps the frozen field dimmed, shows a large score and best, isolates the fatal hazard and anchors Retry above the safe area. Settings keeps the same concise chrome.
 

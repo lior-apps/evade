@@ -58,7 +58,8 @@ struct PlayfieldSkin {
         ground = PlayfieldArt.colors["ground." + selection.backgroundTheme]?.first ?? .black
     }
 
-    func draw(_ ctx: GraphicsContext, state: GameState?, trail: [Position], time: Double) {
+    /// `still` (Reduce Motion) keeps the pickups' glow but stops their pulse.
+    func draw(_ ctx: GraphicsContext, state: GameState?, trail: [Position], time: Double, still: Bool = false) {
         guard let state else { return }
         let radius = evadePlayerRadius() * (state.activeEffects.enlargeActive ? state.activeEffects.enlargeScale : 1)
         drawTrail(ctx, trail: trail, radius: radius)
@@ -67,11 +68,12 @@ struct PlayfieldSkin {
             let path = PlayfieldArt.path(String(describing: enemy.shape), enemy.position, enemyRadius)
             ctx.fill(path, with: .color(enemies[Int(enemy.colorVariant) % enemies.count]))
         }
+        let pulse = still ? 0 : Self.pickupPulse(playTimeMs: state.playTime)
         for booster in state.boosters {
-            ctx.fill(PlayfieldArt.path("octagon", booster.position, 28), with: .color(PlayfieldArt.palette("booster")[0]))
+            drawPickup(ctx, at: booster.position, color: PlayfieldArt.palette("booster")[0], pulse: pulse)
         }
         for debuff in state.debuffs {
-            ctx.fill(PlayfieldArt.path("octagon", debuff.position, 28), with: .color(PlayfieldArt.palette("debuff")[0]))
+            drawPickup(ctx, at: debuff.position, color: PlayfieldArt.palette("debuff")[0], pulse: pulse)
         }
         let center = state.playerPosition
         let path = PlayfieldArt.path(selection.playerShape, center, radius)
@@ -84,6 +86,37 @@ struct PlayfieldSkin {
         if state.activeEffects.shieldActive {
             ctx.stroke(PlayfieldArt.path("circle", center, radius + 6), with: .color(Theme.accent), lineWidth: 3)
         }
+    }
+
+    /// Pickups twinkle (owner, 2026-12-18): -1...1 over `pickupPeriodMs` of play time, so they hold still while a
+    /// sheet is up. The Android canvas uses the same numbers.
+    static let pickupRadius = 28.0
+    static let pickupPeriodMs = 900.0
+    static let pickupGrow = 0.14
+
+    static func pickupPulse(playTimeMs: Double) -> Double {
+        sin(playTimeMs / pickupPeriodMs * 2 * .pi)
+    }
+
+    /// The octagon grows and shrinks with a soft glow of its own colour that breathes with it. A radial gradient,
+    /// not a blur, so two pickups cost two fills per frame.
+    func drawPickup(_ ctx: GraphicsContext, at center: Position, color: Color, pulse: Double) {
+        let radius = Self.pickupRadius * (1 + Self.pickupGrow * pulse)
+        let glowRadius = radius * 1.9
+        let strength = 0.5 + 0.25 * pulse
+        let glow = Path(ellipseIn: CGRect(
+            x: center.x - glowRadius,
+            y: center.y - glowRadius,
+            width: 2 * glowRadius,
+            height: 2 * glowRadius
+        ))
+        ctx.fill(glow, with: .radialGradient(
+            Gradient(colors: [color.opacity(strength), color.opacity(strength * 0.45), color.opacity(0)]),
+            center: CGPoint(x: center.x, y: center.y),
+            startRadius: 0,
+            endRadius: glowRadius
+        ))
+        ctx.fill(PlayfieldArt.path("octagon", center, radius), with: .color(color))
     }
 
     func glow(_ time: Double) -> Color? {
