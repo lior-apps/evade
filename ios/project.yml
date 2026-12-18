@@ -35,6 +35,14 @@ targets:
       - name: Stamp build identity
         basedOnDependencyAnalysis: false
         script: sh "$SRCROOT/../app-machine/bin/stamp-build.sh"
+      # Debug swaps in the .dev Firebase plist after resources copy; Release keeps the production file as-is.
+      - name: Select GoogleService-Info
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "${CONFIGURATION}" = "Debug" ]; then
+            cp "${SRCROOT}/App/Config/GoogleService-Info-Dev.plist" \
+              "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
+          fi
     postCompileScripts:
       - name: Copy GoogleService-Info.plist
         basedOnDependencyAnalysis: false
@@ -67,11 +75,17 @@ targets:
         ENABLE_PREVIEWS: YES
         SUPPORTS_MACCATALYST: NO
         OTHER_LDFLAGS: $(inherited) -ObjC
+      # Debug installs beside the store app. Release sets none of these, so its settings stay as they were.
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.liorpolak.evade.dev
+          ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon-Dev
+          EVADE_DISPLAY_NAME: "Evade (Dev)"
     info:
       path: App/Info.plist
       properties:
         CFBundleName: Evade
-        CFBundleDisplayName: Evade
+        CFBundleDisplayName: $(EVADE_DISPLAY_NAME:default=Evade)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleURLTypes:

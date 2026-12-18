@@ -23,9 +23,9 @@ build_and_install() {
     -quiet
   app="$(find build/Build/Products -type d -name Evade.app | head -1)"
   test -n "$app" && test -d "$app" || { echo "Evade.app missing after build"; exit 1; }
-  xcrun simctl uninstall "$udid" com.liorpolak.evade 2>/dev/null || true
+  xcrun simctl uninstall "$udid" com.liorpolak.evade.dev 2>/dev/null || true
   xcrun simctl install "$udid" "$app"
-  xcrun simctl launch "$udid" com.liorpolak.evade -uitest -AppleLanguages "(en-US)" -AppleLocale en_US
+  xcrun simctl launch "$udid" com.liorpolak.evade.dev -uitest -AppleLanguages "(en-US)" -AppleLocale en_US
   sleep 3
 }
 
@@ -40,17 +40,17 @@ build_and_install "$phone"
 # Navigate with a short Maestro store-shots flow when available; else menu + a few screens.
 if command -v maestro >/dev/null 2>&1; then
   rm -rf "$ios/build/maestro-shots"
-  maestro --device "$phone" test -e APP_ID=com.liorpolak.evade -e PLATFORM=ios \
+  maestro --device "$phone" test -e APP_ID=com.liorpolak.evade.dev -e PLATFORM=ios \
     --test-output-dir "$ios/build/maestro-shots" "$root/.maestro/store-shots.yaml" || true
   find "$ios/build/maestro-shots" -name '*.png' 2>/dev/null | head -6 | while read -r f; do
     cp "$f" "$out_phone/$(basename "$f")"
   done
 fi
 shot "$phone" "$out_phone" "iphone69-01-menu.png"
-xcrun simctl terminate "$phone" com.liorpolak.evade 2>/dev/null || true
+xcrun simctl terminate "$phone" com.liorpolak.evade.dev 2>/dev/null || true
 
 build_and_install "$ipad"
 shot "$ipad" "$out_ipad" "ipad13-01-menu.png"
-xcrun simctl terminate "$ipad" com.liorpolak.evade 2>/dev/null || true
+xcrun simctl terminate "$ipad" com.liorpolak.evade.dev 2>/dev/null || true
 
 echo "Store screenshots: $out_phone and $out_ipad (not uploaded)"

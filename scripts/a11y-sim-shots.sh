@@ -1,13 +1,13 @@
 #!/bin/sh
 # Capture Settings (and main screens) at largest accessibility text size.
-# Usage: APP_BUNDLE=com.liorpolak.evade ./scripts/a11y-sim-shots.sh <udid> <tag>
+# Usage: APP_BUNDLE=com.liorpolak.evade.dev ./scripts/a11y-sim-shots.sh <udid> <tag>
 # tag examples: before-se, after-se, before-promax, after-promax
 set -eu
 udid="${1:?udid}"
 tag="${2:?tag}"
 out="store/screenshots/a11y/${tag}"
 mkdir -p "$out"
-bundle="${APP_BUNDLE:-com.liorpolak.evade}"
+bundle="${APP_BUNDLE:-com.liorpolak.evade.dev}"
 
 xcrun simctl bootstatus "$udid" -b >/dev/null
 # Largest accessibility Dynamic Type category
