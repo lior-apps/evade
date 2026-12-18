@@ -19,7 +19,7 @@ class ShellGlueTest {
         assertEquals("play.finalScore", UiIds.PLAY_FINAL_SCORE)
         assertEquals("play.best", UiIds.PLAY_BEST)
         assertEquals("play.share", UiIds.PLAY_SHARE)
-        assertEquals("settings.reset", UiIds.SETTINGS_RESET)
+        assertEquals("settings.resetProgress", UiIds.SETTINGS_RESET)
         assertEquals("scores.row.0", UiIds.scoresRow(0))
     }
 

@@ -31,18 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
-import com.liorpolak.appkit.AboutSettings
-import com.liorpolak.appkit.AccountSettings
 import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.HelpButton
-import com.liorpolak.appkit.PlanSettings
-import com.liorpolak.appkit.PrivacyChoicesSetting
-import com.liorpolak.appkit.PurchasesSettings
 import com.liorpolak.appkit.ReplayTutorialSetting
-import com.liorpolak.appkit.SectionTitle
 import com.liorpolak.appkit.Setting
 import com.liorpolak.appkit.SettingsGroup
-import com.liorpolak.appkit.SupportSettings
+import com.liorpolak.appkit.SettingsSections
 import com.liorpolak.appkit.ToggleSetting
 import com.liorpolak.appkit.testId
 import com.liorpolak.evade.AppGraph
@@ -72,28 +66,29 @@ fun SettingsScreen(
                 .screenColumn()
                 .padding(top = Space.underBar),
         ) {
-            PlanSettings(shell.purchases, shell.app.name) { shell.monetization.paywall = "settings" }
-            graph.accounts?.let { AccountSettings(it) }
-            SettingsGroup("Preferences") {
-                AppearanceSetting(model)
-                HandednessSetting(model)
-                SoundSettings(model)
-                ReplayTutorialSetting(shell.tutorial)
+            SettingsSections(
+                shell,
+                graph.accounts,
+                painterResource(R.drawable.icon_artwork),
+                R.raw.aboutlibraries,
+                seePro = { shell.monetization.paywall = "settings" },
+                privacy = {
+                    Setting(
+                        "Reset scores and settings",
+                        Icons.Outlined.Autorenew,
+                        Modifier
+                            .testId(UiIds.SETTINGS_RESET)
+                            .clickable { confirmReset = true },
+                    )
+                },
+                support = { ReplayTutorialSetting(shell.tutorial) },
+            ) {
+                SettingsGroup("Preferences") {
+                    AppearanceSetting(model)
+                    HandednessSetting(model)
+                    SoundSettings(model)
+                }
             }
-            SettingsGroup("Privacy") {
-                PrivacyChoicesSetting(shell.ads)
-            }
-            SupportSettings(shell.feedback)
-            PurchasesSettings(shell.purchases)
-            SectionTitle("Reset")
-            Setting(
-                "Reset scores and settings",
-                Icons.Outlined.Autorenew,
-                Modifier
-                    .testId(UiIds.SETTINGS_RESET)
-                    .clickable { confirmReset = true },
-            )
-            AboutSettings(shell.app, painterResource(R.drawable.icon_artwork), R.raw.aboutlibraries)
         }
     }
     if (confirmReset) ResetDialog(model) { confirmReset = false }
