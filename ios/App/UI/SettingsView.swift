@@ -4,7 +4,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    @Environment(Accounts.self) private var accounts: Accounts?
     @Environment(\.shellTheme) private var theme
     @State private var confirmReset = false
 
@@ -12,10 +11,8 @@ struct SettingsView: View {
 
     var body: some View {
         @Bindable var model = model
-        List {
-            PlanSection(icon: "shield.fill")
-            if let accounts { AccountRows(accounts: accounts) }
-            Section {
+        SettingsList(identity: EvadeApp.identity, planIcon: "shield.fill", aboutIcon: "shield.fill") {
+            SettingsSection("Preferences") {
                 Picker(selection: $model.appearance) {
                     ForEach(Appearance.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 } label: {
@@ -68,32 +65,22 @@ struct SettingsView: View {
                     set: { model.hapticsEnabled = $0 }
                 )) { SettingLabel("Vibration", "hand.tap") }
                     .accessibilityIdentifier("settings.haptics")
-
-                ReplayTutorialRow()
-            } header: {
-                header("Preferences")
             }
-
-            Section { PrivacyRows() } header: { header("Privacy") }
-            Section { SupportRows(identity: EvadeApp.identity) } header: { header("Support") }
-            Section { RestoreRow() } header: { header("Purchases") }
-            Section {
-                Button(role: .destructive) {
-                    confirmReset = true
-                } label: {
-                    SettingLabel("Reset scores and settings", "arrow.counterclockwise", action: true)
-                }
-                .accessibilityIdentifier("settings.reset")
+        } privacy: {
+            Button(role: .destructive) {
+                confirmReset = true
+            } label: {
+                SettingLabel("Reset scores and settings", "arrow.counterclockwise", action: true)
             }
-            Section { AboutRows(identity: EvadeApp.identity, icon: "shield.fill") } header: { header("About") }
+            .accessibilityIdentifier("settings.resetProgress")
+            .listRowBackground(theme.surface)
+        } support: {
+            ReplayTutorialRow()
         }
-        .listStyle(.insetGrouped)
         .contentMargins(.horizontal, Space.margin, for: .scrollContent)
         .contentMargins(.top, Space.underBar, for: .scrollContent)
         .frame(maxWidth: Space.content + 2 * Space.margin)
         .frame(maxWidth: .infinity)
-        .scrollContentBackground(.hidden)
-        .background(theme.background)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
@@ -107,11 +94,6 @@ struct SettingsView: View {
             Text("Scores and settings will reset. Diamonds and owned cosmetics will be kept.")
         }
         .trackScreen("Settings", class: "SettingsView")
-    }
-
-    /// The kit's Plan and Account headers: ink `.headline`, not the default grey footnote caps.
-    private func header(_ title: String) -> some View {
-        Text(title).font(.headline).foregroundStyle(theme.ink)
     }
 
     private func soundtrackLabel(_ id: String) -> String {

@@ -32,7 +32,7 @@ object UiIds {
     const val SETTINGS_SOUNDTRACK = "settings.soundtrack"
     const val SETTINGS_SFX = "settings.sfx"
     const val SETTINGS_HAPTICS = "settings.haptics"
-    const val SETTINGS_RESET = "settings.reset"
+    const val SETTINGS_RESET = "settings.resetProgress"
 
     const val PLAY_SCREEN = "play.screen"
     const val PLAY_EXIT = "play.exit"
