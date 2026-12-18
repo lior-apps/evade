@@ -80,7 +80,7 @@ jobs:
         run: |
           rustup target add aarch64-linux-android x86_64-linux-android
           cargo install cargo-ndk --version 4.1.2 --locked
-          sdkmanager "ndk;30.0.16248370" "platforms;android-37.2"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;30.0.16248370" "platforms;android-37.2"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
           sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
