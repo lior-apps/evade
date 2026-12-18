@@ -91,8 +91,9 @@ final class AppModel {
 
     func replace(_ data: AppData) {
         self.data = data
-        appearance = Appearance.from(wire: data.settings.appearance)
-        persist()
+        let appearance = Appearance.from(wire: data.settings.appearance)
+        // Its didSet persists; assigning it unchanged wrote evade.json a second time on every replace.
+        if appearance != self.appearance { self.appearance = appearance } else { persist() }
     }
 
     /// Credit a RevenueCat / StoreKit consumable once by transaction id.
@@ -108,13 +109,11 @@ final class AppModel {
     @discardableResult
     func grantScoreShards(score: Int64, txId: String, dateISO: String) -> Int64 {
         let now = UInt64(Date().timeIntervalSince1970 * 1000)
-        replace(evadePutScore(data: data, score: score, dateIso: dateISO, nowMs: now))
+        var next = evadePutScore(data: data, score: score, dateIso: dateISO, nowMs: now)
         let amount = evadeShardsFromScore(score: score)
-        guard amount > 0 else {
-            accountSync?.noteLocalChange()
-            return 0
-        }
-        replace(evadeAddShards(data: data, amount: amount, source: "score", txId: txId))
+        if amount > 0 { next = evadeAddShards(data: next, amount: amount, source: "score", txId: txId) }
+        // One save and one observation change while the game-over sheet comes up.
+        replace(next)
         accountSync?.noteLocalChange()
         return amount
     }

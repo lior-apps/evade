@@ -158,10 +158,12 @@ struct HazardField: View {
     var opacity: Double = 1
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The menu stays in the navigation stack under a run: its 60 fps backdrop stops while covered.
+    @State private var onScreen = false
 
     var body: some View {
         let enemies = PlayfieldSkin(model.data.commerce.equipped).enemies
-        TimelineView(.animation(paused: reduceMotion)) { context in
+        TimelineView(.animation(paused: reduceMotion || !onScreen)) { context in
             Canvas { ctx, size in
                 let time = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
                 for (index, crossing) in crossings.enumerated() {
@@ -174,6 +176,8 @@ struct HazardField: View {
         .clipped()
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
     }
 }
 

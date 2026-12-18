@@ -89,6 +89,7 @@ drifting hazards.
 
 ## Sheets
 
-iOS: continue and game over are sheets over the run; onboarding stays a full-screen cover (first-run, immersive live
+iOS: continue and game over are one sheet over the run (its content switches; two sheets on one view raced), not
+swipe-dismissable, and Menu pops only once the sheet has gone; onboarding stays a full-screen cover (first-run, immersive live
 field; Android draws it full screen too). Android: continue and game over stay Material alert dialogs (blocking choice),
 styled with the same tokens.
