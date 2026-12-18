@@ -1,0 +1,82 @@
+# Evade design
+
+The hazard field: a dark ground, bone type, one yellow, and the game's own shapes as the only art. Square corners
+everywhere; the field never rounds off. This file records the world the shells already ship and the one set of tokens
+every screen uses. Code: `ios/App/Model/Theme.swift` and `android/app/src/main/kotlin/com/liorpolak/evade/ui/Theme.kt`.
+Machine copy: `.impeccable/design.json` (full) and `design/tokens.json` (faces and palette for shots and site).
+
+## Palette
+
+| Role | Dark | Light | Use |
+|---|---|---|---|
+| ground | #0A0A0B | #EDEDE6 | screen background |
+| surface | #151516 | #E0E0D7 | cards, tiles, chips, rows |
+| ink | #EDEDE6 | #0A0A0B | text |
+| muted | #A8A8A1 | #494943 | secondary text, group labels |
+| accent | #FFD400 | #FFD400 | the one yellow: primary action, scores, diamonds, selection |
+| accentText | #FFD400 | #6B5300 | accent as text or selection stroke on ground or surface (4.5:1 on bone); the field and fills keep accent |
+| onAccent | #0A0A0B | #0A0A0B | text on accent |
+| danger | #FF6B6B | #B3261E | lift ends run, red octagon, errors |
+| boost | #64EC7A | #1E6B32 | green octagon text |
+| bone | #EDEDE6 | #EDEDE6 | type on the field, which stays dark in both appearances |
+
+## Type
+
+Two faces. Barlow Condensed Bold (display, OFL, `design/fonts`) speaks for the game: titles, numbers and the tracked
+uppercase labels. SF Pro / Roboto carry every sentence. Every role scales: iOS `Font.custom(_:size:relativeTo:)` or a
+text style, Android `sp` sizes in the Material type scale.
+
+| Token | Face | Size | iOS relative to | Android role | Use |
+|---|---|---|---|---|---|
+| hero | display | 96 | largeTitle | displayLarge | score hero, game-over score, continue countdown |
+| headline | display | 60 | largeTitle | displayMedium | menu wordmark, onboarding step headline and its 100 → 1 art, empty-state headline |
+| title | display | 26 | title2 | headlineSmall | every bar title, sheet and dialog titles, row and pack numbers, balances, HUD score, Best |
+| label | display, uppercase, tracking 1.2 | 17 | headline | labelLarge (Barlow) | group labels, chips, tile states, controls and hazard labels, button labels |
+| body | system | 17 | body | bodyLarge | sentences, tips, onboarding detail |
+| detail | system | 15 | subheadline | bodyMedium | dates under the hero, notes, prices |
+| caption | system | 13 | footnote | bodySmall | row dates, tile names |
+| link | system semibold | 15 | subheadline | titleSmall | menu links, Skip |
+
+Evade exception to the portfolio rule "display for titles and hero numbers only": the tracked Barlow label is part of
+the world (owner, 2026-12-18: refine, do not redesign), so it is one token, the same everywhere.
+
+## Titles
+
+Every pushed screen puts its title in the system bar in the display `title` token: iOS inline navigation title over a
+transparent bar (`Theme.styleNavigationTitles`), Android a small start-aligned M3 `TopAppBar` on the ground colour
+(`EvadeTopBar`). No large titles, no title block under a bar. Brand moments stay content: the menu wordmark and the
+score hero. The run screen has no bar.
+
+## Space and shape
+
+| Token | Value | Use |
+|---|---|---|
+| margin | 24 | screen side margin, every screen and sheet |
+| content | 600 | readable column width; on iPad and tablets the column centres |
+| section | 28 | between groups |
+| item | 16 | card padding, stack gaps |
+| small | 10 | label to its content, tips |
+| gutter | 6 | between tiles, chips and rows of a grid |
+| radius | 0 | every card, tile, chip, banner and button |
+
+## Art
+
+`FieldBanner` (a still slice of the field, `LoadoutPreview`) is the one banner: content width inside the margin, aspect
+5:2, square corners. Shop loadout and the empty high scores use it. The onboarding stage is the live field at 4:3 inside
+the same column. Shop tiles draw the field at 3:2 in the tile. No art goes full-bleed except the run itself and the menu's
+drifting hazards.
+
+## Buttons
+
+| Role | Shape | Use |
+|---|---|---|
+| primary | accent fill, square, 72 high, `title` | Play, Next, Retry, Watch ad |
+| secondary | 2 pt ink outline, square, 52 high, `label` | Game Center leaderboard, Share score, Menu, End run |
+| chip | surface fill or accent when selected, square, 44 high, `label` | shop categories |
+| link | plain text, `link` | menu secondary row, Skip |
+
+## Sheets
+
+iOS: continue and game over are sheets over the run; onboarding stays a full-screen cover (first-run, immersive live
+field; Android draws it full screen too). Android: continue and game over stay Material alert dialogs (blocking choice),
+styled with the same tokens.
