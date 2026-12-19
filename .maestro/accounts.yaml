@@ -5,9 +5,11 @@ appId: ${APP_ID}
 - stopApp
 - openLink: evade://settings/account
 - runFlow: subflows/dismiss-open.yaml
-- extendedWaitUntil:
-    visible:
+# Account sits below Plan, Preferences and Privacy since settings moved to the common structure (#50).
+- scrollUntilVisible:
+    element:
       id: settings.account.google
+    direction: DOWN
     timeout: 20000
 - runFlow:
     when:
