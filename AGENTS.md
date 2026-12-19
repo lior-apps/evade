@@ -8,7 +8,7 @@ ios/ (SwiftUI, iPhone and iPad), android/ (Compose, phones and tablets). Generat
 make check | make e2e-ios | make e2e-android | make ipa | make apk aab  (from app-machine/app.mk)
 App-only: make store-shots-ios, make dev-ios. e2e runs the top-level `.maestro/*.yaml` flows; `.maestro/subflows/` are shared steps and `.maestro/shots/` are screenshot-only passes run by hand. Before upload run make gate-pre APP=evade (scans the IPA for the sample AdMob id).
 ## App-only switches
-Launch with `-uitest` (iOS) or `--ez uitest true` (Android) for the offline mode. `account_fixture=signed-in` restores a test session. Android also takes `--es rc.paywall_variant b`.
+Launch with `-uitest` (iOS) or `--ez uitest true` (Android) for the offline mode. `account_fixture=signed-in` restores a test session.
 ## Rules for this app
 - This repository is public. Keep signing material, keys and ids that are not already public out of it.
 - Keep native `evade.json` saves and store product ids compatible with existing installs.
