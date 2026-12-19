@@ -24,7 +24,7 @@ jobs:
       matrix:
         device: ${{ fromJSON(inputs.tablets && '["iphone","ipad","android-phone","android-tablet"]' || '["iphone","android-phone"]') }}
     runs-on: ${{ startsWith(matrix.device, 'android') && 'ubuntu-latest' || 'xcode-27' }}
-    timeout-minutes: 15
+    timeout-minutes: 45  # the iphone build, xctest and maestro take ~20 min; 15 cancelled every run
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
       MAESTRO_DISABLE_UPDATE_CHECK: "true"
