@@ -17,7 +17,7 @@ struct RootView: View {
                     }
                 }
         }
-        // Onboarding is the full-screen first run (and Settings > Replay tutorial); the kit's Tutorial marks it seen.
+        // Onboarding is the full-screen first run (and Settings > Show onboarding); the kit's Tutorial marks it seen.
         .fullScreenCover(isPresented: $tutorial.isPresented) { OnboardingView() }
     }
 }

@@ -98,7 +98,7 @@ fun RootScreen(
                 }
             }
         }
-        // Onboarding is the full-screen first run (and Settings > Replay tutorial); the kit's TutorialState marks it seen.
+        // Onboarding is the full-screen first run (and Settings > Show onboarding); the kit's TutorialState marks it seen.
         val tutorial = graph.shell.tutorial
         if (tutorial.showing) {
             OnboardingScreen(tutorial, graph.model.data.commerce.equipped) { navigator.open(PlayKey) }

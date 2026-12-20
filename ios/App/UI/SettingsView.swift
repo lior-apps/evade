@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(Tutorial.self) private var tutorial
     @Environment(\.shellTheme) private var theme
     @State private var confirmReset = false
 
@@ -11,7 +12,12 @@ struct SettingsView: View {
 
     var body: some View {
         @Bindable var model = model
-        SettingsList(identity: EvadeApp.identity, planIcon: "shield.fill", aboutIcon: "shield.fill") {
+        SettingsList(
+            identity: EvadeApp.identity,
+            planIcon: "shield.fill",
+            aboutIcon: "shield.fill",
+            onboarding: tutorial.replay
+        ) {
             SettingsSection("Preferences") {
                 Picker(selection: $model.appearance) {
                     ForEach(Appearance.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -74,8 +80,6 @@ struct SettingsView: View {
             }
             .accessibilityIdentifier("settings.resetProgress")
             .listRowBackground(theme.surface)
-        } support: {
-            ReplayTutorialRow()
         }
         .contentMargins(.horizontal, Space.margin, for: .scrollContent)
         .contentMargins(.top, Space.underBar, for: .scrollContent)

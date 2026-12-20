@@ -33,7 +33,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import com.liorpolak.appkit.AppNavigator
 import com.liorpolak.appkit.HelpButton
-import com.liorpolak.appkit.ReplayTutorialSetting
 import com.liorpolak.appkit.Setting
 import com.liorpolak.appkit.SettingsGroup
 import com.liorpolak.appkit.SettingsSections
@@ -81,7 +80,7 @@ fun SettingsScreen(
                             .clickable { confirmReset = true },
                     )
                 },
-                support = { ReplayTutorialSetting(shell.tutorial) },
+                onboarding = shell.tutorial::replay,
             ) {
                 SettingsGroup("Preferences") {
                     AppearanceSetting(model)
