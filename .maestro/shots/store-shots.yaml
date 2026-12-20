@@ -26,10 +26,10 @@ appId: ${APP_ID}
 - takeScreenshot: store-05-about
 - scrollUntilVisible:
     element:
-      id: settings.replayTutorial
+      id: settings.showOnboarding
     direction: UP
 - tapOn:
-    id: settings.replayTutorial
+    id: settings.showOnboarding
 - runFlow:
     when:
       visible:

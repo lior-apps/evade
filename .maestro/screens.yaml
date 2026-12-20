@@ -68,13 +68,13 @@ appId: ${APP_ID}
 - tapOn:
     id: paywall.close
 - takeScreenshot: 04-settings
-# Replay tutorial sits in Preferences, just below the plan and account rows.
+# Show onboarding sits in Support, directly above Erase all data.
 - scrollUntilVisible:
     element:
-      id: settings.replayTutorial
+      id: settings.showOnboarding
     direction: DOWN
 - tapOn:
-    id: settings.replayTutorial
+    id: settings.showOnboarding
 # Onboarding replays as four full-screen steps; Play on the last one starts a run.
 - assertVisible:
     id: tutorial.step.1
@@ -100,5 +100,5 @@ appId: ${APP_ID}
     id: play.exit
 - extendedWaitUntil:
     visible:
-      id: 'menu.play|settings.replayTutorial'
+      id: 'menu.play|settings.showOnboarding'
     timeout: 5000
