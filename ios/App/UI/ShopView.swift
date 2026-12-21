@@ -11,6 +11,8 @@ struct ShopView: View {
     @Environment(\.shellTheme) private var theme
 
     @State private var category = CosmeticCategory.playerColor
+    @State private var prices: [String: String] = [:]
+    @State private var loadingPrices = true
     @State private var busyPack: String?
     @State private var note: String?
 
@@ -64,6 +66,10 @@ struct ShopView: View {
                         packButton(pack)
                     }
                 }
+                if !loadingPrices, packs.contains(where: { prices[$0.productId] == nil }) {
+                    Button("Retry loading prices") { loadingPrices = true }
+                        .frame(minHeight: 44)
+                }
                 Button {
                     _ = presentPaywall("shop")
                 } label: {
@@ -104,6 +110,11 @@ struct ShopView: View {
                 .accessibilityLabel("\(model.balance) diamonds")
                 .accessibilityIdentifier("shop.balance")
             }
+        }
+        .task(id: loadingPrices) {
+            guard loadingPrices else { return }
+            prices = await Self.packPrices()
+            loadingPrices = false
         }
         .trackScreen("Shop", class: "ShopView")
     }
@@ -168,6 +179,10 @@ struct ShopView: View {
         .accessibilityIdentifier("shop.cosmetic.\(item.category).\(item.id)")
     }
 
+    static func packPrices() async -> [String: String] {
+        await Purchases.consumablePrices(for: evadeShardPacks().map(\.productId))
+    }
+
     private func packButton(_ pack: ShardPack) -> some View {
         Button {
             Task { await buy(pack) }
@@ -177,17 +192,21 @@ struct ShopView: View {
                     DiamondMark(size: 14)
                     Text("\(pack.shards)").font(Theme.title).foregroundStyle(Theme.accentText)
                 }
-                if busyPack == pack.packageId {
+                if busyPack == pack.packageId || loadingPrices {
                     ProgressView()
                 } else {
-                    Text("Buy").displayLabel().foregroundStyle(theme.ink)
+                    Text(prices[pack.productId] ?? "Unavailable")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.ink)
+                        .minimumScaleFactor(0.75)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 96)
             .background(Theme.surface)
         }
         .buttonStyle(.plain)
-        .disabled(busyPack != nil)
+        .disabled(busyPack != nil || loadingPrices || prices[pack.productId] == nil)
+        .accessibilityValue(prices[pack.productId] ?? (loadingPrices ? "Loading" : "Unavailable"))
         .accessibilityLabel("Buy \(pack.shards) diamonds")
         .accessibilityIdentifier("shop.pack.\(pack.packageId)")
     }

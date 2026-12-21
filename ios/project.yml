@@ -113,7 +113,6 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         UIApplicationSupportsIndirectInputEvents: true
         GADApplicationIdentifier: $(GAD_APPLICATION_ID)
-        AdBannerUnitID: $(AD_BANNER_UNIT_ID)
         AdInterstitialUnitID: $(AD_INTERSTITIAL_UNIT_ID)
         AdRewardedUnitID: $(AD_REWARDED_UNIT_ID)
         FirebaseAppDelegateProxyEnabled: false
