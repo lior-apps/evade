@@ -18,6 +18,14 @@ final class StoreKitFixtureTests: XCTestCase {
         session.disableDialogs = true
     }
 
+    func testAllDiamondPacksHaveStorePrices() async {
+        let prices = await ShopView.packPrices()
+        XCTAssertEqual(prices.count, 3)
+        XCTAssertEqual(Set(prices.keys), Set(evadeShardPacks().map(\.productId)))
+        XCTAssertTrue(prices.values.allSatisfy { !$0.isEmpty })
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "AdBannerUnitID"))
+    }
+
     func testRemoveAdsIsTheOnlyPaywallProductAndHasAStorePrice() async throws {
         let purchases = Purchases(ids: evadeProductIds(), appName: EvadeApp.identity.name)
         XCTAssertTrue(purchases.removeAdsOnly)
