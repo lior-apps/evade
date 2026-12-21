@@ -34,7 +34,7 @@ reshot in this pass (FOLLOWUPS.md).
 
 ## Open
 
-- Firebase's Apple provider has no code-flow team and key configuration, so Apple token revocation on account deletion cannot complete. Fix in the console before release.
+- Apple token revocation on deletion now uses fresh authorization. Firebase team, key ID and Services ID verified on 2026-12-21. Test with a disposable Apple account before public release.
 - Replace the old ReviewTour before attaching it to a review; the build 9 tour exposes a sandbox email and existing progress.
 - Reconcile the US price sheet with the audited $1.99 Remove Ads price and confirm storefront amounts before quoting prices.
 - Refresh `store/release-status.json` and the Android screenshot hashes for the native build, keeping physical and simulator results apart.
