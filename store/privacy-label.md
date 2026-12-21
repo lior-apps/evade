@@ -33,3 +33,7 @@ Android data safety: optional accounts collect email address, name, user IDs, pu
 
 RevenueCat: https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy
 Firebase Auth: https://firebase.google.com/docs/auth/ios/apple
+
+## Crash diagnostics
+
+Firebase Crashlytics collects crash reports, stack traces, device details and installation identifiers. We use these reports to diagnose crashes. We do not use them for advertising. Crash data is used for analytics and is not linked to an account or used for tracking.

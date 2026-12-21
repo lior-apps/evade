@@ -16,3 +16,7 @@ The app works without an account. Account deletion is reachable from Settings. I
 Collection by advertising SDKs depends on consent, permissions and SDK behavior. Consent refusal does not lock the offline game. Data is transmitted over HTTPS. Android has no iOS privacy-manifest equivalent; the iOS archive contains 37 valid manifests. The complete cross-platform disclosure categories and official SDK sources are in privacy-label.md.
 
 Unresolved: the public Terms URL returns 200 but does not name Evade. The site is outside this task's permitted write scope.
+
+## Crash diagnostics
+
+Firebase Crashlytics collects crash reports, stack traces, device details and installation identifiers. We use these reports to diagnose crashes. We do not use them for advertising. Crash data is used for analytics and is not linked to an account or used for tracking.

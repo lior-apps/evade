@@ -9,12 +9,13 @@ packages:
     path: ../app-machine/app-kit/swift
 settings:
   base:
+    CRASH_REPORTING_ENABLED: "NO"
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
     DEVELOPMENT_TEAM: KQU2J94F2F
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    CURRENT_PROJECT_VERSION: "26"
+    CURRENT_PROJECT_VERSION: "27"
     MARKETING_VERSION: "1.0.0"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
@@ -84,6 +85,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
+        FirebaseCrashlyticsCollectionEnabled: $(CRASH_REPORTING_ENABLED)
         CFBundleName: Evade
         CFBundleDisplayName: $(EVADE_DISPLAY_NAME:default=Evade)
         CFBundleShortVersionString: $(MARKETING_VERSION)
