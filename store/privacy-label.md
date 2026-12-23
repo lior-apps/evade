@@ -17,7 +17,7 @@ App Store Connect answers for these SDKs (collected off-device):
 | Contact Info: Email Address, Name | App functionality | Yes | No |
 | User Content: Gameplay Content | App functionality | Yes | No |
 
-Evade saves progress locally. Players can sign in with Apple or Google in Settings to sync progress. Firebase Authentication can store email, provider profile name and user ID. Firestore can store diamond grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under `users/{uid}/evade/state/records`. Signed-in players can choose Settings > Account > Delete account. After identity verification, deletion removes Evade’s remote records and the Firebase user while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
+Evade saves progress locally. Players can sign in with Apple or Google in Settings to sync progress. Firebase Authentication can store email, provider profile name and user ID. Firestore can store diamond grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under `users/{uid}/evade/state/records`. Signed-in players can choose Settings > Account > Delete account. After identity verification, deletion removes the account and its cloud data in all Lior Polak apps while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
 
 Sources reviewed 2026-12-11:
 

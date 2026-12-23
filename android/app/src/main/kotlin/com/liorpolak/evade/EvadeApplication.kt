@@ -91,5 +91,4 @@ private fun shellConfig(uiTest: Boolean) =
                     release = true,
                 )
             },
-        appFlagDefaults = mapOf("ff_accounts" to "true"),
     )

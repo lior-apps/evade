@@ -46,7 +46,7 @@ appId: ${APP_ID}
     direction: DOWN
 - tapOn:
     id: settings.account.delete
-- assertVisible: 'Remove your account and synced data. Data on this device stays.'
+- assertVisible: 'Delete your account and its cloud data in all Lior Polak apps. Data on this device stays.'
 - takeScreenshot: 07-delete-account
 - tapOn: Cancel
 - runFlow:

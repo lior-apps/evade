@@ -2,9 +2,9 @@
 
 Older entries, including the React Native and Expo era, live in git history (`git log -p -- DELIVERY.md`).
 
-## Current release: 1.0.0 (iOS build 23, Android versionCode 22)
+## Current release: 1.0.0 (iOS build 28, Android versionCode 28)
 
-Native SwiftUI and Compose shells over the shared Rust core. Both platforms are `unreleased` in `store/changelog.json`. Commit bc57271 prepared build 22 for app review. Nothing here records an upload, review submission or store-console change.
+Native SwiftUI and Compose shells over the shared Rust core. Both platforms are `unreleased` in `store/changelog.json`. Build 28 is the review-trust pass: no remote value, launch argument or date changes what review sees, `store/review-notes.md` describes this build, and account deletion removes the account's cloud data in all Lior Polak apps. Nothing here records an upload, review submission or store-console change.
 
 Evidence on disk:
 - `store/release-status.json`, `store/screenshots/`, `store/screenshots.json`: gate record and screenshot inventories. They predate the native shells (Expo build 9) and must be regenerated before any submission claim.

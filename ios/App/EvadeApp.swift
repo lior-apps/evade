@@ -61,9 +61,7 @@ struct EvadeApp: App {
             sync.attach(accounts: accounts)
             accounts.start()
         }
-        monetization.start(purchases: purchases, defaults: defaults) { [weak accounts] in
-            accounts?.enabled = AccountFlags.accountsEnabled()
-        }
+        monetization.start(purchases: purchases, defaults: defaults)
         QuickActionDelegate.route = { type in
             guard type == "com.liorpolak.evade.play" else { return false }
             tutorial.isPresented = false
