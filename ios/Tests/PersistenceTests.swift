@@ -19,6 +19,57 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(back.settings.handedness, empty.settings.handedness)
     }
 
+    @MainActor
+    private func makeSyncFixture() -> (AppModel, EvadeAccountSync) {
+        let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        let model = AppModel(persistence: Persistence(url: url))
+        return (model, EvadeAccountSync(model: model))
+    }
+
+    @MainActor
+    func testResetDeletesSyncedProgressButPreservesPurchases() async {
+        let (model, sync) = makeSyncFixture()
+        model.handedness = "left"
+        model.grantScoreShards(score: 42, txId: "run", dateISO: "2026-12-01T00:00:00Z")
+        model.applyPurchaseGrant(id: "pack", shards: 100)
+        let saved = await sync.loadLocal(collection: "records")
+        model.resetProgress()
+        let reset = await sync.loadLocal(collection: "records")
+        XCTAssertTrue(reset.contains { $0.id == "setting:handedness" && $0.deleted })
+        XCTAssertTrue(reset.contains { $0.id.hasPrefix("score:") && $0.deleted })
+        await sync.applyLocal(collection: "records", records: saved)
+        XCTAssertEqual(model.bestScore, 0)
+        XCTAssertEqual(model.handedness, "right")
+        XCTAssertEqual(model.balance, 100)
+        XCTAssertEqual(model.applyPurchaseGrant(id: "pack", shards: 100), 0)
+    }
+
+    @MainActor
+    func testSnapshotOnlyCaptureAndResetKeepCommerceAndDeleteScores() async {
+        let (model, sync) = makeSyncFixture()
+        var snapshot = model.data
+        snapshot.commerce.balance = 250
+        snapshot.commerce.processedGrants = ["pay-1"]
+        snapshot.commerce.owned.playerColor.append("cyan")
+        snapshot.highscores = [HighscoreEntry(score: 42, date: "2026-12-01")]
+        model.replace(snapshot)
+        let saved = await sync.loadLocal(collection: "records")
+        XCTAssertEqual(model.balance, 250)
+        XCTAssertEqual(model.data.commerce.processedGrants, ["pay-1"])
+        model.replace(snapshot)
+        model.resetProgress()
+        let reset = await sync.loadLocal(collection: "records")
+        XCTAssertFalse(reset.isEmpty)
+        XCTAssertTrue(reset.allSatisfy(\.deleted))
+        XCTAssertEqual(Set(reset.map(\.id)), Set(saved.map(\.id)))
+        await sync.applyLocal(collection: "records", records: saved)
+        XCTAssertEqual(model.bestScore, 0)
+        XCTAssertEqual(model.balance, 250)
+        XCTAssertTrue(model.isOwned(category: .playerColor, id: "cyan"))
+        XCTAssertEqual(model.applyPurchaseGrant(id: "pay-1", shards: 250), 0)
+    }
+
     func testProductIdsExposeRemoveAds() {
         let ids = evadeProductIds()
         XCTAssertEqual(ids.removeAds, "com.liorpolak.evade.removeads")

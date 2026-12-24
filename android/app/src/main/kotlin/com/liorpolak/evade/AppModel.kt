@@ -3,12 +3,15 @@ package com.liorpolak.evade
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import uniffi.app_kit.Record
 import uniffi.evade_core.AppData
 import uniffi.evade_core.CosmeticCategory
 import uniffi.evade_core.HighscoreEntry
 import uniffi.evade_core.evadeAddShards
 import uniffi.evade_core.evadeApplyPurchaseGrant
+import uniffi.evade_core.evadeApplySyncRecords
 import uniffi.evade_core.evadeBuyCosmetic
+import uniffi.evade_core.evadeCaptureProgress
 import uniffi.evade_core.evadeEquipCosmetic
 import uniffi.evade_core.evadePutScore
 import uniffi.evade_core.evadePutSetting
@@ -137,10 +140,10 @@ class AppModel(
     }
 
     fun resetProgress() {
-        val kept = data.commerce
-        var next = evadeResetProgress(data)
-        next = next.copy(commerce = kept)
-        replace(next)
+        val now = System.currentTimeMillis().toULong()
+        val captured = evadeCaptureProgress(data, now)
+        val deleted = resetTombstones(captured.commerce.records, now)
+        replace(evadeApplySyncRecords(evadeResetProgress(captured), deleted))
         accountSync?.noteLocalChange()
     }
 
@@ -150,6 +153,17 @@ class AppModel(
         accountSync?.noteLocalChange()
     }
 }
+
+internal fun resetTombstones(
+    records: List<Record>,
+    now: ULong,
+): List<Record> =
+    records
+        .filter { !it.deleted && (it.id.startsWith("score:") || it.id.startsWith("setting:")) }
+        .map {
+            val stamp = maxOf(now, minOf(it.updatedAtMs, ULong.MAX_VALUE - 1uL) + 1uL)
+            Record(it.id, stamp, true, "")
+        }
 
 fun AppModel.isOwned(
     category: CosmeticCategory,

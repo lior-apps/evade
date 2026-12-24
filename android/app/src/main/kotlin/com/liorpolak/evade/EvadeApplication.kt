@@ -10,6 +10,7 @@ import com.liorpolak.appkit.AppShell
 import com.liorpolak.appkit.LaunchOptions
 import com.liorpolak.appkit.ShellConfig
 import com.liorpolak.appkit.accounts
+import com.liorpolak.appkit.attachAccounts
 import com.liorpolak.appkit.useCoreLibrary
 import uniffi.evade_core.evadeDefaultFlags
 import uniffi.evade_core.evadeProductIds
@@ -40,18 +41,18 @@ class AppGraph(
         private set
 
     fun startAccounts(activity: MainActivity) {
-        val fixture = options.uiTest && activity.intent.getStringExtra("account_fixture") == "signed-in"
-        val created =
-            shell.accounts(
-                activity,
-                accountSync,
-                activity.lifecycleScope,
-                BuildConfig.GOOGLE_WEB_CLIENT_ID,
-                offlineAuth = if (options.uiTest) OfflineAccountAuth(fixture) else null,
-            )
-        accountSync.attach(created)
-        created.start()
-        accounts = created
+        if (BuildConfig.DEBUG && options.uiTest && activity.intent.getStringExtra("account_fixture") == "signed-in") {
+            val fixture =
+                shell.accounts(activity, accountSync, activity.lifecycleScope, BuildConfig.GOOGLE_WEB_CLIENT_ID, OfflineAccountAuth())
+            accounts = fixture
+            accountSync.attach(fixture)
+            fixture.start()
+            return
+        }
+        shell.attachAccounts(activity, accountSync, BuildConfig.GOOGLE_WEB_CLIENT_ID) {
+            accounts = it
+            accountSync.attach(it)
+        }
     }
 }
 

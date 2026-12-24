@@ -14,7 +14,7 @@ class EvadeAccountSync(
 
     override val collections: List<String> = listOf("records")
 
-    fun attach(accounts: Accounts) {
+    fun attach(accounts: Accounts?) {
         this.accounts = accounts
     }
 
@@ -33,6 +33,6 @@ class EvadeAccountSync(
     }
 
     fun noteLocalChange() {
-        accounts?.retrySync()
+        accounts?.localChanged()
     }
 }

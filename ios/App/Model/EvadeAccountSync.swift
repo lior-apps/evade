@@ -7,6 +7,7 @@ import Foundation
 final class EvadeAccountSync: AccountSyncing {
     private let model: AppModel
     private weak var accounts: Accounts?
+    private weak var iCloud: ICloudSync?
 
     var collections: [String] { ["records"] }
 
@@ -14,7 +15,8 @@ final class EvadeAccountSync: AccountSyncing {
         self.model = model
     }
 
-    func attach(accounts: Accounts) {
+    func attach(accounts: Accounts?, iCloud: ICloudSync) {
+        self.iCloud = iCloud
         self.accounts = accounts
     }
 
@@ -30,6 +32,7 @@ final class EvadeAccountSync: AccountSyncing {
     }
 
     func noteLocalChange() {
-        accounts?.retrySync()
+        iCloud?.schedule()
+        accounts?.localChanged()
     }
 }
