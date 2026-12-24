@@ -22,7 +22,8 @@ Paid entry points: Shop, then Remove ads. Settings, then Plan, then Remove ads. 
 
 Restore Purchases: on the menu, tap Settings, scroll to Purchases, then tap Restore Purchases.
 
-Sign-in is optional: tap Settings, scroll to Account, then tap Sign in with Apple or Sign in with Google. Diamonds, cosmetics and scores then sync. To delete the account, tap Settings, Account, Delete account, then Delete account in the alert. Apple asks to confirm with your Apple ID when you signed in with Apple. Deleting removes the account's cloud data in all Lior Polak apps. Data on the device stays.
+Settings, Account: sign in with Apple or Google. Tap Delete account twice to remove shared account data. Confirm with Apple for Apple sign-in. Local and iCloud copies stay.
+In Account, turn on Sync with iCloud even while signed out. Both services sync scores, diamonds, cosmetics and gameplay settings. Play a run and check scores on a second synced device.
 
 Settings, then Privacy, then Reset scores and settings keeps diamonds and owned cosmetics.
 
@@ -34,7 +35,7 @@ Remote configuration: Firebase Remote Config sets ad frequency and caps, and whe
 RevenueCat and Apple In-App Purchase handle purchases and restores. Google AdMob serves ads. Google User Messaging Platform and Apple App Tracking Transparency handle consent. Firebase provides Analytics, Crashlytics for diagnostics, Remote Config, Authentication and Cloud Firestore for sign-in and sync. Apple Game Center hosts the optional leaderboard.
 
 5. Regional differences
-The game is in English. Gameplay is the same in all regions. Consent forms depend on local requirements, including in the EEA and UK. The App Store shows local prices.
+English only. Consent forms and prices vary by region.
 
 6. Regulated industry and third-party material
 Evade is a game outside any regulated industry. Diamonds buy cosmetics at fixed prices. They cannot be cashed out, traded or sent. There are no random paid items. Music by Juhani Junkala is licensed under CC0. Sound effects and artwork are original.

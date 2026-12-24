@@ -2,7 +2,7 @@
 
 The build contains NSUserTrackingUsageDescription and requests ATT after Google's UMP consent flow and before starting Google Mobile Ads. App Privacy must be updated before submission of this build. ATT refusal does not prevent nonpersonalized ads when UMP permits ad requests. Privacy choices in Settings reopens the required UMP form.
 
-Firebase project: lior-apps. Evade uses Firebase Analytics and Remote Config. On iOS, Firebase Authentication and Cloud Firestore support deletion of existing accounts. Remote Config uses Firebase installation identifiers for configuration delivery and analytics-based experiments. Custom events contain run statistics, cosmetic identifiers, interaction and purchase-funnel metadata, never user text or contact details. The plan property is free or removeads. PostHog is no longer an active provider.
+Firebase project: lior-apps. Evade uses Firebase Analytics and Remote Config. Firebase Authentication and Cloud Firestore support sign-in, sync and account deletion. Remote Config uses Firebase installation identifiers for configuration delivery and analytics-based experiments. Custom events contain run statistics, cosmetic identifiers, interaction and purchase-funnel metadata, never user text or contact details. The plan property is free or removeads. PostHog is no longer an active provider.
 
 App Store Connect answers for these SDKs (collected off-device):
 
@@ -37,3 +37,7 @@ Firebase Auth: https://firebase.google.com/docs/auth/ios/apple
 ## Crash diagnostics
 
 Firebase Crashlytics collects crash reports, stack traces, device details and installation identifiers. We use these reports to diagnose crashes. We do not use them for advertising. Crash data is used for analytics and is not linked to an account or used for tracking.
+
+## Optional iCloud sync
+
+Settings can sync scores, diamond transactions, purchase IDs, cosmetics and gameplay settings through the user’s private iCloud storage. This is off by default. Turning it off leaves existing copies in iCloud. Deleting the app account does not delete the iCloud copy.

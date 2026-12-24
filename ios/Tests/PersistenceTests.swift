@@ -19,6 +19,27 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(back.settings.handedness, empty.settings.handedness)
     }
 
+    @MainActor
+    func testResetDeletesSyncedProgressButPreservesPurchases() async {
+        let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let model = AppModel(persistence: Persistence(url: url))
+        let sync = EvadeAccountSync(model: model)
+        model.handedness = "left"
+        model.grantScoreShards(score: 42, txId: "run", dateISO: "2026-12-01T00:00:00Z")
+        model.applyPurchaseGrant(id: "pack", shards: 100)
+        let saved = await sync.loadLocal(collection: "records")
+        model.resetProgress()
+        let reset = await sync.loadLocal(collection: "records")
+        XCTAssertTrue(reset.contains { $0.id == "setting:handedness" && $0.deleted })
+        XCTAssertTrue(reset.contains { $0.id.hasPrefix("score:") && $0.deleted })
+        await sync.applyLocal(collection: "records", records: saved)
+        XCTAssertEqual(model.bestScore, 0)
+        XCTAssertEqual(model.handedness, "right")
+        XCTAssertEqual(model.balance, 100)
+        XCTAssertEqual(model.applyPurchaseGrant(id: "pack", shards: 100), 0)
+    }
+
     func testProductIdsExposeRemoveAds() {
         let ids = evadeProductIds()
         XCTAssertEqual(ids.removeAds, "com.liorpolak.evade.removeads")

@@ -13,6 +13,7 @@ struct EvadeApp: App {
     @State private var ads: Ads
     @State private var tutorial: Tutorial
     @State private var accounts: Accounts?
+    @State private var iCloud: ICloudSync
 
     static let identity = AppIdentity(name: "Evade", slug: "evade", appStoreID: "6846003344")
 
@@ -55,12 +56,16 @@ struct EvadeApp: App {
             source: sync,
             purchases: purchases,
             offline: offline,
-            fixtureSignedIn: UserDefaults.standard.string(forKey: "account_fixture") == "signed-in"
+            fixtureSignedIn: offline && UserDefaults.standard.string(forKey: "account_fixture") == "signed-in"
         )
-        if let accounts {
-            sync.attach(accounts: accounts)
-            accounts.start()
-        }
+        let iCloud = ICloudSync(
+            source: sync,
+            detail: "Sync scores, diamonds, cosmetics and gameplay settings across your Apple devices."
+        )
+        sync.attach(accounts: accounts, iCloud: iCloud)
+        _iCloud = State(initialValue: iCloud)
+        iCloud.start()
+        accounts?.start()
         monetization.start(purchases: purchases, defaults: defaults)
         QuickActionDelegate.route = { type in
             guard type == "com.liorpolak.evade.play" else { return false }
@@ -98,6 +103,7 @@ struct EvadeApp: App {
                 .environment(monetization)
                 .environment(tutorial)
                 .environment(accounts)
+                .environment(iCloud)
                 .ads(ads)
                 .environment(\.shellTheme, Theme.shell)
                 .preferredColorScheme(model.appearance.scheme)

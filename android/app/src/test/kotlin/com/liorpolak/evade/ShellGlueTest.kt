@@ -5,8 +5,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import uniffi.app_kit.Record
 
 class ShellGlueTest {
+    @Test
+    fun resetDeletesScoresAndSettingsOnly() {
+        val ids = listOf("score:1", "setting:musicEnabled", "tx:pack", "owned:playerColor:cyan")
+        val saved = ids.map { Record(it, 10uL, false, "saved") }
+        val deleted = resetTombstones(saved, 5uL)
+        assertEquals(listOf("score:1", "setting:musicEnabled"), deleted.map { it.id })
+        assertTrue(deleted.all { it.deleted && it.updatedAtMs == 11uL && it.payload.isEmpty() })
+    }
+
     @Test
     fun uiIdsMatchIosAccessibilityContract() {
         assertEquals("menu.play", UiIds.MENU_PLAY)
