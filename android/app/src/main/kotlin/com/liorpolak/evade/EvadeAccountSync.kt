@@ -33,6 +33,6 @@ class EvadeAccountSync(
     }
 
     fun noteLocalChange() {
-        accounts?.retrySync()
+        accounts?.localChanged()
     }
 }

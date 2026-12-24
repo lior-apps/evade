@@ -32,7 +32,7 @@ Ads: free players see an interstitial ad after some finished runs and can watch 
 Remote configuration: Firebase Remote Config sets ad frequency and caps, and when the upgrade screen and rating prompt first appear. It does not turn features on or off.
 
 4. External services
-RevenueCat and Apple In-App Purchase handle purchases and restores. Google AdMob serves ads. Google User Messaging Platform and Apple App Tracking Transparency handle consent. Firebase provides Analytics, Crashlytics for diagnostics, Remote Config, Authentication and Cloud Firestore for sign-in and sync. Apple Game Center hosts the optional leaderboard.
+RevenueCat and Apple In-App Purchase handle purchases and restores. Google AdMob serves ads. Google User Messaging Platform and Apple App Tracking Transparency handle consent. Firebase provides Analytics, Crashlytics for diagnostics, Remote Config, Authentication and Cloud Firestore for sign-in and sync. Apple Game Center hosts the optional leaderboard. Apple iCloud key-value storage holds the optional sync copy.
 
 5. Regional differences
 English only. Consent forms and prices vary by region.

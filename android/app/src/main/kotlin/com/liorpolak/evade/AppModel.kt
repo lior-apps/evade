@@ -11,6 +11,7 @@ import uniffi.evade_core.evadeAddShards
 import uniffi.evade_core.evadeApplyPurchaseGrant
 import uniffi.evade_core.evadeApplySyncRecords
 import uniffi.evade_core.evadeBuyCosmetic
+import uniffi.evade_core.evadeCaptureProgress
 import uniffi.evade_core.evadeEquipCosmetic
 import uniffi.evade_core.evadePutScore
 import uniffi.evade_core.evadePutSetting
@@ -140,8 +141,9 @@ class AppModel(
 
     fun resetProgress() {
         val now = System.currentTimeMillis().toULong()
-        val deleted = resetTombstones(data.commerce.records, now)
-        replace(evadeApplySyncRecords(evadeResetProgress(data), deleted))
+        val captured = evadeCaptureProgress(data, now)
+        val deleted = resetTombstones(captured.commerce.records, now)
+        replace(evadeApplySyncRecords(evadeResetProgress(captured), deleted))
         accountSync?.noteLocalChange()
     }
 

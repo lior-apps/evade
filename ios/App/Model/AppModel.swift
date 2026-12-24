@@ -162,12 +162,13 @@ final class AppModel {
     func resetProgress() {
         // Reset must beat previously synced scores and settings without touching purchase records.
         let now = UInt64(Date().timeIntervalSince1970 * 1000)
-        let deleted = data.commerce.records.compactMap { record -> Record? in
+        let captured = evadeCaptureProgress(data: data, nowMs: now)
+        let deleted = captured.commerce.records.compactMap { record -> Record? in
             guard !record.deleted, record.id.hasPrefix("score:") || record.id.hasPrefix("setting:") else { return nil }
             let stamp = max(now, min(record.updatedAtMs, UInt64.max - 1) + 1)
             return Record(id: record.id, updatedAtMs: stamp, deleted: true, payload: "")
         }
-        replace(evadeApplySyncRecords(data: evadeResetProgress(data: data), remote: deleted))
+        replace(evadeApplySyncRecords(data: evadeResetProgress(data: captured), remote: deleted))
         accountSync?.noteLocalChange()
     }
 

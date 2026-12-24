@@ -33,6 +33,6 @@ final class EvadeAccountSync: AccountSyncing {
 
     func noteLocalChange() {
         iCloud?.schedule()
-        accounts?.retrySync()
+        accounts?.localChanged()
     }
 }
