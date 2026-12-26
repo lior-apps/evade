@@ -15,9 +15,8 @@ E2E_ANDROID_CMD = ( $(GRADLE) installDebug ) && rm -rf $(ANDROID_DIR)/build/maes
 include app-machine/app.mk
 
 .PHONY: store-shots-ios dev-ios dev-android require-firebase uninstall-evade
-# iOS Debug builds install as com.liorpolak.evade.dev beside the store app; Android debug keeps com.liorpolak.evade.
+# Debug builds install as com.liorpolak.evade.dev beside the store app.
 IOS_DEBUG_ID = $(BUNDLE_ID).dev
-e2e-ios-run: E2E_APP_ID = $(IOS_DEBUG_ID)
 # A release must not ship without Firebase.
 require-firebase:
 	@test -f android/app/google-services.json || { echo "android/app/google-services.json missing: release would ship without Firebase"; exit 1; }
