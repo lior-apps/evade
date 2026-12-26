@@ -69,6 +69,8 @@ final class PlaySession {
             state = arcade?.state()
         } else {
             arcade?.resize(width: size.width, height: size.height)
+            // Redraw at once: before the first touch no tick runs, and the player stayed at the old window's centre.
+            state = arcade?.state()
         }
     }
 

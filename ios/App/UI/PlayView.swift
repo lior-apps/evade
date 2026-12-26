@@ -34,13 +34,8 @@ struct PlayView: View {
             skin.ground.ignoresSafeArea()
             field(session)
                 .accessibilityIdentifier("play.screen")
+                .overlay(alignment: .top) { prompt(session) }
             hud(session)
-            if !session.touching, session.state?.isGameOver != true, session.state?.hasStarted != true {
-                Text("Hold and drag to play")
-                    .font(Theme.title)
-                    .foregroundStyle(Theme.bone)
-                    .allowsHitTesting(false)
-            }
         }
         // Full-screen field: no bar, no back chevron, no edge swipe out of a run.
         .toolbar(.hidden, for: .navigationBar)
@@ -49,6 +44,23 @@ struct PlayView: View {
         // One sheet for continue and game over; Menu pops only after it has gone (see `PlaySession.goToMenu`).
         .sheet(isPresented: sheetShown(session), onDismiss: { sheetGone(session) }, content: { sheet(session) })
         .trackScreen("Play", class: "PlayView")
+    }
+
+    /// Sits a margin above the waiting player, in the field's own coordinates, so it clears the player at any size.
+    @ViewBuilder
+    private func prompt(_ session: PlaySession) -> some View {
+        if !session.touching, let state = session.state, !state.isGameOver, !state.hasStarted {
+            Text("Hold and drag to play")
+                .font(Theme.title)
+                .foregroundStyle(Theme.bone)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Space.margin)
+                .frame(
+                    height: max(0, state.playerPosition.y - evadePlayerRadius() - Space.margin),
+                    alignment: .bottom
+                )
+                .allowsHitTesting(false)
+        }
     }
 
     private func sheet(_ session: PlaySession) -> some View {
@@ -99,7 +111,7 @@ struct PlayView: View {
     }
 
     private func hud(_ session: PlaySession) -> some View {
-        VStack {
+        GeometryReader { geo in
             HStack {
                 Text("\(Int(session.state?.score ?? 0))")
                     .font(Theme.title)
@@ -130,7 +142,7 @@ struct PlayView: View {
                 .accessibilityIdentifier("play.exit")
             }
             .padding(Space.item)
-            Spacer()
+            .padding(.leading, geo.windowControls.width)
         }
     }
 

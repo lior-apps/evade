@@ -62,28 +62,31 @@ struct LoadoutPreview: View {
     let selection: EquippedCosmetics
     var showsEnemies = true
     var playerRadius: CGFloat = 18
+    var fillsGround = true
 
     private static let enemyShapes = ["hexagon", "diamond", "triangle", "star"]
     private static let enemySpots: [CGPoint] = [
-        .init(x: 0.12, y: 0.3),
+        .init(x: 0.12, y: 0.5),
         .init(x: 0.86, y: 0.24),
         .init(x: 0.72, y: 0.74),
-        .init(x: 0.2, y: 0.76)
+        .init(x: 0.24, y: 0.8)
     ]
 
     var body: some View {
         let skin = PlayfieldSkin(selection)
         Canvas { ctx, size in
-            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(skin.ground))
+            if fillsGround { ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(skin.ground)) }
             if showsEnemies {
-                let radius = min(size.width, size.height) * 0.1
+                let radius = min(min(size.width, size.height) * 0.1, evadeEnemyRadius())
                 for (index, shape) in Self.enemyShapes.enumerated() {
                     let spot = Self.enemySpots[index]
                     let center = Position(x: spot.x * size.width, y: spot.y * size.height)
                     ctx.fill(PlayfieldArt.path(shape, center, radius), with: .color(skin.enemies[index % skin.enemies.count]))
                 }
             }
-            let center = Position(x: size.width / 2 + playerRadius, y: size.height / 2)
+            // Room for a trail behind the player, centred without one.
+            let lead = selection.playerTrail == "none" ? 0 : playerRadius
+            let center = Position(x: size.width / 2 + lead, y: size.height / 2)
             let trail = (0 ..< 8).map { Position(x: center.x - Double(8 - $0) * playerRadius * 0.55, y: center.y) }
             skin.drawTrail(ctx, trail: trail, radius: playerRadius)
             if let glow = skin.glow(0.3) {
@@ -108,6 +111,75 @@ struct FieldBanner: View {
     }
 }
 
+/// A live slice of the field at the run's own scale: hazards crossing behind the equipped player. Fills the space a
+/// wide window leaves beside or above a screen's content.
+struct FieldStage: View {
+    let selection: EquippedCosmetics
+
+    var body: some View {
+        GeometryReader { geo in
+            let count = min(max(Int(geo.size.width * geo.size.height / 50000), 8), 18)
+            let gap = evadePlayerRadius() + 2 * evadeEnemyRadius()
+            HazardField(
+                crossings: HazardCrossing.field(count, speed: 0.06, around: geo.size, gap: gap),
+                radius: evadeEnemyRadius()
+            )
+            .background(PlayfieldSkin(selection).ground)
+            .overlay {
+                LoadoutPreview(
+                    selection: selection,
+                    showsEnemies: false,
+                    playerRadius: evadePlayerRadius(),
+                    fillsGround: false
+                )
+            }
+        }
+        .frame(minHeight: 200, maxHeight: .infinity)
+    }
+}
+
+/// The top three runs as a podium on the field, each step in proportion to the best. A place without a run is faint.
+struct Podium: View {
+    let scores: [Int64]
+    let skin: PlayfieldSkin
+    var alignment = Alignment.bottom
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = min(geo.size.width / 6, geo.size.height * 0.45)
+            HStack(alignment: .bottom, spacing: Space.gutter) {
+                ForEach([1, 0, 2], id: \.self) { place in
+                    step(place, width: width, tallest: geo.size.height * 0.58)
+                }
+            }
+            .padding(.horizontal, Space.item)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: alignment)
+        }
+        .background(skin.ground)
+        .accessibilityHidden(true)
+    }
+
+    private func step(_ place: Int, width: CGFloat, tallest: CGFloat) -> some View {
+        let run = place < scores.count
+        let share = run ? Double(scores[place]) / Double(max(scores[0], 1)) : [1, 0.7, 0.45][place]
+        let fill = [Theme.accent, Theme.bone.opacity(0.85), Theme.bone.opacity(0.45)][place]
+        return VStack(spacing: Space.small) {
+            HazardShape(name: ["star", "diamond", "triangle"][place])
+                .fill(place == 0 ? Theme.accent : skin.enemies[(place * 2 - 1) % skin.enemies.count])
+                .frame(width: width * 0.4, height: width * 0.4)
+            Rectangle()
+                .fill(run ? fill : Theme.bone.opacity(0.12))
+                .frame(width: width, height: max(tallest * share, width * 0.5))
+                .overlay(alignment: .top) {
+                    Text("\(place + 1)")
+                        .font(.custom(Theme.displayFace, fixedSize: width * 0.36))
+                        .foregroundStyle(run ? Theme.onAccent : Theme.bone.opacity(0.6))
+                        .padding(.top, width * 0.04)
+                }
+        }
+    }
+}
+
 /// A hazard crossing its rect from one side to the opposite one, as in a run. `from` and `to` are unit points on
 /// the edges (0 or 1 on one axis); a shape starts and ends just outside the rect, so it pops in from that side.
 struct HazardCrossing {
@@ -124,6 +196,21 @@ struct HazardCrossing {
         let unitY = from.y + (to.y - from.y) * progress
         // 0 and 1 land one radius past the edge.
         return Position(x: unitX * (size.width + 2 * radius) - radius, y: unitY * (size.height + 2 * radius) - radius)
+    }
+
+    /// `count` crossings whose lanes miss a player in the middle of `size` by `gap`: a hazard drawn over the player
+    /// would read as the end of a run.
+    static func field(_ count: Int, speed: Double, around size: CGSize, gap: Double) -> [HazardCrossing] {
+        Array(field(count * 12, speed: speed).filter { $0.clearance(in: size) > gap }.prefix(count))
+    }
+
+    /// How far this crossing's lane stays from the middle of the rect.
+    func clearance(in size: CGSize) -> Double {
+        let alongX = (to.x - from.x) * size.width
+        let alongY = (to.y - from.y) * size.height
+        let offX = (0.5 - from.x) * size.width
+        let offY = (0.5 - from.y) * size.height
+        return abs(alongX * offY - alongY * offX) / hypot(alongX, alongY)
     }
 
     /// The game's speed classes (How to play): circles and hexagons slow, squares and diamonds fast, triangles and
