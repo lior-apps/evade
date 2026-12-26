@@ -32,7 +32,17 @@ appId: ${APP_ID}
     when:
       platform: iOS
     commands:
-      - assertVisible: Copy
+      - extendedWaitUntil:
+          visible:
+            id: ActivityListView
+          timeout: 10000
+      # An iPad popover keeps the sheet's rows out of the accessibility tree: there its own container is the proof.
+      - runFlow:
+          when:
+            notVisible:
+              id: PopoverDismissRegion
+          commands:
+            - assertVisible: Copy
       - waitForAnimationToEnd
       - tapOn:
           point: "50%,20%"

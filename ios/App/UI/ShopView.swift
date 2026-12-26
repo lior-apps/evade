@@ -9,6 +9,7 @@ struct ShopView: View {
     @Environment(Purchases.self) private var purchases
     @Environment(\.presentPaywall) private var presentPaywall
     @Environment(\.shellTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var category = CosmeticCategory.playerColor
     @State private var prices: [String: String] = [:]
@@ -18,82 +19,14 @@ struct ShopView: View {
 
     private var packs: [ShardPack] { evadeShardPacks() }
     private var catalog: [CosmeticItem] { evadeCosmeticCatalog() }
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.gutter), count: 3)
 
     var body: some View {
-        let equipped = model.data.commerce.equipped
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                FieldBanner(selection: equipped)
-                    .overlay(alignment: .topLeading) {
-                        Text("Your loadout")
-                            .displayLabel()
-                            .foregroundStyle(Theme.bone.opacity(0.75))
-                            .padding(Space.small)
-                    }
-                    .accessibilityElement()
-                    .accessibilityLabel("Your loadout")
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Space.gutter) {
-                        ForEach(CosmeticCategory.allCases, id: \.self) { item in
-                            chip(item)
-                        }
-                    }
-                    .padding(.horizontal, Space.margin)
-                }
-                .padding(.horizontal, -Space.margin)
-                .padding(.top, Space.item)
-
-                LazyVGrid(columns: columns, spacing: Space.gutter) {
-                    ForEach(catalog.filter { $0.category == category.wireName }, id: \.id) { item in
-                        tile(item, equipped: equipped)
-                    }
-                }
-                .padding(.top, Space.gutter)
-
-                if let note {
-                    Text(note)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.danger)
-                        .padding(.top, Space.small)
-                        .accessibilityIdentifier("shop.note")
-                }
-
-                GroupLabel("Get diamonds").padding(.top, Space.section).padding(.bottom, Space.small)
-                HStack(spacing: Space.gutter) {
-                    ForEach(packs, id: \.productId) { pack in
-                        packButton(pack)
-                    }
-                }
-                if !loadingPrices, packs.contains(where: { prices[$0.productId] == nil }) {
-                    Button("Retry loading prices") { loadingPrices = true }
-                        .frame(minHeight: 44)
-                }
-                Button {
-                    _ = presentPaywall("shop")
-                } label: {
-                    HStack(spacing: Space.small) {
-                        Image(systemName: "nosign").font(.title3)
-                        Text("Remove ads")
-                            .displayLabel()
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        let price = purchases.price(.removeAds)
-                        if !price.isEmpty { Text(price).font(.subheadline.weight(.semibold)) }
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(theme.inkSecondary)
-                    }
-                    .foregroundStyle(theme.ink)
-                    .padding(.horizontal, Space.item)
-                    .frame(minHeight: 60)
-                    .background(Theme.surface)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, Space.gutter)
-                .accessibilityIdentifier("shop.removeAds")
+        GeometryReader { geo in
+            if ScreenLayout(geo.size, typeSize) == .column {
+                column(width: min(geo.size.width - 2 * Space.margin, Space.content))
+            } else {
+                split(geo.size)
             }
-            .padding(.top, Space.underBar)
-            .padding(.bottom, Space.section)
-            .screenColumn()
         }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle("Shop")
@@ -119,17 +52,159 @@ struct ShopView: View {
         .trackScreen("Shop", class: "ShopView")
     }
 
-    private func chip(_ item: CosmeticCategory) -> some View {
-        let selected = item == category
-        return Button {
-            category = item
+    private func column(width: CGFloat) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                loadout { FieldBanner(selection: model.data.commerce.equipped) }
+                chips { chip($0, selected: $0 == category) { category = $0 } }
+                    .padding(.top, Space.item)
+                grid(category, columns: min(Self.columns(in: width), 3))
+                    .padding(.top, Space.gutter)
+                store
+            }
+            .padding(.top, Space.underBar)
+            .padding(.bottom, Space.section)
+            .screenColumn()
+        }
+    }
+
+    /// A wide window keeps the loadout and the store in place beside the whole wardrobe; a chip jumps to its category.
+    private func split(_ size: CGSize) -> some View {
+        let aside = min(max(size.width * 0.31, 260), 400)
+        let wardrobe = size.width - 2 * Space.wide - aside - Space.section
+        return HStack(alignment: .top, spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    loadout { FieldStage(selection: model.data.commerce.equipped).frame(maxHeight: 2 * aside) }
+                    store
+                }
+                .padding(.top, Space.underBar)
+                .padding(.bottom, Space.item)
+                .padding(.leading, Space.wide)
+                .frame(minHeight: size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(width: Space.wide + aside)
+            ScrollViewReader { scroll in
+                VStack(spacing: 0) {
+                    chips { item in
+                        chip(item, selected: false) { target in withAnimation(.snappy) { scroll.scrollTo(target.wireName, anchor: .top) } }
+                    }
+                    .padding(.vertical, Space.underBar)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: Space.small) {
+                            ForEach(CosmeticCategory.allCases, id: \.wireName) { item in
+                                VStack(alignment: .leading, spacing: Space.gutter) {
+                                    GroupLabel(item.title)
+                                    grid(item, columns: min(Self.columns(in: wardrobe), 5))
+                                }
+                            }
+                        }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+            }
+            .padding(.leading, Space.section)
+            .padding(.trailing, Space.wide)
+        }
+    }
+
+    /// As many tiles as fit at 104 points, two at least.
+    private static func columns(in width: CGFloat) -> Int {
+        max(2, Int((width + Space.gutter) / (104 + Space.gutter)))
+    }
+
+    private func loadout(@ViewBuilder art: () -> some View) -> some View {
+        art()
+            .overlay(alignment: .topLeading) {
+                Text("Your loadout")
+                    .displayLabel()
+                    .foregroundStyle(Theme.bone.opacity(0.75))
+                    .padding(Space.small)
+                    // Live hazards pass behind the label.
+                    .background(PlayfieldSkin(model.data.commerce.equipped).ground)
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Your loadout")
+    }
+
+    /// One row when the six names fit, else rows of three (two at accessibility sizes): every category stays in sight.
+    private func chips(@ViewBuilder chip: @escaping (CosmeticCategory) -> some View) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.gutter) {
+                ForEach(CosmeticCategory.allCases, id: \.self) { chip($0).frame(minWidth: 90) }
+            }
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: Space.gutter), count: typeSize.isAccessibilitySize ? 2 : 3),
+                spacing: Space.gutter
+            ) {
+                ForEach(CosmeticCategory.allCases, id: \.self) { chip($0) }
+            }
+        }
+    }
+
+    private func grid(_ category: CosmeticCategory, columns: Int) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.gutter), count: columns), spacing: Space.gutter) {
+            ForEach(catalog.filter { $0.category == category.wireName }, id: \.id) { item in
+                tile(item, category)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var store: some View {
+        if let note {
+            Text(note)
+                .font(.subheadline)
+                .foregroundStyle(Theme.danger)
+                .padding(.top, Space.small)
+                .accessibilityIdentifier("shop.note")
+        }
+
+        GroupLabel("Get diamonds").padding(.top, Space.section).padding(.bottom, Space.small)
+        HStack(spacing: Space.gutter) {
+            ForEach(packs, id: \.productId) { pack in
+                packButton(pack)
+            }
+        }
+        if !loadingPrices, packs.contains(where: { prices[$0.productId] == nil }) {
+            Button("Retry loading prices") { loadingPrices = true }
+                .frame(minHeight: 44)
+        }
+        Button {
+            _ = presentPaywall("shop")
+        } label: {
+            HStack(spacing: Space.small) {
+                Image(systemName: "nosign").font(.title3)
+                Text("Remove ads")
+                    .displayLabel()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                let price = purchases.price(.removeAds)
+                if !price.isEmpty { Text(price).font(.subheadline.weight(.semibold)) }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(theme.inkSecondary)
+            }
+            .foregroundStyle(theme.ink)
+            .padding(.horizontal, Space.item)
+            .frame(minHeight: 60)
+            .background(Theme.surface)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, Space.gutter)
+        .accessibilityIdentifier("shop.removeAds")
+    }
+
+    private func chip(_ item: CosmeticCategory, selected: Bool, action: @escaping (CosmeticCategory) -> Void) -> some View {
+        Button {
+            action(item)
             note = nil
         } label: {
             Text(item.title)
                 .displayLabel()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(selected ? Theme.onAccent : theme.ink)
-                .padding(.horizontal, Space.item)
-                .frame(minHeight: 44)
+                .padding(.horizontal, Space.tight)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? Theme.accent : Theme.surface)
         }
         .buttonStyle(.plain)
@@ -137,16 +212,16 @@ struct ShopView: View {
         .accessibilityIdentifier("shop.category.\(item.wireName)")
     }
 
-    private func tile(_ item: CosmeticItem, equipped: EquippedCosmetics) -> some View {
+    private func tile(_ item: CosmeticItem, _ category: CosmeticCategory) -> some View {
         let owned = model.isOwned(category: category, id: item.id)
         let isEquipped = model.equippedId(category: category) == item.id
         let affordable = model.balance >= Int64(item.price)
         return Button {
-            tap(item, owned: owned)
+            tap(item, category, owned: owned)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 LoadoutPreview(
-                    selection: equipped.with(category, item.id),
+                    selection: model.data.commerce.equipped.with(category, item.id),
                     showsEnemies: category == .enemyTheme,
                     playerRadius: 14
                 )
@@ -190,7 +265,7 @@ struct ShopView: View {
             VStack(spacing: Space.gutter) {
                 HStack(spacing: Space.gutter) {
                     DiamondMark(size: 14)
-                    Text("\(pack.shards)").font(Theme.title).foregroundStyle(Theme.accentText)
+                    Text("\(pack.shards)").font(Theme.title).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(Theme.accentText)
                 }
                 if busyPack == pack.packageId || loadingPrices {
                     ProgressView()
@@ -198,6 +273,7 @@ struct ShopView: View {
                     Text(prices[pack.productId] ?? "Unavailable")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(theme.ink)
+                        .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
             }
@@ -211,7 +287,7 @@ struct ShopView: View {
         .accessibilityIdentifier("shop.pack.\(pack.packageId)")
     }
 
-    private func tap(_ item: CosmeticItem, owned: Bool) {
+    private func tap(_ item: CosmeticItem, _ category: CosmeticCategory, owned: Bool) {
         note = nil
         if owned {
             model.equipCosmetic(category: category, id: item.id)

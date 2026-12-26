@@ -1,10 +1,12 @@
 import AppKitUI
 import SwiftUI
 
-/// Your best run as the hero, then each run against it.
+/// Your best run as the hero, then each run against it. A wide window adds the top three as a podium
+/// over or beside them.
 struct HighScoresView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.shellTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private let gameCenter = GameCenter.shared
 
@@ -19,21 +21,40 @@ struct HighScoresView: View {
 
     var body: some View {
         let scores = model.highscores
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let best = scores.first {
-                    hero(best)
-                    ForEach(Array(scores.enumerated().dropFirst()), id: \.offset) { index, entry in
-                        row(index: index, entry: entry, best: best.score)
+        GeometryReader { geo in
+            switch ScreenLayout(geo.size, typeSize) {
+            case .column:
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let best = scores.first {
+                            hero(best)
+                            rows(scores).padding(.top, Space.small)
+                        } else {
+                            podium(scores).aspectRatio(Art.banner, contentMode: .fit)
+                            noRuns.padding(.top, Space.item)
+                        }
                     }
-                    .padding(.top, Space.small)
-                } else {
-                    empty
+                    .padding(.top, Space.underBar)
+                    .padding(.bottom, Space.section)
+                    .screenColumn()
+                    .frame(minHeight: geo.size.height, alignment: scores.isEmpty ? .center : .top)
+                }
+            case .stacked:
+                WidePage(height: geo.size.height) {
+                    VStack(spacing: Space.item) {
+                        stage(scores, maxHeight: 480)
+                        wideContent(scores, rowHeight: nil)
+                    }
+                }
+            case .side:
+                WidePage(height: geo.size.height) {
+                    HStack(spacing: Space.wide) {
+                        // Full height only beside a list that fills it too.
+                        stage(scores, maxHeight: (1 ... 6).contains(scores.count) ? 620 : .infinity)
+                        wideContent(scores, rowHeight: 96).frame(width: Space.aside)
+                    }
                 }
             }
-            .padding(.top, Space.underBar)
-            .padding(.bottom, Space.section)
-            .screenColumn()
         }
         .foregroundStyle(theme.ink)
         .background(theme.background.ignoresSafeArea())
@@ -53,6 +74,31 @@ struct HighScoresView: View {
         .navigationTitle("High scores")
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("HighScores", class: "HighScoresView")
+    }
+
+    private func rows(_ scores: [HighscoreEntry], maxHeight: CGFloat? = nil) -> some View {
+        ForEach(Array(scores.enumerated().dropFirst()), id: \.offset) { index, entry in
+            row(index: index, entry: entry, best: scores[0].score, maxHeight: maxHeight)
+        }
+    }
+
+    private func wideContent(_ scores: [HighscoreEntry], rowHeight: CGFloat?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let best = scores.first {
+                hero(best).fixedSize(horizontal: false, vertical: true)
+                rows(scores, maxHeight: rowHeight)
+            } else {
+                noRuns
+            }
+        }
+    }
+
+    private func podium(_ scores: [HighscoreEntry]) -> Podium {
+        Podium(scores: scores.map(\.score), skin: PlayfieldSkin(model.data.commerce.equipped))
+    }
+
+    private func stage(_ scores: [HighscoreEntry], maxHeight: CGFloat) -> some View {
+        podium(scores).frame(minHeight: 320, maxHeight: maxHeight)
     }
 
     private func hero(_ best: HighscoreEntry) -> some View {
@@ -83,7 +129,7 @@ struct HighScoresView: View {
         .accessibilityIdentifier("scores.row.0")
     }
 
-    private func row(index: Int, entry: HighscoreEntry, best: Int64) -> some View {
+    private func row(index: Int, entry: HighscoreEntry, best: Int64, maxHeight: CGFloat? = nil) -> some View {
         HStack(spacing: Space.item) {
             Text(String(format: "%02d", index + 1))
                 .displayLabel()
@@ -104,16 +150,15 @@ struct HighScoresView: View {
                 .background(theme.ink.opacity(0.08))
             }
         }
-        .frame(minHeight: 56)
+        .frame(minHeight: 56, maxHeight: maxHeight)
         .overlay(alignment: .bottom) { Rectangle().fill(theme.ink.opacity(0.08)).frame(height: 1) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Rank \(index + 1), \(entry.score), \(Self.when(entry.date))")
         .accessibilityIdentifier("scores.row.\(index)")
     }
 
-    private var empty: some View {
+    private var noRuns: some View {
         VStack(alignment: .leading, spacing: Space.item) {
-            FieldBanner(selection: model.data.commerce.equipped)
             Text("NO RUNS YET")
                 .font(Theme.headline)
             NavigationLink {

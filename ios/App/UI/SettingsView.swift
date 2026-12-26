@@ -85,6 +85,7 @@ struct SettingsView: View {
         .contentMargins(.top, Space.underBar, for: .scrollContent)
         .frame(maxWidth: Space.content + 2 * Space.margin)
         .frame(maxWidth: .infinity)
+        .background(theme.background.ignoresSafeArea())
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(

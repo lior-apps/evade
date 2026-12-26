@@ -89,6 +89,10 @@ enum Space {
     static let underBar: CGFloat = 8
     /// Readable column; on iPad the column centres.
     static let content: CGFloat = 600
+    /// Side margin and gap between columns once a screen leaves the phone column (`ScreenLayout`).
+    static let wide: CGFloat = 40
+    /// The column of text and buttons beside a field.
+    static let aside: CGFloat = 380
     static let section: CGFloat = 28
     static let item: CGFloat = 16
     static let small: CGFloat = 10
@@ -97,11 +101,52 @@ enum Space {
     static let tight: CGFloat = 4
 }
 
-/// Art aspect ratios (DESIGN.md "Art"): banner 5:2, onboarding stage 4:3, shop tile 3:2.
+/// Art aspect ratios (DESIGN.md "Art"): banner 5:2, onboarding stage 4:3 (16:9 over its words in a wide window),
+/// shop tile 3:2.
 enum Art {
     static let banner: CGFloat = 5 / 2
     static let stage: CGFloat = 4 / 3
+    static let wideStage: CGFloat = 16 / 9
     static let tile: CGFloat = 3 / 2
+}
+
+/// How a screen fills its window, by measured size: the phone column, a field over the content, or a field beside it.
+/// Short windows and accessibility type sizes keep the column.
+enum ScreenLayout {
+    case column, stacked, side
+
+    init(_ size: CGSize, _ type: DynamicTypeSize) {
+        if size.width < 700 || size.height < 560 || type.isAccessibilitySize {
+            self = .column
+        } else {
+            self = size.width >= 900 && size.width > size.height ? .side : .stacked
+        }
+    }
+}
+
+/// A page that fills a wide window and scrolls only when the window is too short for it.
+struct WidePage<Content: View>: View {
+    let height: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            content
+                .padding(.horizontal, Space.wide)
+                .padding(.top, Space.underBar)
+                .padding(.bottom, Space.item)
+                .frame(maxWidth: .infinity, minHeight: height)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+}
+
+extension GeometryProxy {
+    /// What a resized iPad window's own controls take of the top leading corner. A bar avoids them by itself; the
+    /// screens without one inset their top row.
+    var windowControls: CGSize {
+        if #available(iOS 26, *) { containerCornerInsets.topLeading } else { .zero }
+    }
 }
 
 extension View {

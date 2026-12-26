@@ -63,7 +63,9 @@ Brand moments stay full-bleed without a bar: main menu, onboarding, the run and 
 |---|---|---|
 | margin | 24 | screen side margin, every screen and sheet |
 | underBar | 8 | first content under the system bar |
-| content | 600 | readable column width plus the margins (648 overall), the same on both platforms; on iPad and tablets the column centres, Settings included |
+| content | 600 | readable column width plus the margins (648 overall), the same on both platforms; on Android tablets the column centres; on iPad only Settings and small windows keep it (see Wide windows) |
+| wide | 40 | iPad: side margin and gap between columns once a screen leaves the column |
+| aside | 380 | iPad: the column of text and buttons beside a field |
 | section | 28 | between groups |
 | item | 16 | card padding, stack gaps |
 | small | 10 | label to its content, tips |
@@ -71,12 +73,30 @@ Brand moments stay full-bleed without a bar: main menu, onboarding, the run and 
 | tight | 4 | text stacked under text inside a tile or row (name over state, diamond to price) |
 | radius | 0 | every card, tile, chip, banner and button |
 
+## Wide windows
+
+iPad only. `ScreenLayout` picks by measured window size: under 700 wide, under 560 high or at accessibility type sizes a
+screen keeps the phone column. A larger window fills with the field over the content, or beside it from 900 wide in
+landscape. `WidePage` scrolls only when the window is too short. A picture has a size of its own and the group is
+centred; only the menu's field and a picture beside a full column take all the height.
+
+- Menu: `FieldStage`, the live field at the run's own scale with the equipped player, takes the space between the
+  wordmark and the buttons.
+- Shop: the loadout (a `FieldStage`, at most twice as high as wide) and the store stay on the left, all six categories on
+  the right. A chip jumps to its category.
+- High scores: a `Podium` of the top three, then the best score and the list; in landscape they sit beside it. The podium
+  is at most 480 high above the list and 620 beside a short one. An empty podium is the no-runs picture, on iPhone too.
+- Onboarding: a 16:9 stage over the words and Next, its art up to double size. In landscape they sit beside the stage.
+- How to play: two by two, each group under a live piece of the field. The speed meters line up 32 from the longest label.
+- Game over and Continue run: a centred sheet as high as its content. iPhone keeps the medium and large detents.
+
 ## Art
 
 `FieldBanner` (a still slice of the field, `LoadoutPreview`) is the one banner: content width inside the margin, aspect
-5:2, square corners. Shop loadout and the empty high scores use it. The onboarding stage is the live field at 4:3 inside
-the same column. Shop tiles draw the field at 3:2 in the tile. No art goes full-bleed except the run itself and the menu's
-drifting hazards.
+5:2, square corners. The phone shop's loadout uses it, and Android's empty high scores. The onboarding stage is the
+live field at 4:3 inside the same column. On iOS the player sits in the centre of a preview and moves aside only for an
+equipped trail. Shop tiles draw the field at 3:2 in the tile. No art goes full-bleed except the run itself and the
+menu's drifting hazards.
 
 ## Buttons
 
@@ -84,7 +104,7 @@ drifting hazards.
 |---|---|---|
 | primary | accent fill, square, 72 high, `title` | Play, Next, Retry, Watch ad |
 | secondary | 2 pt ink outline, square, 52 high, `label` | Game Center leaderboard, Share score, Menu, End run; the main menu's Shop, High scores, How to play, Settings |
-| chip | surface fill or accent when selected, square, 44 high, `label` | shop categories |
+| chip | surface fill or accent when selected, square, 44 high, `label` | shop categories; on iPhone in rows of three |
 | link | plain text, `link` | Skip |
 
 Main menu: Play and the four secondary buttons stack full width at the bottom of the column, `small` (10) apart. The
