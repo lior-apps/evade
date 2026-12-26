@@ -10,6 +10,6 @@
             android:action="android.intent.action.VIEW"
             android:data="evade://play"
             android:targetClass="com.liorpolak.evade.MainActivity"
-            android:targetPackage="com.liorpolak.evade" />
+            android:targetPackage="@string/shortcut_package" />
     </shortcut>
 </shortcuts>
