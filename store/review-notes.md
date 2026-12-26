@@ -1,10 +1,10 @@
-# App Review notes for Evade 1.0.0 (build 28)
+# App Review notes for Evade 1.0.0 (build 29)
 
 The text below the line answers items 2 to 7 of the Guideline 2.1 request.
 
 ---
 
-Evade 1.0.0 (build 28)
+Evade 1.0.0 (build 29)
 
 2. Purpose and audience
 Evade is an arcade game for players who like dodging shapes. Hold and drag to slip between six kinds of shapes. Earn one diamond per 100 points and spend diamonds on cosmetics in the Shop. It runs on iPhone and iPad.
