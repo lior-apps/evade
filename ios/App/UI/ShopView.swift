@@ -70,18 +70,18 @@ struct ShopView: View {
 
     /// A wide window keeps the loadout and the store in place beside the whole wardrobe; a chip jumps to its category.
     private func split(_ size: CGSize) -> some View {
-        let aside = min(max(size.width * 0.29, 260), 400)
+        let aside = min(max(size.width * 0.31, 260), 400)
         let wardrobe = size.width - 2 * Space.wide - aside - Space.section
         return HStack(alignment: .top, spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    loadout { FieldStage(selection: model.data.commerce.equipped) }
+                    loadout { FieldStage(selection: model.data.commerce.equipped).frame(maxHeight: 2 * aside) }
                     store
                 }
                 .padding(.top, Space.underBar)
                 .padding(.bottom, Space.item)
                 .padding(.leading, Space.wide)
-                .frame(minHeight: size.height)
+                .frame(minHeight: size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(width: Space.wide + aside)

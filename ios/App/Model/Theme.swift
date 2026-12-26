@@ -101,10 +101,12 @@ enum Space {
     static let tight: CGFloat = 4
 }
 
-/// Art aspect ratios (DESIGN.md "Art"): banner 5:2, onboarding stage 4:3, shop tile 3:2.
+/// Art aspect ratios (DESIGN.md "Art"): banner 5:2, onboarding stage 4:3 (16:9 over its words in a wide window),
+/// shop tile 3:2.
 enum Art {
     static let banner: CGFloat = 5 / 2
     static let stage: CGFloat = 4 / 3
+    static let wideStage: CGFloat = 16 / 9
     static let tile: CGFloat = 3 / 2
 }
 

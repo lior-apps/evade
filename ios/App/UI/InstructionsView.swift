@@ -47,7 +47,7 @@ struct InstructionsView: View {
         VStack(spacing: Space.section) {
             HStack(spacing: Space.section) {
                 card("Controls") { OnboardingStage(step: .move) } content: { controls(skin) }
-                card("Hazards") { FieldStage(selection: skin.selection) } content: { hazards(skin) }
+                card("Hazards") { FieldStage(selection: skin.selection) } content: { hazards(skin, wide: true) }
             }
             HStack(spacing: Space.section) {
                 card("Octagons") { pickups(skin) } content: { octagons }
@@ -103,7 +103,7 @@ struct InstructionsView: View {
         }
     }
 
-    private func hazards(_ skin: PlayfieldSkin) -> some View {
+    private func hazards(_ skin: PlayfieldSkin, wide: Bool = false) -> some View {
         VStack(spacing: Space.gutter) {
             ForEach(Array(Self.speeds.enumerated()), id: \.offset) { level, speed in
                 HStack(spacing: Space.item) {
@@ -112,10 +112,19 @@ struct InstructionsView: View {
                             .fill(skin.enemies[(level * 2 + index) % skin.enemies.count])
                             .frame(width: 24, height: 24)
                     }
-                    Text(speed.label)
-                        .displayLabel()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    SpeedMeter(level: level + 1)
+                    if wide {
+                        // The longest label sets the column, so the meters line up close to the words.
+                        Text("Fastest").displayLabel().hidden()
+                            .overlay(alignment: .leading) { Text(speed.label).displayLabel().fixedSize() }
+                            .padding(.trailing, Space.item)
+                        SpeedMeter(level: level + 1)
+                        Spacer(minLength: 0)
+                    } else {
+                        Text(speed.label)
+                            .displayLabel()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        SpeedMeter(level: level + 1)
+                    }
                 }
                 .padding(.horizontal, Space.item)
                 .frame(minHeight: 48)

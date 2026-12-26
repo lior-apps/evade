@@ -51,15 +51,15 @@ struct OnboardingView: View {
             TabView(selection: $step) {
                 ForEach(steps.indices, id: \.self) { index in
                     OnboardingPage(step: steps[index], number: index + 1, layout: layout) {
-                        // Beside a field the action sits under the words. Neighbour pages stay loaded: hide theirs.
-                        if layout == .side { next.accessibilityHidden(index != step) }
+                        // A wide lesson is one group with its action. Neighbour pages stay loaded: hide theirs.
+                        next.accessibilityHidden(index != step)
                     }
                     .tag(index)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
 
-            if layout != .side {
+            if layout == .column {
                 next
                     .onboardingColumn(layout)
                     .padding(.bottom, Space.small)
@@ -115,9 +115,11 @@ private struct OnboardingPage<Action: View>: View {
                 }
             case .stacked:
                 VStack(alignment: .leading, spacing: Space.section) {
-                    OnboardingStage(step: step).clipped()
+                    OnboardingStage(step: step).aspectRatio(Art.wideStage, contentMode: .fit).clipped()
                     words
+                    action
                 }
+                .frame(maxHeight: .infinity)
                 .padding(.bottom, Space.section)
             case .side:
                 HStack(spacing: Space.wide) {

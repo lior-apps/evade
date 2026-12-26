@@ -10,6 +10,7 @@ struct PlayView: View {
     @Environment(Purchases.self) private var purchases
     @Environment(Ads.self) private var ads
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.shellTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -70,7 +71,9 @@ struct PlayView: View {
             case .gameOver, nil: gameOverSheet(session)
             }
         }
-        .presentationDetents([.medium, .large])
+        // A regular width centres the sheet at its content's height; a detent would pin a half-empty one to the bottom.
+        .presentationDetents(widthClass == .regular ? [.large] : [.medium, .large])
+        .presentationSizing(.form.fitted(horizontal: false, vertical: true))
         // A swipe-down left a dead field behind; the sheet's own buttons are the way out (Android: dialogs).
         .interactiveDismissDisabled()
     }

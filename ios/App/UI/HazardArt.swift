@@ -142,7 +142,6 @@ struct FieldStage: View {
 struct Podium: View {
     let scores: [Int64]
     let skin: PlayfieldSkin
-    var alignment = Alignment.bottom
 
     var body: some View {
         GeometryReader { geo in
@@ -153,7 +152,7 @@ struct Podium: View {
                 }
             }
             .padding(.horizontal, Space.item)
-            .frame(width: geo.size.width, height: geo.size.height, alignment: alignment)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
         }
         .background(skin.ground)
         .accessibilityHidden(true)
