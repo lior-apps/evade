@@ -2,9 +2,7 @@ package com.liorpolak.evade.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import com.liorpolak.appkit.AppNavigator
-import com.liorpolak.appkit.HelpButton
 import com.liorpolak.appkit.Setting
 import com.liorpolak.appkit.SettingsGroup
 import com.liorpolak.appkit.SettingsSections
@@ -128,23 +125,14 @@ private fun AppearanceSetting(model: AppModel) {
 @Composable
 private fun HandednessSetting(model: AppModel) {
     var handOpen by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth()) {
-        Setting(
-            "Handedness",
-            Icons.Outlined.PanTool,
-            Modifier
-                .weight(1f)
-                .testId(UiIds.SETTINGS_HANDEDNESS)
-                .clickable { handOpen = true },
-            value = model.handedness.replaceFirstChar { it.uppercase() },
-        )
-        HelpButton(
-            "Handedness",
-            "Right-handed puts primary controls on the right; left-handed mirrors them.",
-            Modifier.testId(UiIds.SETTINGS_HELP_HANDEDNESS),
-            description = "Help",
-        )
-    }
+    Setting(
+        "Handedness",
+        Icons.Outlined.PanTool,
+        Modifier
+            .testId(UiIds.SETTINGS_HANDEDNESS)
+            .clickable { handOpen = true },
+        value = model.handedness.replaceFirstChar { it.uppercase() },
+    )
     DropdownMenu(expanded = handOpen, onDismissRequest = { handOpen = false }) {
         listOf("right", "left").forEach { wire ->
             DropdownMenuItem(

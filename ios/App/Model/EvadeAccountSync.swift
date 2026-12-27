@@ -9,6 +9,7 @@ final class EvadeAccountSync: AccountSyncing {
     private weak var accounts: Accounts?
     private weak var iCloud: ICloudSync?
 
+    let syncs = "scores, diamonds, cosmetics and settings"
     var collections: [String] { ["records"] }
 
     init(model: AppModel) {

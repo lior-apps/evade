@@ -29,10 +29,6 @@ appId: ${APP_ID}
       id: settings.handedness
     timeout: 10000
 - tapOn:
-    id: settings.help.handedness
-- tapOn:
-    id: help.done
-- tapOn:
     id: settings.unlock
 - extendedWaitUntil:
     visible:

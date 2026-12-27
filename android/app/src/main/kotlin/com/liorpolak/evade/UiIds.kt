@@ -25,7 +25,6 @@ object UiIds {
 
     const val SETTINGS_SCROLL = "settings.scroll"
     const val SETTINGS_BACK = "settings.back"
-    const val SETTINGS_HELP_HANDEDNESS = "settings.help.handedness"
     const val SETTINGS_APPEARANCE = "settings.appearance"
     const val SETTINGS_HANDEDNESS = "settings.handedness"
     const val SETTINGS_MUSIC = "settings.music"
