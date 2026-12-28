@@ -26,23 +26,16 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settings.appearance")
 
-                HStack {
-                    Picker(selection: Binding(
-                        get: { model.handedness },
-                        set: { model.handedness = $0 }
-                    )) {
-                        Text("Right").tag("right")
-                        Text("Left").tag("left")
-                    } label: {
-                        SettingLabel("Handedness", "hand.raised")
-                    }
-                    .accessibilityIdentifier("settings.handedness")
-                    HelpButton(
-                        topic: "Handedness",
-                        text: "Right-handed puts primary controls on the right; left-handed mirrors them.",
-                        id: "settings.help.handedness"
-                    )
+                Picker(selection: Binding(
+                    get: { model.handedness },
+                    set: { model.handedness = $0 }
+                )) {
+                    Text("Right").tag("right")
+                    Text("Left").tag("left")
+                } label: {
+                    SettingLabel("Handedness", "hand.raised")
                 }
+                .accessibilityIdentifier("settings.handedness")
 
                 Toggle(isOn: Binding(
                     get: { model.musicEnabled },

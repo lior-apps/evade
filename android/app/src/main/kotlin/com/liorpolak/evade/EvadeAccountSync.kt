@@ -12,6 +12,7 @@ class EvadeAccountSync(
 ) : AccountSyncing {
     private var accounts: Accounts? = null
 
+    override val syncs = "scores, diamonds, cosmetics and settings"
     override val collections: List<String> = listOf("records")
 
     fun attach(accounts: Accounts?) {

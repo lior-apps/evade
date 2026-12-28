@@ -58,10 +58,7 @@ struct EvadeApp: App {
             offline: offline,
             fixtureSignedIn: offline && UserDefaults.standard.string(forKey: "account_fixture") == "signed-in"
         )
-        let iCloud = ICloudSync(
-            source: sync,
-            detail: "Sync scores, diamonds, cosmetics and gameplay settings across your Apple devices."
-        )
+        let iCloud = ICloudSync(source: sync)
         sync.attach(accounts: accounts, iCloud: iCloud)
         _iCloud = State(initialValue: iCloud)
         iCloud.start()
